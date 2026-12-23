@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" fill="none">
+  <!-- Delicate outer botanical ring arc -->
+  <path d="M104 28 C146 30, 174 64, 171 106 C168 148, 134 176, 92 172 C62 169, 38 148, 32 119"
+        stroke="#A58A59" stroke-width="2.4" stroke-linecap="round" opacity="0.85"/>
+  <path d="M56 42 C72 31, 90 26, 110 28"
+        stroke="#B69C6B" stroke-width="1.6" stroke-linecap="round" opacity="0.7"/>
+
+  <!-- Left botanical stem curving gracefully along the emblem -->
+  <path d="M62 152 C42 128, 38 92, 54 62 C59 52, 66 44, 74 38"
+        stroke="#9F8352" stroke-width="2.2" stroke-linecap="round"/>
+
+  <!-- Botanical leaves along the left stem -->
+  <!-- Top leaf -->
+  <path d="M74 38 C70 28, 79 22, 85 29 C88 34, 82 40, 74 38 Z" fill="#A58A59"/>
+  <!-- Upper-left leaf -->
+  <path d="M55 60 C41 56, 36 44, 46 42 C54 41, 59 51, 55 60 Z" fill="#A58A59"/>
+  <!-- Upper-right inner leaf -->
+  <path d="M56 64 C66 57, 74 61, 70 69 C66 74, 58 71, 56 64 Z" fill="#B59B69"/>
+  <!-- Mid-left leaf -->
+  <path d="M44 88 C29 86, 23 75, 33 71 C41 69, 48 79, 44 88 Z" fill="#9F8352"/>
+  <!-- Mid-right inner leaf -->
+  <path d="M45 93 C56 87, 65 92, 60 100 C56 106, 47 101, 45 93 Z" fill="#B59B69"/>
+  <!-- Lower-left leaf -->
+  <path d="M45 118 C31 118, 25 108, 35 103 C43 100, 49 110, 45 118 Z" fill="#A58A59"/>
+  <!-- Bottom-left small leaf -->
+  <path d="M56 141 C45 144, 38 136, 45 130 C51 126, 58 133, 56 141 Z" fill="#9F8352"/>
+
+  <!-- Elegant Serif Z monogram -->
+  <path d="M72 64 L142 64 L82 140 L144 140"
+        stroke="#9B7E4D" stroke-width="8.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- Serif accents on Z -->
+  <path d="M66 64 L86 64 M72 64 C71 71, 69 76, 66 79"
+        stroke="#9B7E4D" stroke-width="3.2" stroke-linecap="round"/>
+  <path d="M126 140 L150 140 M144 140 C145 133, 147 128, 150 124"
+        stroke="#9B7E4D" stroke-width="3.2" stroke-linecap="round"/>
+  <!-- Subtle flowing flourish under Z -->
+  <path d="M74 146 C96 164, 134 162, 154 138"
+        stroke="#B69C6B" stroke-width="2" stroke-linecap="round" opacity="0.8"/>
+</svg>

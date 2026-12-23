@@ -1,10 +1,9 @@
 import 'dart:convert';
 
-import 'package:zeymora/utils/app_build_methods.dart';
+import 'package:zemyora/utils/app_build_methods.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-
 
 class LoggerStackTrace {
   const LoggerStackTrace._({
@@ -112,7 +111,8 @@ class AppStackInterceptor extends Interceptor {
 
   void _displayResponse(Response<dynamic> response) {
     _displayLog(
-        "URL: ${response.requestOptions.method} ${response.realUri.toString()}");
+      "URL: ${response.requestOptions.method} ${response.realUri.toString()}",
+    );
     _displayLog("\n");
     _displayLog("\n");
     _displayLog("RESPONSE: ${response.data.toString()}");
@@ -201,106 +201,111 @@ class _AppStackInterceptorBuilderState
               widget.child,
               Positioned.fill(
                 child: ValueListenableBuilder<bool>(
-                    valueListenable: _isExpandedNotifier,
-                    builder: (context, isExpanded, _) {
-                      this.isExpanded = isExpanded;
-                      return Column(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: [
-                          if (isExpanded)
-                            Expanded(
-                              child: SafeArea(
-                                left: false,
-                                child: Container(
-                                  color: Colors.black.withValues(alpha: 0.8) ,
-                                  child: Column(
-                                    crossAxisAlignment:
-                                        CrossAxisAlignment.stretch,
-                                    children: [
-                                      Align(
-                                        alignment: Alignment.centerRight,
-                                        child: Row(
-                                          mainAxisSize: MainAxisSize.min,
-                                          children: [
-                                            TextButton(
-                                              onPressed: () =>
-                                                  AppStackInterceptorBuilder
-                                                      ._logNotfier.value = "",
-                                              style: TextButton.styleFrom(
-                                                // primary: Colors.green,
-                                                textStyle: const TextStyle(
-                                                  fontSize: 12,
-                                                  fontWeight: FontWeight.bold,
-                                                ),
-                                              ),
-                                              child: const Text("Clear All"),
-                                            ),
-                                            TextButton(
-                                              onPressed: () async {
-                                                await Clipboard.setData(
-                                                    ClipboardData(
-                                                        text:
-                                                            AppStackInterceptorBuilder
-                                                                ._logNotfier
-                                                                .value));
-                                                showToast("copied");
-                                              },
-                                              style: TextButton.styleFrom(
-                                                // primary: Colors.green,
-                                                textStyle: const TextStyle(
-                                                  fontSize: 12,
-                                                  fontWeight: FontWeight.bold,
-                                                ),
-                                              ),
-                                              child: const Text("Copy"),
-                                            ),
-                                            // TextButton(
-                                            //   onPressed: () async {
-                                            //     await _forceLogout(context);
-                                            //   },
-                                            //   style: TextButton.styleFrom(
-                                            //     // primary: Colors.green,
-                                            //     textStyle: const TextStyle(
-                                            //       fontSize: 12,
-                                            //       fontWeight: FontWeight.bold,
-                                            //     ),
-                                            //   ),
-                                            //   child: const Text("Force Logout"),
-                                            // ),
-                                          ],
-                                        ),
-                                      ),
-                                      Expanded(
-                                        child: SingleChildScrollView(
-                                          controller: _scrollController,
-                                          child: ValueListenableBuilder<String>(
-                                            valueListenable:
+                  valueListenable: _isExpandedNotifier,
+                  builder: (context, isExpanded, _) {
+                    this.isExpanded = isExpanded;
+                    return Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        if (isExpanded)
+                          Expanded(
+                            child: SafeArea(
+                              left: false,
+                              child: Container(
+                                color: Colors.black.withValues(alpha: 0.8),
+                                child: Column(
+                                  crossAxisAlignment:
+                                      CrossAxisAlignment.stretch,
+                                  children: [
+                                    Align(
+                                      alignment: Alignment.centerRight,
+                                      child: Row(
+                                        mainAxisSize: MainAxisSize.min,
+                                        children: [
+                                          TextButton(
+                                            onPressed: () =>
                                                 AppStackInterceptorBuilder
-                                                    ._logNotfier,
-                                            builder: (context, log, _) =>
-                                                Padding(
-                                              padding: EdgeInsets.symmetric(
-                                                  horizontal: 8.0),
-                                              child: SelectableText(
-                                                log,
-                                                style: const TextStyle(
-                                                  fontSize: 12,
-                                                  color: Colors.green,
-                                                  fontWeight: FontWeight.bold,
+                                                        ._logNotfier
+                                                        .value =
+                                                    "",
+                                            style: TextButton.styleFrom(
+                                              // primary: Colors.green,
+                                              textStyle: const TextStyle(
+                                                fontSize: 12,
+                                                fontWeight: FontWeight.bold,
+                                              ),
+                                            ),
+                                            child: const Text("Clear All"),
+                                          ),
+                                          TextButton(
+                                            onPressed: () async {
+                                              await Clipboard.setData(
+                                                ClipboardData(
+                                                  text:
+                                                      AppStackInterceptorBuilder
+                                                          ._logNotfier
+                                                          .value,
                                                 ),
+                                              );
+                                              showToast("copied");
+                                            },
+                                            style: TextButton.styleFrom(
+                                              // primary: Colors.green,
+                                              textStyle: const TextStyle(
+                                                fontSize: 12,
+                                                fontWeight: FontWeight.bold,
+                                              ),
+                                            ),
+                                            child: const Text("Copy"),
+                                          ),
+                                          // TextButton(
+                                          //   onPressed: () async {
+                                          //     await _forceLogout(context);
+                                          //   },
+                                          //   style: TextButton.styleFrom(
+                                          //     // primary: Colors.green,
+                                          //     textStyle: const TextStyle(
+                                          //       fontSize: 12,
+                                          //       fontWeight: FontWeight.bold,
+                                          //     ),
+                                          //   ),
+                                          //   child: const Text("Force Logout"),
+                                          // ),
+                                        ],
+                                      ),
+                                    ),
+                                    Expanded(
+                                      child: SingleChildScrollView(
+                                        controller: _scrollController,
+                                        child: ValueListenableBuilder<String>(
+                                          valueListenable:
+                                              AppStackInterceptorBuilder
+                                                  ._logNotfier,
+                                          builder: (context, log, _) => Padding(
+                                            padding: EdgeInsets.symmetric(
+                                              horizontal: 8.0,
+                                            ),
+                                            child: SelectableText(
+                                              log,
+                                              style: const TextStyle(
+                                                fontSize: 12,
+                                                color: Colors.green,
+                                                fontWeight: FontWeight.bold,
                                               ),
                                             ),
                                           ),
                                         ),
                                       ),
-                                    ],
-                                  ),
+                                    ),
+                                  ],
                                 ),
                               ),
                             ),
-                        ],
-                      );
-                    }),
+                          ),
+                      ],
+                    );
+                  },
+                ),
               ),
               Positioned(
                 left: _offSet.dx,
@@ -317,11 +322,12 @@ class _AppStackInterceptorBuilderState
                       color: Theme.of(context).iconTheme.color,
                       icon: AnimatedIcons.play_pause,
                       progress: AlwaysStoppedAnimation<double>(
-                          isExpanded ? 1.0 : 0.0),
+                        isExpanded ? 1.0 : 0.0,
+                      ),
                     ),
                   ),
                 ),
-              )
+              ),
             ],
           ),
         ),
@@ -336,9 +342,10 @@ class _AppStackInterceptorBuilderState
         Future.delayed(
           const Duration(milliseconds: 500),
           () => _scrollController.animateTo(
-              _scrollController.position.maxScrollExtent,
-              duration: const Duration(milliseconds: 350),
-              curve: Curves.ease),
+            _scrollController.position.maxScrollExtent,
+            duration: const Duration(milliseconds: 350),
+            curve: Curves.ease,
+          ),
         );
       } on Exception {
         debugPrint("Error");

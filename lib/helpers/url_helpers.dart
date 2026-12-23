@@ -1,5 +1,5 @@
-import 'package:zeymora/config/app_config.dart';
-import 'package:zeymora/utils/enums.dart';
+import 'package:zemyora/config/app_config.dart';
+import 'package:zemyora/utils/enums.dart';
 
 class UrlHelpers {
   static EnumBuildEnvironment get server => AppConfig.server;
@@ -12,7 +12,7 @@ class UrlHelpers {
         return '/// add url for uat';
       case EnumBuildEnvironment.dg:
         return '/// add url for dg';
-      }
+    }
   }
 
   static String get key {
@@ -23,7 +23,7 @@ class UrlHelpers {
         return '/// add key for uat';
       case EnumBuildEnvironment.dg:
         return '/// add key for dg';
-      }
+    }
   }
 
   static String get baseUrlApi {
@@ -34,6 +34,6 @@ class UrlHelpers {
         return '/// add apiHead for uat';
       case EnumBuildEnvironment.dg:
         return '/// add apiHead for dg';
-      }
+    }
   }
 }

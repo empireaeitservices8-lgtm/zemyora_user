@@ -1,8 +1,9 @@
 import 'dart:async';
 
-import 'package:zeymora/models/app_error_model.dart';
+import 'package:zemyora/models/app_error_model.dart';
 
 import '/utils/exceptions.dart';
+
 import 'package:flutter/material.dart';
 
 import '_base.dart';
@@ -89,8 +90,12 @@ mixin MixinAPIProvider {
     /// Hanlding the error cases
     switch (ex.enumProperty) {
       case EnumAPIExceptions.apiResultEmpty:
-        onShowError(AppError(
-            response: ex, message: "The data received from server is empty"));
+        onShowError(
+          AppError(
+            response: ex,
+            message: "The data received from server is empty",
+          ),
+        );
         break;
       case EnumAPIExceptions.dataFieldEmpty:
         // onShowError("The data field from the server is empty");
@@ -113,8 +118,9 @@ mixin MixinAPIProvider {
             }
           }
         }
-        onShowError(AppError(
-            message: ex.toStringOtherData() ?? ex.message, response: ex));
+        onShowError(
+          AppError(message: ex.toStringOtherData() ?? ex.message, response: ex),
+        );
 
         break;
       case EnumAPIExceptions.httpStatusError:
@@ -131,16 +137,19 @@ mixin MixinAPIProvider {
           }
         }
         onShowError(
-            AppError(message: "${ex.message} ${ex.data ?? ""}", response: ex));
+          AppError(message: "${ex.message} ${ex.data ?? ""}", response: ex),
+        );
         break;
       case EnumAPIExceptions.invalidToken:
         onInvalidToken();
         break;
       case EnumAPIExceptions.emptyTokenFromServer:
-        onShowError(AppError(
-            message:
-                "Unable to recieve the token from server. Please try after sometime",
-            response: ex));
+        onShowError(
+          AppError(
+            message: "Unable to recieve the token from server. Please try after sometime",
+            response: ex,
+          ),
+        );
         break;
       case EnumAPIExceptions.invalidResultType:
         onShowError(AppError(message: ex.message, response: ex));

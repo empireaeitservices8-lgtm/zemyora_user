@@ -1,5 +1,5 @@
-import 'package:zeymora/utils/app_palette.dart';
-import 'package:zeymora/utils/brand_colors.dart';
+import 'package:zemyora/utils/app_palette.dart';
+import 'package:zemyora/utils/brand_colors.dart';
 import 'package:flutter/material.dart';
 
 // Central seed color for the app's ColorScheme (brand primary blue)
@@ -9,14 +9,10 @@ const Color _seedColor = Color(0xFF2563EB);
 const double _radius = 12;
 
 // Light Theme
-final ThemeData appLightTheme = _buildTheme(
-  brightness: Brightness.light,
-);
+final ThemeData appLightTheme = _buildTheme(brightness: Brightness.light);
 
 // Dark Theme
-final ThemeData appDarkTheme = _buildTheme(
-  brightness: Brightness.dark,
-);
+final ThemeData appDarkTheme = _buildTheme(brightness: Brightness.dark);
 
 ThemeData _buildTheme({required Brightness brightness}) {
   final isDark = brightness == Brightness.dark;
@@ -39,8 +35,9 @@ ThemeData _buildTheme({required Brightness brightness}) {
       if (isDark) AppPalette.dark() else AppPalette.light(),
     ],
     // Prefer brand backgrounds in dark; keep default in light
-    scaffoldBackgroundColor:
-        isDark ? const Color(0xFF010413) : colorScheme.surface,
+    scaffoldBackgroundColor: isDark
+        ? const Color(0xFF010413)
+        : colorScheme.surface,
 
     appBarTheme: AppBarTheme(
       elevation: 0,
@@ -80,9 +77,7 @@ ThemeData _buildTheme({required Brightness brightness}) {
     dialogTheme: DialogThemeData(
       backgroundColor: colorScheme.surface,
       surfaceTintColor: colorScheme.surfaceTint,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(16),
-      ),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
       titleTextStyle: base.textTheme.titleLarge?.copyWith(
         color: colorScheme.onSurface,
         fontWeight: FontWeight.w600,
@@ -97,17 +92,17 @@ ThemeData _buildTheme({required Brightness brightness}) {
       space: 1,
     ),
     chipTheme: base.chipTheme.copyWith(
-      backgroundColor: colorScheme.surfaceContainerHighest
-          .withValues(alpha: isDark ? 0.30 : 0.55),
+      backgroundColor: colorScheme.surfaceContainerHighest.withValues(
+        alpha: isDark ? 0.30 : 0.55,
+      ),
       selectedColor: colorScheme.secondaryContainer,
-      disabledColor:
-          colorScheme.surfaceContainerHighest.withValues(alpha: 0.20),
+      disabledColor: colorScheme.surfaceContainerHighest.withValues(
+        alpha: 0.20,
+      ),
       labelStyle: base.textTheme.labelLarge?.copyWith(
         color: colorScheme.onSurface,
       ),
-      shape: StadiumBorder(
-        side: BorderSide(color: colorScheme.outlineVariant),
-      ),
+      shape: StadiumBorder(side: BorderSide(color: colorScheme.outlineVariant)),
     ),
     inputDecorationTheme: InputDecorationTheme(
       filled: true,
@@ -141,9 +136,7 @@ ThemeData _buildTheme({required Brightness brightness}) {
         backgroundColor: colorScheme.primary,
         foregroundColor: colorScheme.onPrimary,
         padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(14),
-        ),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
         textStyle: base.textTheme.labelLarge?.copyWith(
           fontWeight: FontWeight.w600,
         ),
@@ -154,9 +147,7 @@ ThemeData _buildTheme({required Brightness brightness}) {
         backgroundColor: colorScheme.secondaryContainer,
         foregroundColor: colorScheme.onSecondaryContainer,
         padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(14),
-        ),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
         textStyle: base.textTheme.labelLarge?.copyWith(
           fontWeight: FontWeight.w600,
         ),
@@ -167,9 +158,7 @@ ThemeData _buildTheme({required Brightness brightness}) {
         foregroundColor: colorScheme.primary,
         side: BorderSide(color: colorScheme.outline),
         padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(14),
-        ),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
         textStyle: base.textTheme.labelLarge?.copyWith(
           fontWeight: FontWeight.w600,
         ),
@@ -187,9 +176,7 @@ ThemeData _buildTheme({required Brightness brightness}) {
       backgroundColor: colorScheme.primaryContainer,
       foregroundColor: colorScheme.onPrimaryContainer,
       elevation: 3,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(16),
-      ),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
     ),
     listTileTheme: ListTileThemeData(
       iconColor: colorScheme.onSurfaceVariant,
@@ -233,9 +220,7 @@ ThemeData _buildTheme({required Brightness brightness}) {
       ),
       actionTextColor: colorScheme.tertiary,
       behavior: SnackBarBehavior.floating,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(14),
-      ),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
     ),
   );
 }
@@ -259,22 +244,22 @@ ThemeData themedForLocale(ThemeData theme, Locale locale) {
   TextStyle? withFamily(TextStyle? s) => s?.copyWith(fontFamily: family);
 
   TextTheme mapFamily(TextTheme t) => t.copyWith(
-        displayLarge: withFamily(t.displayLarge),
-        displayMedium: withFamily(t.displayMedium),
-        displaySmall: withFamily(t.displaySmall),
-        headlineLarge: withFamily(t.headlineLarge),
-        headlineMedium: withFamily(t.headlineMedium),
-        headlineSmall: withFamily(t.headlineSmall),
-        titleLarge: withFamily(t.titleLarge),
-        titleMedium: withFamily(t.titleMedium),
-        titleSmall: withFamily(t.titleSmall),
-        bodyLarge: withFamily(t.bodyLarge),
-        bodyMedium: withFamily(t.bodyMedium),
-        bodySmall: withFamily(t.bodySmall),
-        labelLarge: withFamily(t.labelLarge),
-        labelMedium: withFamily(t.labelMedium),
-        labelSmall: withFamily(t.labelSmall),
-      );
+    displayLarge: withFamily(t.displayLarge),
+    displayMedium: withFamily(t.displayMedium),
+    displaySmall: withFamily(t.displaySmall),
+    headlineLarge: withFamily(t.headlineLarge),
+    headlineMedium: withFamily(t.headlineMedium),
+    headlineSmall: withFamily(t.headlineSmall),
+    titleLarge: withFamily(t.titleLarge),
+    titleMedium: withFamily(t.titleMedium),
+    titleSmall: withFamily(t.titleSmall),
+    bodyLarge: withFamily(t.bodyLarge),
+    bodyMedium: withFamily(t.bodyMedium),
+    bodySmall: withFamily(t.bodySmall),
+    labelLarge: withFamily(t.labelLarge),
+    labelMedium: withFamily(t.labelMedium),
+    labelSmall: withFamily(t.labelSmall),
+  );
 
   return theme.copyWith(
     textTheme: mapFamily(theme.textTheme),

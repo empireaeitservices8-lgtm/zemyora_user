@@ -1,8 +1,8 @@
 import 'package:adaptive_theme/adaptive_theme.dart';
-import 'package:zeymora/config/app_config.dart';
-import 'package:zeymora/l10n/app_localizations.dart';
+import 'package:zemyora/config/app_config.dart';
+import 'package:zemyora/l10n/app_localizations.dart';
 
-import 'package:zeymora/utils/extensions.dart';
+import 'package:zemyora/utils/extensions.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -34,6 +34,16 @@ class MyApp extends StatelessWidget {
     SystemChrome.setPreferredOrientations(
       [DeviceOrientation.portraitUp, DeviceOrientation.portraitDown],
     );
+    SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
+    SystemChrome.setSystemUIOverlayStyle(
+      const SystemUiOverlayStyle(
+        statusBarColor: Colors.transparent,
+        statusBarIconBrightness: Brightness.dark,
+        statusBarBrightness: Brightness.light,
+        systemNavigationBarColor: Colors.transparent,
+        systemNavigationBarIconBrightness: Brightness.dark,
+      ),
+    );
     return MultiProvider(
       providers: [
         ChangeNotifierProvider(
@@ -54,6 +64,7 @@ class MyApp extends StatelessWidget {
           dark: appDarkTheme,
           builder: (theme, darkTheme) {
             return MaterialApp(
+              debugShowCheckedModeBanner: false,
               navigatorKey: AppConfig.navKey,
               title: AppConfig.appName,
               themeMode: context.watch<ThemeProvider>().themeMode,

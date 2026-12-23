@@ -1,4 +1,4 @@
-import 'package:zeymora/l10n/app_localizations.dart';
+import 'package:zemyora/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 
 class Localization {

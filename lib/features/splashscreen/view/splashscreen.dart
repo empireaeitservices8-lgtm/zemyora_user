@@ -1,267 +1,116 @@
-import 'dart:async';
-
-import 'package:zeymora/features/splashscreen/view_model/splash_view_model.dart';
-import 'package:zeymora/providers/language_provider.dart';
-import 'package:zeymora/providers/theme_provider.dart';
-import 'package:zeymora/services/firebase_service.dart';
-import 'package:zeymora/utils/brand_colors.dart';
-import 'package:zeymora/utils/styles.dart';
-import 'package:zeymora/widgets/app_button_widget.dart';
-import 'package:zeymora/widgets/app_custom_text_field.dart';
-import 'package:zeymora/widgets/app_progress_widget.dart';
-import 'package:zeymora/widgets/app_radio_button_widget.dart';
-import 'package:zeymora/widgets/custom_app_bar.dart';
-import 'package:zeymora/widgets/custom_checkbox_widget.dart';
-
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:provider/provider.dart';
+import 'package:zemyora/features/onboarding/view/onboarding_screen.dart';
+import 'package:zemyora/features/splashscreen/view_model/splash_view_model.dart';
+import 'package:zemyora/providers/theme_provider.dart';
+import 'package:zemyora/widgets/zemyora_background.dart';
+import 'package:zemyora/widgets/zemyora_logo.dart';
 
 class SplashScreen extends StatefulWidget {
   static const routeName = '/SplashScreen';
 
   const SplashScreen({super.key});
+
   @override
   State<SplashScreen> createState() => _SplashScreenState();
 }
 
-class _SplashScreenState extends State<SplashScreen> {
-  TextEditingController textEditingController = TextEditingController();
-  late SplashViewModel _splashViewModel;
-  late LanguageProvider _languageProvider;
-  StreamSubscription<String>? _tokenRefreshSub;
+class _SplashScreenState extends State<SplashScreen>
+    with SingleTickerProviderStateMixin {
+  late final SplashViewModel _splashViewModel;
+  late final AnimationController _animationController;
+  late final Animation<double> _fadeAnimation;
+  late final Animation<double> _scaleAnimation;
 
   @override
   void initState() {
     super.initState();
-    Timer(const Duration(seconds: 3), () async {
-      //Navigator.pushReplacementNamed(context, LoginScreen.routeName);
-    });
     _splashViewModel = SplashViewModel();
 
-    _languageProvider = LanguageProvider();
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      context.read<ThemeProvider>().applySavedTheme(context);
-    });
-    _initFcmToken();
-  }
+    _animationController = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 900),
+    );
+    _fadeAnimation = CurvedAnimation(
+      parent: _animationController,
+      curve: Curves.easeOut,
+    );
+    _scaleAnimation = Tween<double>(begin: 0.92, end: 1.0).animate(
+      CurvedAnimation(parent: _animationController, curve: Curves.easeOutCubic),
+    );
 
-  Future<void> _initFcmToken() async {
-    await FirebaseService.getAndLogFcmToken();
-    _tokenRefreshSub = FirebaseService.onTokenRefresh.listen((newToken) {
-      debugPrint('FCM Token refreshed: $newToken');
+    _animationController.forward();
+
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      context.read<ThemeProvider>().applySavedTheme(context);
+      _splashViewModel.init(
+        onReady: () {
+          if (!mounted) return;
+          Navigator.pushReplacementNamed(context, OnboardingScreen.routeName);
+        },
+      );
     });
   }
 
   @override
   void dispose() {
-    _tokenRefreshSub?.cancel();
-    textEditingController.dispose();
+    _animationController.dispose();
+    _splashViewModel.dispose();
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
-    // Access the current color scheme for theming
-    final cs = Theme.of(context).colorScheme;
-    // Access the brand colors for consistent theming (Custom pallette defined in utils/brand_colors.dart)
-    final brand = context.brand;
-    return MultiProvider(
-      providers: [
-        ChangeNotifierProvider.value(value: _splashViewModel),
-        ChangeNotifierProvider.value(value: _languageProvider),
-      ],
-      child: Scaffold(
-        appBar: buildAppBar(title: "Test Screen", showActions: true),
-        body: ListView(
-          children: [
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 25),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  const Text(
-                    "AppButton",
-                    style: TextStyle(
-                      fontSize: 20,
-                    ),
-                    textAlign: TextAlign.start,
-                  ),
-                  Padding(
-                    padding: EdgeInsets.only(top: 25, left: 5, right: 5),
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      value: SystemUiOverlayStyle.dark.copyWith(
+        statusBarColor: Colors.transparent,
+      ),
+      child: ChangeNotifierProvider.value(
+        value: _splashViewModel,
+        child: Scaffold(
+          body: ZemyoraBackground(
+            child: SafeArea(
+              top: false,
+              child: Center(
+                child: FadeTransition(
+                  opacity: _fadeAnimation,
+                  child: ScaleTransition(
+                    scale: _scaleAnimation,
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
                       children: [
-                        AppButton.curvedButton(
-                            text: "Save",
-                            onTap: () {},
-                            backgroundColor: Colors.blueGrey),
-                        AppButton(
-                          text: "Save",
-                          onTap: () {},
-                          backgroundColor: Colors.blueGrey,
+                        ZemyoraLogoBadge(size: 168.w),
+                        SizedBox(height: 20.h),
+                        Text(
+                          'Zemyora',
+                          style: TextStyle(
+                            fontSize: 40.sp,
+                            fontWeight: FontWeight.w700,
+                            color: ZemyoraColors.forestGreen,
+                            letterSpacing: -0.5,
+                            height: 1.1,
+                          ),
                         ),
-                        AppButton.squareButton(
-                          text: "Save",
-                          onTap: () {},
-                          backgroundColor: Colors.blueGrey,
-                        )
+                        SizedBox(height: 8.h),
+                        Text(
+                          'AYURVEDA WELLNESS RETREAT',
+                          style: TextStyle(
+                            fontSize: 11.sp,
+                            fontWeight: FontWeight.w500,
+                            color: ZemyoraColors.bodyDark,
+                            letterSpacing: 1.5,
+                          ),
+                        ),
                       ],
                     ),
                   ),
-                  const Padding(
-                    padding: EdgeInsets.only(top: 30, bottom: 12),
-                    child: Text(
-                      "Theme",
-                      style: TextStyle(fontSize: 20),
-                    ),
-                  ),
-                  Consumer<ThemeProvider>(
-                    builder: (context, provider, child) {
-                      final isDark = provider.themeMode == ThemeMode.dark;
-                      return SwitchListTile(
-                        value: isDark,
-                        onChanged: (value) {
-                          provider.setThemeMode(
-                            context,
-                            value ? ThemeMode.dark : ThemeMode.light,
-                          );
-                        },
-                        title: const Text("Dark mode"),
-                        contentPadding: EdgeInsets.zero,
-                      );
-                    },
-                  ),
-                  // Example container to show theme change and usage of color scheme
-                  Container(
-                    height: 200,
-                    width: 200,
-                    decoration: BoxDecoration(
-                      color: cs
-                          .onSurfaceVariant, // Using color from the current theme's color scheme
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                    child: Padding(
-                      padding: const EdgeInsets.all(8.0),
-                      child: Center(
-                          child: Column(
-                        children: [
-                          Text(
-                            "Themed Container using color scheme",
-                            style: TextStyle(color: brand.accent, fontSize: 16),
-                          ),
-                          //should restart app to see theme change effect on this text as it uses a custom color
-                          // from brand colors which changes based on theme
-                          Text(
-                            "Eg 2: Custom brand color for both themes",
-                            style: TextStyle(color: brand.danger, fontSize: 16),
-                          ),
-                          const SizedBox(height: 10),
-                          Text(
-                            "This text color changes",
-                            style: TextStyle(color: cs.onPrimary, fontSize: 18),
-                            textAlign: TextAlign.center,
-                          )
-                        ],
-                      )),
-                    ),
-                  ),
-                  const SizedBox(
-                    height: 25,
-                  ),
-                  // you can check dark or light like-
-                  Text(
-                    "Current Theme: ${context.watch<ThemeProvider>().themeMode == ThemeMode.dark ? "Dark" : "Light"}",
-                    style: TextStyle(
-                        fontSize: 16,
-                        color: cs.onSurfaceVariant,
-                        fontWeight: FontWeight.bold),
-                  ),
-                  Text(
-                    "or Like this isDark : ${cs.brightness == Brightness.dark}",
-                    style: TextStyle(
-                        fontSize: 16,
-                        color: cs.onSurfaceVariant,
-                        fontWeight: FontWeight.bold),
-                  ),
-                  const Padding(
-                    padding: EdgeInsets.symmetric(vertical: 25),
-                    child: Text(
-                      "Check Box",
-                      style: TextStyle(fontSize: 20),
-                    ),
-                  ),
-                  Consumer<SplashViewModel>(
-                    builder: (context, provider, child) => CustomCheckBoxWidget(
-                        value: provider.checkBoxVal ?? false,
-                        onTap: () {
-                          provider.checkBoxVal == true
-                              ? provider.checkBoxVal = false
-                              : provider.checkBoxVal = true;
-                        }),
-                  ),
-                  const Padding(
-                    padding: EdgeInsets.only(top: 25, bottom: 20),
-                    child: Text(
-                      "Text Field",
-                      style: TextStyle(fontSize: 20),
-                    ),
-                  ),
-                  CustomTextField(
-                    hint: "search",
-                    controller: textEditingController,
-                    hintStyle: tsS14W400,
-                    textStyle: tsS14W400,
-                    prefixWidget: Icon(
-                      Icons.search,
-                      size: 25,
-                    ),
-                  ),
-
-                  const Padding(
-                    padding: EdgeInsets.only(top: 30, bottom: 22),
-                    child: Text(
-                      "Radio Button",
-                      style: TextStyle(fontSize: 20),
-                    ),
-                  ),
-                  Consumer<SplashViewModel>(
-                      builder: (context, provider, child) => Row(
-                            children: [
-                              AppRadioButtonWidget(
-                                value: provider.checkRadioButtonVal ?? false,
-                                onTap: () {
-                                  provider.checkRadioButtonVal == true
-                                      ? provider.checkRadioButtonVal = false
-                                      : provider.checkRadioButtonVal = true;
-                                },
-                              ),
-                              const SizedBox(
-                                width: 15,
-                              ),
-                              provider.checkRadioButtonVal == false
-                                  ? const Text(
-                                      "Click button",
-                                      style: TextStyle(fontSize: 20),
-                                    )
-                                  : const Text(
-                                      "Item 1",
-                                      style: TextStyle(
-                                          fontSize: 20, color: Colors.green),
-                                    )
-                            ],
-                          )),
-                  const Padding(
-                    padding: EdgeInsets.only(top: 30, bottom: 22),
-                    child: Text(
-                      "Progress Widget",
-                      style: TextStyle(fontSize: 20),
-                    ),
-                  ),
-                  const AppProgressWidget(),
-                ],
+                ),
               ),
-            )
-          ],
+            ),
+          ),
         ),
       ),
     );

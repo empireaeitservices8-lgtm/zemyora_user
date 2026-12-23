@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
-import 'package:zeymora/utils/enums.dart';
+import 'package:zemyora/utils/enums.dart';
 
 class AppConfig {
-  static const appName = "Zeymora";
+  static const appName = "zemyora";
   static const bundleId = "com.zemyora.user";
   static const designWidth = 402;
   static const designHeight = 874;

@@ -90,12 +90,12 @@ BEGIN
         BLOCK "040904e4"
         BEGIN
             VALUE "CompanyName", "com.example" "\0"
-            VALUE "FileDescription", "zeymora" "\0"
+            VALUE "FileDescription", "zemyora" "\0"
             VALUE "FileVersion", VERSION_AS_STRING "\0"
-            VALUE "InternalName", "zeymora" "\0"
+            VALUE "InternalName", "zemyora" "\0"
             VALUE "LegalCopyright", "Copyright (C) 2023 com.example. All rights reserved." "\0"
-            VALUE "OriginalFilename", "zeymora.exe" "\0"
-            VALUE "ProductName", "zeymora" "\0"
+            VALUE "OriginalFilename", "zemyora.exe" "\0"
+            VALUE "ProductName", "zemyora" "\0"
             VALUE "ProductVersion", VERSION_AS_STRING "\0"
         END
     END

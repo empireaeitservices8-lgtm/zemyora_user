@@ -1,10 +1,11 @@
-import 'package:zeymora/config/app_config.dart';
+import 'package:zemyora/config/app_config.dart';
 import 'package:flutter/services.dart';
 
 import '/providers/language_provider.dart';
 import '/utils/colors.dart';
 import '/utils/extensions.dart';
 import '/utils/styles.dart';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:provider/provider.dart';
@@ -30,66 +31,63 @@ class CustomAppBar extends StatelessWidget {
   Widget build(BuildContext context) {
     return Padding(
       padding: padding ?? EdgeInsetsDirectional.zero,
-      child: Row(children: [
-        Visibility(
-          visible: !ishideBackButton!,
-          child: Container(
-            height: 38,
-            width: 38,
-            margin: EdgeInsetsDirectional.only(end: 13),
-            decoration: BoxDecoration(
-              color: AppColors().colorE8EFFF,
-              shape: BoxShape.circle,
-            ),
-            child: IconButton(
-              onPressed: onTap,
-              icon: Consumer<LanguageProvider>(
-                builder: (context, provider, child) {
-                  return RotatedBox(
-                    quarterTurns: provider.getQuarterTurns,
-                    child: SvgPicture.asset(
-                      'ic_arrow_left_bold'.asAssetSvg(),
-                    ),
-                  );
-                },
+      child: Row(
+        children: [
+          Visibility(
+            visible: !ishideBackButton!,
+            child: Container(
+              height: 38,
+              width: 38,
+              margin: EdgeInsetsDirectional.only(end: 13),
+              decoration: BoxDecoration(
+                color: AppColors().colorE8EFFF,
+                shape: BoxShape.circle,
+              ),
+              child: IconButton(
+                onPressed: onTap,
+                icon: Consumer<LanguageProvider>(
+                  builder: (context, provider, child) {
+                    return RotatedBox(
+                      quarterTurns: provider.getQuarterTurns,
+                      child: SvgPicture.asset(
+                        'ic_arrow_left_bold'.asAssetSvg(),
+                      ),
+                    );
+                  },
+                ),
               ),
             ),
           ),
-        ),
-        Expanded(
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Text(
-                title ?? "",
-                maxLines: 2,
-                style: textStyle ??
-                    tsS22W600.copyWith(
-                      color: AppColors().primaryButtonColor,
-                    ),
-              ),
-              Row(
-                children: trailing != null ? trailing! : [],
-              )
-            ],
+          Expanded(
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Text(
+                  title ?? "",
+                  maxLines: 2,
+                  style:
+                      textStyle ??
+                      tsS22W600.copyWith(color: AppColors().primaryButtonColor),
+                ),
+                Row(children: trailing != null ? trailing! : []),
+              ],
+            ),
           ),
-        ),
-      ]),
+        ],
+      ),
     );
   }
 }
 
-AppBar buildAppBar(
-    {required String title,
-    VoidCallback? onBackPress,
-    bool? showActions,
-    bool? showBack = true}) {
+AppBar buildAppBar({
+  required String title,
+  VoidCallback? onBackPress,
+  bool? showActions,
+  bool? showBack = true,
+}) {
   return AppBar(
     automaticallyImplyLeading: true,
-    flexibleSpace: SizedBox(
-      width: 250,
-      height: 250,
-    ),
+    flexibleSpace: SizedBox(width: 250, height: 250),
     title: Text(
       title,
       style: tsS16W600.copyWith(color: AppColors().colorBlack),
@@ -97,10 +95,7 @@ AppBar buildAppBar(
     ),
     leading: showBack!
         ? IconButton(
-            icon: Icon(
-              Icons.arrow_back,
-              color: AppColors().colorBlack,
-            ),
+            icon: Icon(Icons.arrow_back, color: AppColors().colorBlack),
             onPressed: () {
               if (onBackPress != null) {
                 onBackPress();

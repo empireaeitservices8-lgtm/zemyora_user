@@ -1,8 +1,9 @@
 import 'dart:io';
 
-import 'package:zeymora/models/app_error_model.dart';
+import 'package:zemyora/models/app_error_model.dart';
 
 import '/utils/extensions.dart';
+
 import 'package:flutter/material.dart';
 
 import '_mixins.dart';
@@ -27,9 +28,7 @@ abstract class BaseProvider extends ChangeNotifier {
   // Future<String?> get deviceToken async => FirebaseMessagingHelper().getToken();
 
   /// The default constructor
-  BaseProvider({String? name})
-      : _providerName = name,
-        super();
+  BaseProvider({String? name}) : _providerName = name, super();
 
   @override
   void notifyListeners() {
@@ -79,7 +78,7 @@ abstract class _BaseSimpleAPIProvider<M> extends BaseProvider
   // static String? _uniqueUUID;
   // String? _appVersion;
   _BaseSimpleAPIProvider({String? name})
-      : super(name: name ?? "BaseSimpleAPIProvider");
+    : super(name: name ?? "BaseSimpleAPIProvider");
   M? _iModel;
   M? get iModel => _iModel;
   set _setIModel(M? value) {
@@ -109,27 +108,26 @@ abstract class _BaseSimpleAPIProvider<M> extends BaseProvider
     required OnShowError onShowError,
     void Function(M? m)? onSuccess,
     VoidCallback? onInvalidSession,
-  }) =>
-      apiService()
-          .then((value) {
-            _setIModel = value;
-            if (onSuccess != null) {
-              onSuccess(value);
-            }
-            return value;
-          })
-          .handleAPIException(
-            handleAPIException: handleAPIException,
-            onShowError: onShowError,
-            onInvalidToken: onInvalidSession,
-          )
-          .then((model) {
-            if (shouldResetParams) {
-              resetParams();
-            }
-            return model;
-          })
-          .coverWithProgress(this);
+  }) => apiService()
+      .then((value) {
+        _setIModel = value;
+        if (onSuccess != null) {
+          onSuccess(value);
+        }
+        return value;
+      })
+      .handleAPIException(
+        handleAPIException: handleAPIException,
+        onShowError: onShowError,
+        onInvalidToken: onInvalidSession,
+      )
+      .then((model) {
+        if (shouldResetParams) {
+          resetParams();
+        }
+        return model;
+      })
+      .coverWithProgress(this);
 }
 
 /// The base api for list pagination
@@ -141,7 +139,7 @@ abstract class _BaseListLoadMoreProvider<IM> extends BaseProvider
   int? _pageCount;
 
   _BaseListLoadMoreProvider({String? name})
-      : super(name: name ?? "BaseListLoadMoreProvider");
+    : super(name: name ?? "BaseListLoadMoreProvider");
   int _page = 0;
   bool _isAllCompleted = false;
 
@@ -246,9 +244,7 @@ class SimpleValueProvider<T> extends BaseProvider {
     notifyListeners();
   }
 
-  SimpleValueProvider({T? initialVal})
-      : _value = initialVal,
-        super();
+  SimpleValueProvider({T? initialVal}) : _value = initialVal, super();
 }
 
 /// The base api for list pagination
@@ -259,8 +255,8 @@ abstract class BaseListLoadMoreProvider1<IM> extends BaseProvider
   final _list = <IM>[];
 
   BaseListLoadMoreProvider1({int limit = 6, String? name})
-      : _limit = limit,
-        super(name: name ?? "BaseListLoadMoreProvider");
+    : _limit = limit,
+      super(name: name ?? "BaseListLoadMoreProvider");
   int _offset = 0;
   int _page = 1;
   bool _isAllCompleted = false;

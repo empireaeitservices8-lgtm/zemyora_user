@@ -1,11 +1,13 @@
-import 'package:zeymora/config/app_config.dart';
-import 'package:zeymora/utils/connection_failed_screen.dart';
-import 'package:zeymora/utils/extensions.dart';
+import 'package:zemyora/config/app_config.dart';
+import 'package:zemyora/utils/connection_failed_screen.dart';
+import 'package:zemyora/utils/extensions.dart';
 import 'package:flutter/widgets.dart';
 
 import '/utils/exceptions.dart';
+
 import 'package:dio/dio.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+
 import '/utils/sp_keys.dart' as sp_keys;
 
 mixin WebAPIMixin {
@@ -34,8 +36,7 @@ mixin WebAPIMixin {
   }
 
   /// Handle the dio error in call
-  void onDioError(DioException error, String apiName,
-      { Function? apiFunction}) {
+  void onDioError(DioException error, String apiName, {Function? apiFunction}) {
     String? msg;
     switch (error.type) {
       case DioExceptionType.sendTimeout:
@@ -61,9 +62,10 @@ mixin WebAPIMixin {
         /// Check the api response has data
         if (error.response?.data == null) {
           throw APIException(
-              enumProperty: EnumAPIExceptions.httpStatusError,
-              message: msg ?? "$apiName:${error.message}",
-              otherData: [error.error]);
+            enumProperty: EnumAPIExceptions.httpStatusError,
+            message: msg ?? "$apiName:${error.message}",
+            otherData: [error.error],
+          );
         }
 
         if (error.response!.data is Map) {
@@ -71,8 +73,9 @@ mixin WebAPIMixin {
           if (data.containsKey('Message')) {
             if (data['Message'] == 'Unauthenticated') {
               throw APIException(
-                  enumProperty: EnumAPIExceptions.dataSuccessFalse,
-                  message: 'Token expired');
+                enumProperty: EnumAPIExceptions.dataSuccessFalse,
+                message: 'Token expired',
+              );
             }
 
             throw APIException(
@@ -123,22 +126,25 @@ mixin WebAPIMixin {
         break;
     }
     throw APIException(
-        enumProperty: EnumAPIExceptions.httpStatusError,
-        message: msg ?? "$apiName:${error.message}",
-        otherData: [error.response?.data]);
+      enumProperty: EnumAPIExceptions.httpStatusError,
+      message: msg ?? "$apiName:${error.message}",
+      otherData: [error.response?.data],
+    );
   }
 
   Future<Map> validateResStatusData(Response<dynamic> response) async {
     if (response.data == null) {
       throw APIException(
-          enumProperty: EnumAPIExceptions.apiResultEmpty,
-          message: "The response is empty from server");
+        enumProperty: EnumAPIExceptions.apiResultEmpty,
+        message: "The response is empty from server",
+      );
     }
 
     if (response.data is! Map) {
       throw APIException(
-          enumProperty: EnumAPIExceptions.invalidResultType,
-          message: "Invalid result type from API response");
+        enumProperty: EnumAPIExceptions.invalidResultType,
+        message: "Invalid result type from API response",
+      );
     }
 
     final Map data = response.data;
@@ -151,8 +157,9 @@ mixin WebAPIMixin {
           msg = data["message"];
         }
         throw APIException(
-            enumProperty: EnumAPIExceptions.dataSuccessFalse,
-            message: msg ?? '');
+          enumProperty: EnumAPIExceptions.dataSuccessFalse,
+          message: msg ?? '',
+        );
       }
 
       if (data["status"]?.toString() == "422") {
@@ -162,12 +169,13 @@ mixin WebAPIMixin {
           msg = data["message"];
         }
         throw APIException(
-            enumProperty: EnumAPIExceptions.dataSuccessFalse,
-            message: msg ?? '');
+          enumProperty: EnumAPIExceptions.dataSuccessFalse,
+          message: msg ?? '',
+        );
       }
     }
 
-    //Navigating back from Connection failed screen if showing on 
+    //Navigating back from Connection failed screen if showing on
     if (Navigator.of(AppConfig.navKey.currentState!.context)
         .isCurrentRoute(ConnectionFailedScreen.routeName)) {
       Navigator.pop(AppConfig.navKey.currentState!.context);

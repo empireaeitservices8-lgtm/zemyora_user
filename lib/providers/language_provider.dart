@@ -1,8 +1,6 @@
 import 'dart:async';
 
-
-
-import 'package:zeymora/l10n/app_localizations.dart';
+import 'package:zemyora/l10n/app_localizations.dart';
 
 import '/helpers/sp_helper.dart';
 import '/utils/extensions.dart';
@@ -24,7 +22,8 @@ class LanguageProvider extends ChangeNotifier {
   static AppLocalizations? get appLocalizations {
     if (_context == null) {
       throw Exception(
-          "Context is not initialised. Please call AppLocalizationHelper.initContext(context) in builder method or within context.");
+        "Context is not initialised. Please call AppLocalizationHelper.initContext(context) in builder method or within context.",
+      );
     }
 
     return AppLocalizations.of(_context!);
@@ -40,17 +39,17 @@ class LanguageProvider extends ChangeNotifier {
   /// [languageList] contains Image,Name and language code
   ///
   List<LanguageModel> get languageList => [
-        LanguageModel(
-          image: 'language/en_logo.png'.asAssetImg(),
-          name: "English",
-          code: "en",
-        ),
-        LanguageModel(
-          image: 'language/ar_logo.png'.asAssetImg(),
-          name: "Arabic",
-          code: "ar",
-        ),
-      ];
+    LanguageModel(
+      image: 'language/en_logo.png'.asAssetImg(),
+      name: "English",
+      code: "en",
+    ),
+    LanguageModel(
+      image: 'language/ar_logo.png'.asAssetImg(),
+      name: "Arabic",
+      code: "ar",
+    ),
+  ];
 
   set setLocale(Locale value) {
     _locale = value;
@@ -77,8 +76,9 @@ class LanguageProvider extends ChangeNotifier {
 
   Future initAsync() async {
     try {
-      final languageCode =
-          await SpHelper.getSP().then((sp) => sp.getString(keyLanguageCode));
+      final languageCode = await SpHelper.getSP().then(
+        (sp) => sp.getString(keyLanguageCode),
+      );
       switch (languageCode) {
         case 'en':
           changeToEn();
@@ -111,9 +111,5 @@ class LanguageModel {
   final String name;
   final String code;
 
-  LanguageModel({
-    required this.image,
-    required this.name,
-    required this.code,
-  });
+  LanguageModel({required this.image, required this.name, required this.code});
 }

@@ -1,26 +1,30 @@
 import 'dart:async';
 
-import 'package:zeymora/models/app_error_model.dart';
-import 'package:zeymora/providers/_mixins.dart';
-import 'package:zeymora/utils/extensions.dart';
+import 'package:zemyora/models/app_error_model.dart';
+import 'package:zemyora/providers/_mixins.dart';
+import 'package:zemyora/utils/extensions.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
+
 import '_mixins_api.dart';
 
 class WebAPIService with WebAPIMixin, MixinAPIProvider {
   WebAPIService._initialise()
-      : _dio = Dio(BaseOptions(
-            // connectTimeout: 5000, receiveTimeout: 3000,
-            headers: {
-              "accept": "application/json",
-            })) {
+    : _dio = Dio(
+        BaseOptions(
+          // connectTimeout: 5000, receiveTimeout: 3000,
+          headers: {"accept": "application/json"},
+        ),
+      ) {
     if (kDebugMode) {
-      dio.interceptors.add(LogInterceptor(
-        responseHeader: false,
-        responseBody: true,
-        requestBody: true,
-        requestHeader: true,
-      ));
+      dio.interceptors.add(
+        LogInterceptor(
+          responseHeader: false,
+          responseBody: true,
+          requestBody: true,
+          requestHeader: true,
+        ),
+      );
       // ..interceptors.add(AppStackInterceptorBuilder.appStackInterceptor);
     }
   }
@@ -40,8 +44,10 @@ class WebAPIService with WebAPIMixin, MixinAPIProvider {
           _dio.options.headers.remove('Authorization');
         }
         if (initToken) {
-          _dio.options.headers
-              .putIfAbsent('Authorization', () => 'Bearer $token');
+          _dio.options.headers.putIfAbsent(
+            'Authorization',
+            () => 'Bearer $token',
+          );
           debugPrint('Authorization==>${token!}');
         }
         return true;
@@ -93,9 +99,7 @@ class WebAPIService with WebAPIMixin, MixinAPIProvider {
   /// Returns a [Future] that completes with the converted response data.
   Future<T> executeAPI<T>({
     required Future<Response<dynamic>> methodToCall,
-    required FutureOr<T> Function(
-      Map<dynamic, dynamic> value,
-    ) converter,
+    required FutureOr<T> Function(Map<dynamic, dynamic> value) converter,
     Function(AppError msg)? onError,
     Function(T value)? onSuccess,
     Function? functionToRefresh,
@@ -104,17 +108,22 @@ class WebAPIService with WebAPIMixin, MixinAPIProvider {
         .then(validateResStatusData)
         .then(converter)
         .then((value) {
-      onSuccess?.call(value);
-      return value;
-    }).catchError((ex) {
-      onDioError(ex, 'setRegistrationVerifyOTP',
-          apiFunction: functionToRefresh);
-      throw ex;
-    }, test: (ex) => ex is DioException).handleAPIException(
-      handleAPIException: handleAPIException,
-      onShowError: (msg) {
-        onError?.call(msg);
-      },
-    );
+          onSuccess?.call(value);
+          return value;
+        })
+        .catchError((ex) {
+          onDioError(
+            ex,
+            'setRegistrationVerifyOTP',
+            apiFunction: functionToRefresh,
+          );
+          throw ex;
+        }, test: (ex) => ex is DioException)
+        .handleAPIException(
+          handleAPIException: handleAPIException,
+          onShowError: (msg) {
+            onError?.call(msg);
+          },
+        );
   }
 }

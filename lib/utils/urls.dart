@@ -1,4 +1,4 @@
-import 'package:zeymora/helpers/url_helpers.dart';
+import 'package:zemyora/helpers/url_helpers.dart';
 
 String urlBase = UrlHelpers.baseURL;
 

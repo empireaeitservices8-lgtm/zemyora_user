@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "12915762849",
+    "project_id": "zemyora-user",
+    "storage_bucket": "zemyora-user.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:12915762849:android:b45734fc9805cc351cb2e0",
+        "android_client_info": {
+          "package_name": "com.zemyora.user"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAdqgECWx0xv6fD-0kKQfcoXjjDPkGeOI4"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

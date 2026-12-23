@@ -1,6 +1,6 @@
-import 'package:PROJECT_NAME_PLACEHOLDER/config/app_config.dart';
-import 'package:PROJECT_NAME_PLACEHOLDER/utils/connection_failed_screen.dart';
-import 'package:PROJECT_NAME_PLACEHOLDER/utils/extensions.dart';
+import 'package:zeymora/config/app_config.dart';
+import 'package:zeymora/utils/connection_failed_screen.dart';
+import 'package:zeymora/utils/extensions.dart';
 import 'package:flutter/widgets.dart';
 
 import '/utils/exceptions.dart';

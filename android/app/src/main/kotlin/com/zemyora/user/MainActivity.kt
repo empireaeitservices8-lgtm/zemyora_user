@@ -1,4 +1,4 @@
-package $BUNDLE_ID
+package com.zemyora.user
 
 import io.flutter.embedding.android.FlutterActivity
 

@@ -1,5 +1,5 @@
-import 'package:PROJECT_NAME_PLACEHOLDER/features/splashscreen/view/splashscreen.dart';
-import 'package:PROJECT_NAME_PLACEHOLDER/utils/connection_failed_screen.dart';
+import 'package:zeymora/features/splashscreen/view/splashscreen.dart';
+import 'package:zeymora/utils/connection_failed_screen.dart';
 import 'package:flutter/material.dart';
 
 Map<String, Widget Function(BuildContext context)> appRoutes() => {

@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
-import 'package:PROJECT_NAME_PLACEHOLDER/utils/enums.dart';
+import 'package:zeymora/utils/enums.dart';
 
 class AppConfig {
-  static const appName = "APP_NAME_PLACEHOLDER";
-  static const bundleId = "BUNDLE_ID_PLACEHOLDER";
-  static const designWidth = WIDTH_PLACEHOLDER;
-  static const designHeight = HEIGHT_PLACEHOLDER;
+  static const appName = "Zeymora";
+  static const bundleId = "com.zemyora.user";
+  static const designWidth = 402;
+  static const designHeight = 874;
 
   static final GlobalKey<NavigatorState> navKey = GlobalKey<NavigatorState>();
   GlobalKey bottomNavigationKey = GlobalKey();

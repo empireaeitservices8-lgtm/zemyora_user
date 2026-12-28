@@ -1,22 +1,16 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:zemyora/features/audio_call/model/audio_call_model.dart';
+import 'package:zemyora/features/audio_call/repo/audio_call_repo.dart';
 import 'package:zemyora/features/my_appointments/view/consultation_ended_screen.dart';
 import 'package:zemyora/features/my_appointments/view_model/consultation_ended_view_model.dart';
-import 'package:zemyora/features/my_appointments/view_model/my_appointments_view_model.dart';
 import 'package:zemyora/providers/view_model.dart';
 
-class LiveAudioCallParams {
-  final AppointmentItem appointment;
-  final bool initialMicOn;
-
-  const LiveAudioCallParams({
-    required this.appointment,
-    this.initialMicOn = true,
-  });
-}
+export 'package:zemyora/features/audio_call/model/audio_call_model.dart';
 
 class LiveAudioCallViewModel extends ViewModel {
+  final AudioCallRepo _repo = AudioCallRepo();
   final LiveAudioCallParams params;
 
   late bool _isMuted;
@@ -56,8 +50,15 @@ class LiveAudioCallViewModel extends ViewModel {
     notifyListeners();
   }
 
-  void onEndCallConfirmed(BuildContext context) {
+  Future<void> onEndCallConfirmed(BuildContext context) async {
     _callTimer?.cancel();
+    try {
+      await _repo.endCall(
+        appointmentId: params.appointment.id,
+        action: 'END_CALL',
+      );
+    } catch (_) {}
+    if (!context.mounted) return;
     Navigator.pushNamedAndRemoveUntil(
       context,
       ConsultationEndedScreen.routeName,

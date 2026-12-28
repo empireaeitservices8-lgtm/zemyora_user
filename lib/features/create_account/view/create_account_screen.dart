@@ -107,37 +107,56 @@ class _CreateAccountScreenState extends State<CreateAccountScreen> {
                                       color: ZemyoraColors.forestGreen,
                                       borderRadius: BorderRadius.circular(28.r),
                                       child: InkWell(
-                                        onTap: () =>
-                                            vm.onCreateAccount(context),
+                                        onTap: vm.isSubmitting
+                                            ? null
+                                            : () => vm.onCreateAccount(context),
                                         borderRadius:
                                             BorderRadius.circular(28.r),
                                         child: Padding(
                                           padding: EdgeInsets.symmetric(
                                             horizontal: 24.w,
                                           ),
-                                          child: Stack(
-                                            alignment: Alignment.center,
-                                            children: [
-                                              Text(
-                                                'Create account',
-                                                style: TextStyle(
-                                                  fontSize: 15.sp,
-                                                  fontWeight: FontWeight.w600,
-                                                  color: Colors.white,
-                                                  letterSpacing: 0.2,
+                                          child: vm.isSubmitting
+                                              ? Center(
+                                                  child: SizedBox(
+                                                    width: 22.w,
+                                                    height: 22.w,
+                                                    child:
+                                                        const CircularProgressIndicator(
+                                                      strokeWidth: 2.4,
+                                                      valueColor:
+                                                          AlwaysStoppedAnimation<
+                                                              Color>(
+                                                        Colors.white,
+                                                      ),
+                                                    ),
+                                                  ),
+                                                )
+                                              : Stack(
+                                                  alignment: Alignment.center,
+                                                  children: [
+                                                    Text(
+                                                      'Create account',
+                                                      style: TextStyle(
+                                                        fontSize: 15.sp,
+                                                        fontWeight:
+                                                            FontWeight.w600,
+                                                        color: Colors.white,
+                                                        letterSpacing: 0.2,
+                                                      ),
+                                                    ),
+                                                    Align(
+                                                      alignment:
+                                                          Alignment.centerRight,
+                                                      child: Icon(
+                                                        Icons
+                                                            .arrow_forward_rounded,
+                                                        color: Colors.white,
+                                                        size: 20.sp,
+                                                      ),
+                                                    ),
+                                                  ],
                                                 ),
-                                              ),
-                                              Align(
-                                                alignment:
-                                                    Alignment.centerRight,
-                                                child: Icon(
-                                                  Icons.arrow_forward_rounded,
-                                                  color: Colors.white,
-                                                  size: 20.sp,
-                                                ),
-                                              ),
-                                            ],
-                                          ),
                                         ),
                                       ),
                                     ),

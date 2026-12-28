@@ -4,6 +4,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:provider/provider.dart';
 import 'package:zemyora/features/my_appointments/view_model/join_consultation_view_model.dart';
 import 'package:zemyora/features/my_appointments/view_model/my_appointments_view_model.dart';
+import 'package:zemyora/widgets/doctor_network_image.dart';
 import 'package:zemyora/widgets/zemyora_background.dart';
 import 'package:zemyora/widgets/zemyora_logo.dart';
 
@@ -115,12 +116,10 @@ class _JoinConsultationScreenState extends State<JoinConsultationScreen> {
                           child: Row(
                             children: [
                               ClipOval(
-                                child: Image.asset(
-                                  item.doctor.imageAsset,
+                                child: DoctorNetworkImage(
+                                  imageUrl: item.doctor.imageUrl,
                                   width: 48.w,
                                   height: 48.w,
-                                  fit: BoxFit.cover,
-                                  alignment: Alignment.topCenter,
                                 ),
                               ),
                               SizedBox(width: 12.w),

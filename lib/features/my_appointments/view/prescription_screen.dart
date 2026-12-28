@@ -4,6 +4,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:provider/provider.dart';
 import 'package:zemyora/features/my_appointments/view_model/my_appointments_view_model.dart';
 import 'package:zemyora/features/my_appointments/view_model/prescription_view_model.dart';
+import 'package:zemyora/widgets/doctor_network_image.dart';
 import 'package:zemyora/widgets/zemyora_background.dart';
 import 'package:zemyora/widgets/zemyora_logo.dart';
 
@@ -52,8 +53,6 @@ class _PrescriptionScreenState extends State<PrescriptionScreen> {
           body: ZemyoraBackground(
             child: Consumer<PrescriptionViewModel>(
               builder: (context, vm, _) {
-                final item = vm.appointment;
-
                 return Column(
                   children: [
                     Expanded(
@@ -105,6 +104,16 @@ class _PrescriptionScreenState extends State<PrescriptionScreen> {
                             SizedBox(height: 16.h),
 
                             // Doctor summary card
+                            if (vm.isLoading)
+                              Padding(
+                                padding: EdgeInsets.symmetric(vertical: 48.h),
+                                child: const Center(
+                                  child: CircularProgressIndicator(
+                                    color: ZemyoraColors.forestGreen,
+                                  ),
+                                ),
+                              )
+                            else ...[
                             Container(
                               width: double.infinity,
                               padding: EdgeInsets.all(14.w),
@@ -121,12 +130,10 @@ class _PrescriptionScreenState extends State<PrescriptionScreen> {
                                 children: [
                                   ClipRRect(
                                     borderRadius: BorderRadius.circular(18.r),
-                                    child: Image.asset(
-                                      item.doctor.imageAsset,
+                                    child: DoctorNetworkImage(
+                                      imageUrl: vm.doctorImageUrl,
                                       width: 62.w,
                                       height: 62.w,
-                                      fit: BoxFit.cover,
-                                      alignment: Alignment.topCenter,
                                     ),
                                   ),
                                   SizedBox(width: 14.w),
@@ -136,7 +143,9 @@ class _PrescriptionScreenState extends State<PrescriptionScreen> {
                                           CrossAxisAlignment.start,
                                       children: [
                                         Text(
-                                          item.doctor.name,
+                                          vm.doctorName.isEmpty
+                                              ? 'Doctor'
+                                              : vm.doctorName,
                                           style: TextStyle(
                                             fontSize: 15.sp,
                                             fontWeight: FontWeight.w700,
@@ -144,16 +153,17 @@ class _PrescriptionScreenState extends State<PrescriptionScreen> {
                                           ),
                                         ),
                                         SizedBox(height: 3.h),
-                                        Text(
-                                          '${item.doctor.qualification} · ${item.doctor.specialisation}',
-                                          style: TextStyle(
-                                            fontSize: 11.5.sp,
-                                            color: ZemyoraColors.mutedText,
+                                        if (vm.doctorSubtitle.isNotEmpty)
+                                          Text(
+                                            vm.doctorSubtitle,
+                                            style: TextStyle(
+                                              fontSize: 11.5.sp,
+                                              color: ZemyoraColors.mutedText,
+                                            ),
                                           ),
-                                        ),
                                         SizedBox(height: 3.h),
                                         Text(
-                                          '${vm.shortDateLabel} · ${item.consultationType}',
+                                          '${vm.shortDateLabel}${vm.consultationType.isNotEmpty ? ' · ${vm.consultationType}' : ''}',
                                           style: TextStyle(
                                             fontSize: 11.5.sp,
                                             color: ZemyoraColors.mutedText,
@@ -263,13 +273,111 @@ class _PrescriptionScreenState extends State<PrescriptionScreen> {
                                         children: [
                                           _RxRow(
                                             label: 'Patient name',
-                                            value: item.patientName,
+                                            value: vm.patientName.isEmpty
+                                                ? '-'
+                                                : vm.patientName,
                                           ),
                                           SizedBox(height: 8.h),
                                           _RxRow(
                                             label: 'Prescription date',
-                                            value: vm.shortDateLabel,
+                                            value: vm.shortDateLabel.isEmpty
+                                                ? '-'
+                                                : vm.shortDateLabel,
                                           ),
+                                          if (vm.medicines.isNotEmpty) ...[
+                                            Padding(
+                                              padding: EdgeInsets.symmetric(
+                                                vertical: 14.h,
+                                              ),
+                                              child: Divider(
+                                                color: ZemyoraColors.inactiveDot
+                                                    .withValues(alpha: 0.65),
+                                                height: 1,
+                                              ),
+                                            ),
+                                            Text(
+                                              'Prescribed medicines',
+                                              style: TextStyle(
+                                                fontSize: 14.sp,
+                                                fontWeight: FontWeight.w700,
+                                                color:
+                                                    ZemyoraColors.headingDark,
+                                              ),
+                                            ),
+                                            SizedBox(height: 10.h),
+                                            ...vm.medicines.map(
+                                              (med) => Container(
+                                                width: double.infinity,
+                                                margin: EdgeInsets.only(
+                                                  bottom: 8.h,
+                                                ),
+                                                padding: EdgeInsets.all(12.w),
+                                                decoration: BoxDecoration(
+                                                  color:
+                                                      const Color(0xFFF6F6EF),
+                                                  borderRadius:
+                                                      BorderRadius.circular(
+                                                    14.r,
+                                                  ),
+                                                  border: Border.all(
+                                                    color:
+                                                        const Color(0xFFE5E8DF),
+                                                  ),
+                                                ),
+                                                child: Column(
+                                                  crossAxisAlignment:
+                                                      CrossAxisAlignment.start,
+                                                  children: [
+                                                    Text(
+                                                      med.name,
+                                                      style: TextStyle(
+                                                        fontSize: 13.sp,
+                                                        fontWeight:
+                                                            FontWeight.w700,
+                                                        color: ZemyoraColors
+                                                            .headingDark,
+                                                      ),
+                                                    ),
+                                                    if (med.details.isNotEmpty)
+                                                      Padding(
+                                                        padding:
+                                                            EdgeInsets.only(
+                                                          top: 3.h,
+                                                        ),
+                                                        child: Text(
+                                                          med.details,
+                                                          style: TextStyle(
+                                                            fontSize: 11.5.sp,
+                                                            color: ZemyoraColors
+                                                                .mutedText,
+                                                          ),
+                                                        ),
+                                                      ),
+                                                  ],
+                                                ),
+                                              ),
+                                            ),
+                                          ],
+                                          if (vm.instructions.isNotEmpty) ...[
+                                            SizedBox(height: 10.h),
+                                            Text(
+                                              "Doctor's instructions",
+                                              style: TextStyle(
+                                                fontSize: 13.5.sp,
+                                                fontWeight: FontWeight.w700,
+                                                color:
+                                                    ZemyoraColors.headingDark,
+                                              ),
+                                            ),
+                                            SizedBox(height: 4.h),
+                                            Text(
+                                              vm.instructions,
+                                              style: TextStyle(
+                                                fontSize: 12.sp,
+                                                color: ZemyoraColors.mutedText,
+                                              ),
+                                            ),
+                                          ],
                                           Padding(
                                             padding: EdgeInsets.symmetric(
                                               vertical: 14.h,
@@ -489,6 +597,7 @@ class _PrescriptionScreenState extends State<PrescriptionScreen> {
                                 ),
                               ),
                             ),
+                            ],
                           ],
                         ),
                       ),

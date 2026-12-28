@@ -1,51 +1,41 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
+import 'package:zemyora/features/doc/model/doctor_model.dart';
+import 'package:zemyora/features/doc/model/review_and_pay_model.dart';
+import 'package:zemyora/features/doc/repo/doc_repo.dart';
 import 'package:zemyora/features/doc/view/booking_success_screen.dart';
 import 'package:zemyora/features/doc/view_model/booking_success_view_model.dart';
-import 'package:zemyora/features/doc/view_model/doc_view_model.dart';
-import 'package:zemyora/features/doc/view_model/doctor_profile_view_model.dart';
-import 'package:zemyora/features/doc/view_model/select_patient_view_model.dart';
 import 'package:zemyora/providers/view_model.dart';
+import 'package:zemyora/utils/api_helper.dart';
 
-enum PaymentMethod { upi, card }
-
-class ReviewAndPayParams {
-  final DoctorModel doctor;
-  final DateTime selectedDate;
-  final String selectedSlot;
-  final ConsultationType consultationType;
-  final PatientProfile patient;
-  final String reason;
-  final List<String> reportNames;
-
-  const ReviewAndPayParams({
-    required this.doctor,
-    required this.selectedDate,
-    required this.selectedSlot,
-    required this.consultationType,
-    required this.patient,
-    this.reason = '',
-    this.reportNames = const [],
-  });
-}
+export 'package:zemyora/features/doc/model/review_and_pay_model.dart';
 
 class ReviewAndPayViewModel extends ViewModel {
+  final DocRepo _repo = DocRepo();
   final ReviewAndPayParams params;
   final TextEditingController couponController = TextEditingController();
 
   PaymentMethod _paymentMethod = PaymentMethod.upi;
+  late int _consultationFee;
+  int _otherFees = 0;
   int _discountAmount = 0;
+  String _appliedCouponCode = '';
   String? _couponMessage;
   bool _couponSuccess = false;
+  bool _isBooking = false;
 
-  ReviewAndPayViewModel({required this.params});
+  ReviewAndPayViewModel({required this.params}) {
+    _consultationFee = params.doctor.consultationFee;
+    _fetchQuote();
+  }
 
   PaymentMethod get paymentMethod => _paymentMethod;
-  int get consultationFee => params.doctor.consultationFee;
-  int get otherFees => 0;
+  int get consultationFee => _consultationFee;
+  int get otherFees => _otherFees;
   int get discountAmount => _discountAmount;
   int get totalPayable =>
-      (consultationFee + otherFees - _discountAmount).clamp(0, 999999);
+      (_consultationFee + _otherFees - _discountAmount).clamp(0, 999999);
+  bool get isBooking => _isBooking;
 
   String? get couponMessage => _couponMessage;
   bool get couponSuccess => _couponSuccess;
@@ -58,13 +48,29 @@ class ReviewAndPayViewModel extends ViewModel {
   String get dateTimeLabel =>
       '${DateFormat('EEE, d MMM').format(params.selectedDate)} · ${params.selectedSlot} IST';
 
+  Future<void> _fetchQuote() async {
+    try {
+      final quote = await _repo.getAppointmentQuote(
+        doctorId: params.doctor.id,
+        couponCode: _appliedCouponCode,
+        fallbackFee: _consultationFee,
+      );
+      _consultationFee = quote.consultationFee;
+      _otherFees = quote.otherFees;
+      _discountAmount = quote.discountAmount;
+      notifyListeners();
+    } catch (e) {
+      debugPrint('ReviewAndPayViewModel._fetchQuote error: $e');
+    }
+  }
+
   void selectPaymentMethod(PaymentMethod method) {
     if (_paymentMethod == method) return;
     _paymentMethod = method;
     notifyListeners();
   }
 
-  void applyCoupon() {
+  Future<void> applyCoupon() async {
     final code = couponController.text.trim().toUpperCase();
     if (code.isEmpty) {
       _couponMessage = 'Please enter a coupon code.';
@@ -72,36 +78,104 @@ class ReviewAndPayViewModel extends ViewModel {
       notifyListeners();
       return;
     }
-    if (code == 'ZEMYORA10' || code == 'WELCOME') {
-      _discountAmount = 100;
-      _couponMessage = 'Coupon $code applied! You saved ₹100.';
+
+    try {
+      final res = await _repo.validateCoupon(
+        code: code,
+        amountInr: _consultationFee,
+      );
+      _appliedCouponCode = code;
+      _discountAmount = res.discountAmount;
+      _couponMessage = res.message;
       _couponSuccess = true;
-    } else {
+      await _fetchQuote();
+    } catch (e) {
+      _appliedCouponCode = '';
       _discountAmount = 0;
-      _couponMessage = 'Invalid coupon code. Try ZEMYORA10.';
+      _couponMessage = ApiHelper.extractError(
+        e,
+        fallback: 'Invalid coupon code.',
+      );
       _couponSuccess = false;
     }
     notifyListeners();
   }
 
-  void onPay(BuildContext context) {
+  Future<void> onPay(BuildContext context) async {
+    if (_isBooking) return;
     FocusScope.of(context).unfocus();
-    final dateCode = DateFormat('yyMMdd').format(params.selectedDate);
-    final appointmentId = 'ZM-$dateCode';
-    Navigator.pushNamedAndRemoveUntil(
-      context,
-      BookingSuccessScreen.routeName,
-      (route) => false,
-      arguments: BookingSuccessParams(
-        doctor: params.doctor,
-        selectedDate: params.selectedDate,
-        selectedSlot: params.selectedSlot,
-        consultationType: params.consultationType,
-        patient: params.patient,
-        amountPaid: totalPayable,
-        appointmentId: appointmentId,
-      ),
-    );
+    _isBooking = true;
+    notifyListeners();
+
+    try {
+      final docUserId = params.doctor.doctorUserId;
+      if (docUserId != null && docUserId.isNotEmpty) {
+        try {
+          await _repo.grantDoctorHealthAccess(doctorUserId: docUserId);
+        } catch (e) {
+          debugPrint('grantDoctorHealthAccess skipped: $e');
+        }
+      }
+
+      final res = await _repo.bookAppointment(
+        doctorId: params.doctor.id,
+        patientProfileId: params.patient.patientProfileId,
+        scheduledStartAtUtc: params.selectedSlotUtc.isNotEmpty
+            ? params.selectedSlotUtc
+            : params.selectedDate.toUtc().toIso8601String(),
+        consultationType: params.consultationType == ConsultationType.video
+            ? 'VIDEO'
+            : 'AUDIO',
+        reason: params.reason,
+        attachedDocumentIds: params.reportDocumentIds,
+        couponCode: _appliedCouponCode,
+        paymentMethod: _paymentMethod == PaymentMethod.upi ? 'UPI' : 'CARD',
+      );
+
+      if (!context.mounted) return;
+
+      final apptMap = res['appointment'] is Map
+          ? Map<String, dynamic>.from(res['appointment'] as Map)
+          : res;
+      final appointmentId = (apptMap['booking_code'] ??
+              apptMap['reference_id'] ??
+              apptMap['id'] ??
+              'ZM-${DateFormat('yyMMdd').format(params.selectedDate)}')
+          .toString();
+
+      Navigator.pushNamedAndRemoveUntil(
+        context,
+        BookingSuccessScreen.routeName,
+        (route) => false,
+        arguments: BookingSuccessParams(
+          doctor: params.doctor,
+          selectedDate: params.selectedDate,
+          selectedSlot: params.selectedSlot,
+          consultationType: params.consultationType,
+          patient: params.patient,
+          amountPaid: totalPayable,
+          appointmentId: appointmentId,
+        ),
+      );
+    } catch (e) {
+      if (!context.mounted) return;
+      final msg = ApiHelper.extractError(
+        e,
+        fallback: 'Failed to book appointment. Please try again.',
+      );
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(
+          SnackBar(
+            content: Text(msg),
+            backgroundColor: const Color(0xFFC62828),
+            behavior: SnackBarBehavior.floating,
+          ),
+        );
+    } finally {
+      _isBooking = false;
+      notifyListeners();
+    }
   }
 
   @override

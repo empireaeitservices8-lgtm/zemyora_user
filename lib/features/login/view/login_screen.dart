@@ -407,7 +407,7 @@ class _LoginFormCard extends StatelessWidget {
               autovalidateMode: vm.autovalidateMode,
               inputFormatters: [
                 FilteringTextInputFormatter.digitsOnly,
-                LengthLimitingTextInputFormatter(15),
+                LengthLimitingTextInputFormatter(10),
               ],
               textStyle: TextStyle(
                 fontSize: 14.5.sp,
@@ -481,32 +481,45 @@ class _LoginFormCard extends StatelessWidget {
                 color: ZemyoraColors.forestGreen,
                 borderRadius: BorderRadius.circular(26.r),
                 child: InkWell(
-                  onTap: () => vm.onSendOtp(context),
+                  onTap: vm.isSendingOtp ? null : () => vm.onSendOtp(context),
                   borderRadius: BorderRadius.circular(26.r),
                   child: Padding(
                     padding: EdgeInsets.symmetric(horizontal: 22.w),
-                    child: Stack(
-                      alignment: Alignment.center,
-                      children: [
-                        Text(
-                          'Send OTP',
-                          style: TextStyle(
-                            fontSize: 15.sp,
-                            fontWeight: FontWeight.w600,
-                            color: Colors.white,
-                            letterSpacing: 0.2,
+                    child: vm.isSendingOtp
+                        ? Center(
+                            child: SizedBox(
+                              width: 22.w,
+                              height: 22.w,
+                              child: const CircularProgressIndicator(
+                                strokeWidth: 2.4,
+                                valueColor: AlwaysStoppedAnimation<Color>(
+                                  Colors.white,
+                                ),
+                              ),
+                            ),
+                          )
+                        : Stack(
+                            alignment: Alignment.center,
+                            children: [
+                              Text(
+                                'Send OTP',
+                                style: TextStyle(
+                                  fontSize: 15.sp,
+                                  fontWeight: FontWeight.w600,
+                                  color: Colors.white,
+                                  letterSpacing: 0.2,
+                                ),
+                              ),
+                              Align(
+                                alignment: Alignment.centerRight,
+                                child: Icon(
+                                  Icons.arrow_forward_rounded,
+                                  color: Colors.white,
+                                  size: 20.sp,
+                                ),
+                              ),
+                            ],
                           ),
-                        ),
-                        Align(
-                          alignment: Alignment.centerRight,
-                          child: Icon(
-                            Icons.arrow_forward_rounded,
-                            color: Colors.white,
-                            size: 20.sp,
-                          ),
-                        ),
-                      ],
-                    ),
                   ),
                 ),
               ),

@@ -429,18 +429,29 @@ class _DoctorHeroSection extends StatelessWidget {
       child: Stack(
         alignment: Alignment.bottomRight,
         children: [
-          // Transparent cutout doctor image flush to right & bottom
+          // Doctor portrait flush to right & bottom
           Positioned(
             right: -6.w,
             bottom: 0,
             top: 0,
-            child: Image.asset(
-              doctor.profileImageAsset,
-              width: 235.w,
-              height: 224.h,
-              fit: BoxFit.contain,
-              alignment: Alignment.bottomRight,
-            ),
+            child: doctor.hasNetworkImage
+                ? Image.network(
+                    doctor.imageUrl,
+                    width: 220.w,
+                    height: 224.h,
+                    fit: BoxFit.cover,
+                    alignment: Alignment.topCenter,
+                    errorBuilder: (_, __, ___) => const SizedBox.shrink(),
+                  )
+                : SizedBox(
+                    width: 180.w,
+                    height: 224.h,
+                    child: Icon(
+                      Icons.person_rounded,
+                      size: 120.sp,
+                      color: ZemyoraColors.forestGreen.withValues(alpha: 0.22),
+                    ),
+                  ),
           ),
           // Left-aligned doctor title & metadata
           Positioned(
@@ -693,52 +704,80 @@ class _AppointmentSlotCard extends StatelessWidget {
             ),
           ),
           SizedBox(height: 12.h),
-          Row(
-            children: List.generate(DoctorProfileViewModel.timeSlots.length, (i) {
-              final slot = DoctorProfileViewModel.timeSlots[i];
-              final isSelected = slot == vm.selectedSlot;
-              return Expanded(
-                child: Padding(
-                  padding: EdgeInsets.only(
-                    right: i == DoctorProfileViewModel.timeSlots.length - 1
-                        ? 0
-                        : 8.w,
+          if (vm.isLoadingSlots)
+            Padding(
+              padding: EdgeInsets.symmetric(vertical: 8.h),
+              child: const Center(
+                child: SizedBox(
+                  width: 20,
+                  height: 20,
+                  child: CircularProgressIndicator(
+                    strokeWidth: 2,
+                    color: ZemyoraColors.forestGreen,
                   ),
-                  child: GestureDetector(
-                    onTap: () => vm.selectSlot(slot),
-                    child: AnimatedContainer(
-                      duration: const Duration(milliseconds: 180),
-                      height: 36.h,
-                      alignment: Alignment.center,
-                      decoration: BoxDecoration(
+                ),
+              ),
+            )
+          else if (vm.slots.isEmpty)
+            Padding(
+              padding: EdgeInsets.symmetric(vertical: 6.h),
+              child: Text(
+                'No available slots for this date. Try another date.',
+                style: TextStyle(
+                  fontSize: 12.sp,
+                  color: ZemyoraColors.mutedText,
+                ),
+              ),
+            )
+          else
+            Wrap(
+              spacing: 8.w,
+              runSpacing: 8.h,
+              children: vm.slots.take(6).map((slot) {
+                final isSelected = slot.label == vm.selectedSlot;
+                final disabled = !slot.isAvailable;
+                return GestureDetector(
+                  onTap: disabled ? null : () => vm.selectSlotOption(slot),
+                  child: AnimatedContainer(
+                    duration: const Duration(milliseconds: 180),
+                    padding: EdgeInsets.symmetric(
+                      horizontal: 14.w,
+                      vertical: 9.h,
+                    ),
+                    decoration: BoxDecoration(
+                      color: isSelected
+                          ? ZemyoraColors.forestGreen
+                          : disabled
+                              ? const Color(0xFFF6F6F0)
+                              : Colors.white,
+                      borderRadius: BorderRadius.circular(18.r),
+                      border: Border.all(
                         color: isSelected
                             ? ZemyoraColors.forestGreen
-                            : Colors.white,
-                        borderRadius: BorderRadius.circular(18.r),
-                        border: Border.all(
-                          color: isSelected
-                              ? ZemyoraColors.forestGreen
-                              : const Color(0xFFE5E8DF),
-                          width: 1,
-                        ),
+                            : const Color(0xFFE5E8DF),
+                        width: 1,
                       ),
-                      child: Text(
-                        slot,
-                        style: TextStyle(
-                          fontSize: 11.5.sp,
-                          fontWeight:
-                              isSelected ? FontWeight.w700 : FontWeight.w500,
-                          color: isSelected
-                              ? Colors.white
-                              : ZemyoraColors.headingDark,
-                        ),
+                    ),
+                    child: Text(
+                      slot.label,
+                      style: TextStyle(
+                        fontSize: 11.5.sp,
+                        fontWeight:
+                            isSelected ? FontWeight.w700 : FontWeight.w500,
+                        color: isSelected
+                            ? Colors.white
+                            : disabled
+                                ? ZemyoraColors.mutedText.withValues(alpha: 0.5)
+                                : ZemyoraColors.headingDark,
+                        decoration: disabled
+                            ? TextDecoration.lineThrough
+                            : TextDecoration.none,
                       ),
                     ),
                   ),
-                ),
-              );
-            }),
-          ),
+                );
+              }).toList(),
+            ),
           SizedBox(height: 10.h),
           Text(
             'Select your preferred time',

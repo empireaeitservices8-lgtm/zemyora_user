@@ -77,18 +77,28 @@ class _SelectPatientScreenState extends State<SelectPatientScreen> {
                             SizedBox(height: 12.h),
 
                             // Patient cards
-                            ...List.generate(vm.patients.length, (index) {
-                              final patient = vm.patients[index];
-                              final isSelected = index == vm.selectedIndex;
-                              return Padding(
-                                padding: EdgeInsets.only(bottom: 10.h),
-                                child: _PatientCard(
-                                  patient: patient,
-                                  isSelected: isSelected,
-                                  onTap: () => vm.selectPatient(index),
+                            if (vm.isLoadingPatients && vm.patients.isEmpty)
+                              Padding(
+                                padding: EdgeInsets.symmetric(vertical: 20.h),
+                                child: const Center(
+                                  child: CircularProgressIndicator(
+                                    color: ZemyoraColors.forestGreen,
+                                  ),
                                 ),
-                              );
-                            }),
+                              )
+                            else
+                              ...List.generate(vm.patients.length, (index) {
+                                final patient = vm.patients[index];
+                                final isSelected = index == vm.selectedIndex;
+                                return Padding(
+                                  padding: EdgeInsets.only(bottom: 10.h),
+                                  child: _PatientCard(
+                                    patient: patient,
+                                    isSelected: isSelected,
+                                    onTap: () => vm.selectPatient(index),
+                                  ),
+                                );
+                              }),
                             SizedBox(height: 4.h),
 
                             // + Add family member button

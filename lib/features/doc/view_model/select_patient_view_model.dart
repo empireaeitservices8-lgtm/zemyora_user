@@ -1,77 +1,54 @@
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
+import 'package:zemyora/features/doc/model/patient_profile_model.dart';
+import 'package:zemyora/features/doc/model/review_and_pay_model.dart';
+import 'package:zemyora/features/doc/repo/doc_repo.dart';
 import 'package:zemyora/features/doc/view/add_family_member_screen.dart';
 import 'package:zemyora/features/doc/view/review_and_pay_screen.dart';
-import 'package:zemyora/features/doc/view_model/doc_view_model.dart';
-import 'package:zemyora/features/doc/view_model/doctor_profile_view_model.dart';
-import 'package:zemyora/features/doc/view_model/review_and_pay_view_model.dart';
 import 'package:zemyora/providers/view_model.dart';
 
-class PatientProfile {
-  final String id;
-  final String name;
-  final String relationship;
-  final String? dob;
-  final String? gender;
-  final String? mobile;
-
-  const PatientProfile({
-    required this.id,
-    required this.name,
-    required this.relationship,
-    this.dob,
-    this.gender,
-    this.mobile,
-  });
-
-  String get initials {
-    final parts = name.trim().split(RegExp(r'\s+'));
-    if (parts.isEmpty || parts.first.isEmpty) return 'P';
-    if (parts.length == 1) return parts.first[0].toUpperCase();
-    return '${parts.first[0]}${parts.last[0]}'.toUpperCase();
-  }
-}
-
-class SelectPatientParams {
-  final DoctorModel doctor;
-  final DateTime selectedDate;
-  final String selectedSlot;
-  final ConsultationType consultationType;
-
-  const SelectPatientParams({
-    required this.doctor,
-    required this.selectedDate,
-    required this.selectedSlot,
-    required this.consultationType,
-  });
-}
+export 'package:zemyora/features/doc/model/patient_profile_model.dart';
 
 class SelectPatientViewModel extends ViewModel {
+  final DocRepo _repo = DocRepo();
   final SelectPatientParams params;
   final TextEditingController reasonController = TextEditingController();
 
-  final List<PatientProfile> _patients = [
-    const PatientProfile(
-      id: 'self',
-      name: 'Anaya Menon',
-      relationship: 'Myself',
-    ),
-    const PatientProfile(
-      id: 'fam_1',
-      name: 'Lakshmi Menon',
-      relationship: 'Mother',
-    ),
-  ];
-
+  List<PatientProfile> _patients = [];
   int _selectedIndex = 0;
-  final List<String> _uploadedReports = [];
+  bool _isLoadingPatients = true;
+  bool _isUploadingReport = false;
+  final List<UploadedReportItem> _uploadedReports = [];
 
-  SelectPatientViewModel({required this.params});
+  SelectPatientViewModel({required this.params}) {
+    loadPatients();
+  }
 
   List<PatientProfile> get patients => List.unmodifiable(_patients);
   int get selectedIndex => _selectedIndex;
-  PatientProfile get selectedPatient => _patients[_selectedIndex];
-  List<String> get uploadedReports => List.unmodifiable(_uploadedReports);
+  bool get isLoadingPatients => _isLoadingPatients;
+  bool get isUploadingReport => _isUploadingReport;
+  PatientProfile? get selectedPatient =>
+      _patients.isEmpty ? null : _patients[_selectedIndex];
+  List<String> get uploadedReports =>
+      _uploadedReports.map((e) => e.name).toList();
+
+  Future<void> loadPatients() async {
+    _isLoadingPatients = true;
+    notifyListeners();
+
+    try {
+      _patients = await _repo.getPatients();
+      if (_selectedIndex >= _patients.length) {
+        _selectedIndex = 0;
+      }
+    } catch (e) {
+      debugPrint('SelectPatientViewModel.loadPatients error: $e');
+    } finally {
+      _isLoadingPatients = false;
+      notifyListeners();
+    }
+  }
 
   void selectPatient(int index) {
     if (_selectedIndex == index) return;
@@ -92,31 +69,43 @@ class SelectPatientViewModel extends ViewModel {
   }
 
   Future<void> onUploadReports() async {
+    if (_isUploadingReport) return;
     try {
       final result = await FilePicker.platform.pickFiles(
         type: FileType.custom,
         allowedExtensions: ['pdf', 'jpg', 'jpeg', 'png'],
         allowMultiple: true,
       );
-      if (result != null && result.files.isNotEmpty) {
-        for (final file in result.files) {
-          if (file.name.isNotEmpty && !_uploadedReports.contains(file.name)) {
-            _uploadedReports.add(file.name);
-          }
-        }
-        notifyListeners();
+      if (result == null || result.files.isEmpty) return;
+
+      _isUploadingReport = true;
+      notifyListeners();
+
+      for (final file in result.files) {
+        final path = file.path;
+        if (path == null || path.isEmpty) continue;
+        final uploaded = await _repo.uploadMedicalDocument(
+          filePath: path,
+          fileName: file.name,
+        );
+        _uploadedReports.add(uploaded);
       }
     } catch (e) {
       debugPrint('Report upload failed: $e');
+    } finally {
+      _isUploadingReport = false;
+      notifyListeners();
     }
   }
 
   void removeReport(String fileName) {
-    _uploadedReports.remove(fileName);
+    _uploadedReports.removeWhere((e) => e.name == fileName);
     notifyListeners();
   }
 
   void onContinueToPayment(BuildContext context) {
+    final patient = selectedPatient;
+    if (patient == null) return;
     FocusScope.of(context).unfocus();
     Navigator.pushNamed(
       context,
@@ -125,10 +114,15 @@ class SelectPatientViewModel extends ViewModel {
         doctor: params.doctor,
         selectedDate: params.selectedDate,
         selectedSlot: params.selectedSlot,
+        selectedSlotUtc: params.selectedSlotUtc,
         consultationType: params.consultationType,
-        patient: selectedPatient,
+        patient: patient,
         reason: reasonController.text.trim(),
-        reportNames: List<String>.from(_uploadedReports),
+        reportDocumentIds: _uploadedReports
+            .map((e) => e.id)
+            .where((id) => id.isNotEmpty)
+            .toList(),
+        reportNames: uploadedReports,
       ),
     );
   }

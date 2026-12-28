@@ -6,6 +6,7 @@ import 'package:provider/provider.dart';
 import 'package:zemyora/features/my_appointments/view_model/book_appointment_view_model.dart';
 import 'package:zemyora/features/my_appointments/view_model/my_appointments_view_model.dart';
 import 'package:zemyora/features/my_appointments/view_model/reschedule_appointment_view_model.dart';
+import 'package:zemyora/widgets/doctor_network_image.dart';
 import 'package:zemyora/widgets/zemyora_background.dart';
 import 'package:zemyora/widgets/zemyora_logo.dart';
 
@@ -155,12 +156,10 @@ class _RescheduleAppointmentScreenState
                               child: Row(
                                 children: [
                                   ClipOval(
-                                    child: Image.asset(
-                                      item.doctor.imageAsset,
+                                    child: DoctorNetworkImage(
+                                      imageUrl: item.doctor.imageUrl,
                                       width: 50.w,
                                       height: 50.w,
-                                      fit: BoxFit.cover,
-                                      alignment: Alignment.topCenter,
                                     ),
                                   ),
                                   SizedBox(width: 12.w),
@@ -328,31 +327,60 @@ class _RescheduleAppointmentScreenState
                               ],
                             ),
                             SizedBox(height: 12.h),
-                            GridView.builder(
-                              shrinkWrap: true,
-                              physics: const NeverScrollableScrollPhysics(),
-                              padding: EdgeInsets.zero,
-                              itemCount: RescheduleAppointmentViewModel
-                                  .timeSlots.length,
-                              gridDelegate:
-                                  SliverGridDelegateWithFixedCrossAxisCount(
-                                crossAxisCount: 3,
-                                crossAxisSpacing: 10.w,
-                                mainAxisSpacing: 10.h,
-                                childAspectRatio: 2.65,
+                            if (vm.isLoadingSlots)
+                              Padding(
+                                padding: EdgeInsets.symmetric(vertical: 18.h),
+                                child: const Center(
+                                  child: CircularProgressIndicator(
+                                    color: ZemyoraColors.forestGreen,
+                                  ),
+                                ),
+                              )
+                            else if (vm.timeSlots.isEmpty)
+                              Container(
+                                width: double.infinity,
+                                padding: EdgeInsets.all(14.w),
+                                decoration: BoxDecoration(
+                                  color: const Color(0xFFFAF9F4)
+                                      .withValues(alpha: 0.9),
+                                  borderRadius: BorderRadius.circular(14.r),
+                                  border: Border.all(
+                                    color: const Color(0xFFE5E8DF),
+                                  ),
+                                ),
+                                child: Text(
+                                  'No available time slots for this date.',
+                                  textAlign: TextAlign.center,
+                                  style: TextStyle(
+                                    fontSize: 12.5.sp,
+                                    color: ZemyoraColors.mutedText,
+                                  ),
+                                ),
+                              )
+                            else
+                              GridView.builder(
+                                shrinkWrap: true,
+                                physics: const NeverScrollableScrollPhysics(),
+                                padding: EdgeInsets.zero,
+                                itemCount: vm.timeSlots.length,
+                                gridDelegate:
+                                    SliverGridDelegateWithFixedCrossAxisCount(
+                                  crossAxisCount: 3,
+                                  crossAxisSpacing: 10.w,
+                                  mainAxisSpacing: 10.h,
+                                  childAspectRatio: 2.65,
+                                ),
+                                itemBuilder: (context, index) {
+                                  final option = vm.timeSlots[index];
+                                  final isSelected =
+                                      option.label == vm.selectedSlot;
+                                  return _RescheduleTimePill(
+                                    option: option,
+                                    isSelected: isSelected,
+                                    onTap: () => vm.selectSlot(option),
+                                  );
+                                },
                               ),
-                              itemBuilder: (context, index) {
-                                final option = RescheduleAppointmentViewModel
-                                    .timeSlots[index];
-                                final isSelected =
-                                    option.label == vm.selectedSlot;
-                                return _RescheduleTimePill(
-                                  option: option,
-                                  isSelected: isSelected,
-                                  onTap: () => vm.selectSlot(option),
-                                );
-                              },
-                            ),
                             SizedBox(height: 20.h),
 
                             // New appointment summary
@@ -444,31 +472,44 @@ class _RescheduleAppointmentScreenState
                           color: ZemyoraColors.forestGreen,
                           borderRadius: BorderRadius.circular(28.r),
                           child: InkWell(
-                            onTap: () => vm.onConfirmReschedule(context),
+                            onTap: vm.isSubmitting
+                                ? null
+                                : () => vm.onConfirmReschedule(context),
                             borderRadius: BorderRadius.circular(28.r),
                             child: Padding(
                               padding: EdgeInsets.symmetric(horizontal: 24.w),
-                              child: Stack(
-                                alignment: Alignment.center,
-                                children: [
-                                  Text(
-                                    'Confirm reschedule',
-                                    style: TextStyle(
-                                      fontSize: 15.sp,
-                                      fontWeight: FontWeight.w700,
-                                      color: Colors.white,
+                              child: vm.isSubmitting
+                                  ? const Center(
+                                      child: SizedBox(
+                                        width: 22,
+                                        height: 22,
+                                        child: CircularProgressIndicator(
+                                          strokeWidth: 2.2,
+                                          color: Colors.white,
+                                        ),
+                                      ),
+                                    )
+                                  : Stack(
+                                      alignment: Alignment.center,
+                                      children: [
+                                        Text(
+                                          'Confirm reschedule',
+                                          style: TextStyle(
+                                            fontSize: 15.sp,
+                                            fontWeight: FontWeight.w700,
+                                            color: Colors.white,
+                                          ),
+                                        ),
+                                        Align(
+                                          alignment: Alignment.centerRight,
+                                          child: Icon(
+                                            Icons.arrow_forward_rounded,
+                                            color: Colors.white,
+                                            size: 20.sp,
+                                          ),
+                                        ),
+                                      ],
                                     ),
-                                  ),
-                                  Align(
-                                    alignment: Alignment.centerRight,
-                                    child: Icon(
-                                      Icons.arrow_forward_rounded,
-                                      color: Colors.white,
-                                      size: 20.sp,
-                                    ),
-                                  ),
-                                ],
-                              ),
                             ),
                           ),
                         ),

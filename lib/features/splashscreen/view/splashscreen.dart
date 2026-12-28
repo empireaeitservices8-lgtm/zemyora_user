@@ -2,7 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:provider/provider.dart';
-import 'package:zemyora/features/onboarding/view/onboarding_screen.dart';
+import 'package:zemyora/features/login/view/login_screen.dart';
+import 'package:zemyora/features/main_page/view/main_page_screen.dart';
 import 'package:zemyora/features/splashscreen/view_model/splash_view_model.dart';
 import 'package:zemyora/providers/theme_provider.dart';
 import 'package:zemyora/widgets/zemyora_background.dart';
@@ -47,9 +48,12 @@ class _SplashScreenState extends State<SplashScreen>
       if (!mounted) return;
       context.read<ThemeProvider>().applySavedTheme(context);
       _splashViewModel.init(
-        onReady: () {
+        onReady: (isLoggedIn) {
           if (!mounted) return;
-          Navigator.pushReplacementNamed(context, OnboardingScreen.routeName);
+          Navigator.pushReplacementNamed(
+            context,
+            isLoggedIn ? MainPageScreen.routeName : LoginScreen.routeName,
+          );
         },
       );
     });

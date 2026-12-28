@@ -3,22 +3,14 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:zemyora/features/my_appointments/view/consultation_ended_screen.dart';
 import 'package:zemyora/features/my_appointments/view_model/consultation_ended_view_model.dart';
-import 'package:zemyora/features/my_appointments/view_model/my_appointments_view_model.dart';
+import 'package:zemyora/features/video_call/model/video_call_model.dart';
+import 'package:zemyora/features/video_call/repo/video_call_repo.dart';
 import 'package:zemyora/providers/view_model.dart';
 
-class LiveVideoCallParams {
-  final AppointmentItem appointment;
-  final bool initialMicOn;
-  final bool initialCameraOn;
-
-  const LiveVideoCallParams({
-    required this.appointment,
-    this.initialMicOn = true,
-    this.initialCameraOn = false,
-  });
-}
+export 'package:zemyora/features/video_call/model/video_call_model.dart';
 
 class LiveVideoCallViewModel extends ViewModel {
+  final VideoCallRepo _repo = VideoCallRepo();
   final LiveVideoCallParams params;
 
   late bool _isMuted;
@@ -66,8 +58,15 @@ class LiveVideoCallViewModel extends ViewModel {
     notifyListeners();
   }
 
-  void onEndCallConfirmed(BuildContext context) {
+  Future<void> onEndCallConfirmed(BuildContext context) async {
     _callTimer?.cancel();
+    try {
+      await _repo.endCall(
+        appointmentId: params.appointment.id,
+        action: 'END_CALL',
+      );
+    } catch (_) {}
+    if (!context.mounted) return;
     Navigator.pushNamedAndRemoveUntil(
       context,
       ConsultationEndedScreen.routeName,

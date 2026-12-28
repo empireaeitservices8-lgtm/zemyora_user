@@ -1,102 +1,44 @@
 import 'package:flutter/material.dart';
-import 'package:zemyora/features/doc/view_model/doc_view_model.dart';
+import 'package:zemyora/features/my_appointments/model/appointment_item_model.dart';
+import 'package:zemyora/features/my_appointments/repo/my_appointments_repo.dart';
 import 'package:zemyora/features/my_appointments/view/book_appointment_screen.dart';
 import 'package:zemyora/features/my_appointments/view/cancel_appointment_screen.dart';
 import 'package:zemyora/features/my_appointments/view/reschedule_appointment_screen.dart';
 import 'package:zemyora/features/my_appointments/view_model/book_appointment_view_model.dart';
 import 'package:zemyora/providers/view_model.dart';
+import 'package:zemyora/utils/api_helper.dart';
 
-enum AppointmentStatus { upcoming, completed, cancelled }
-
-class AppointmentItem {
-  final String id;
-  final DoctorModel doctor;
-  final String consultationType;
-  final String patientName;
-  final String dateTimeLabel;
-  final String longDateLabel;
-  final String timeOnlyLabel;
-  final String? cancelledOn;
-  final String refundStatus;
-  AppointmentStatus status;
-
-  AppointmentItem({
-    required this.id,
-    required this.doctor,
-    required this.consultationType,
-    required this.patientName,
-    required this.dateTimeLabel,
-    required this.longDateLabel,
-    required this.timeOnlyLabel,
-    required this.status,
-    this.cancelledOn,
-    this.refundStatus = 'Refunded',
-  });
-}
+export 'package:zemyora/features/my_appointments/model/appointment_item_model.dart';
 
 class MyAppointmentsViewModel extends ViewModel {
+  final MyAppointmentsRepo _repo = MyAppointmentsRepo();
   AppointmentStatus _selectedTab;
+  bool _isLoading = false;
+  String? _errorMessage;
+
+  final Map<AppointmentStatus, List<AppointmentItem>> _byTab = {
+    AppointmentStatus.upcoming: [],
+    AppointmentStatus.completed: [],
+    AppointmentStatus.cancelled: [],
+  };
 
   MyAppointmentsViewModel({
     AppointmentStatus initialTab = AppointmentStatus.upcoming,
-  }) : _selectedTab = initialTab;
-
-  static const _drMeera = DoctorModel(
-    id: 'doc_1',
-    name: 'Dr. Meera Nair',
-    specialisation: 'Ayurveda physician',
-    availability: 'Tomorrow',
-    experienceYears: 12,
-    consultationFee: 600,
-    languages: ['English', 'Malayalam', 'Hindi'],
-    imageAsset: 'assets/images/doc_meera.jpg',
-    profileImageAsset: 'assets/images/doc_meera_cutout.png',
-  );
-
-  final List<AppointmentItem> _appointments = [
-    AppointmentItem(
-      id: 'ZM-261223',
-      doctor: _drMeera,
-      consultationType: 'Video consultation',
-      patientName: 'Anaya Menon',
-      dateTimeLabel: 'Wed, 23 Dec · 10:30 AM IST',
-      longDateLabel: 'Wednesday, 23 December 2026',
-      timeOnlyLabel: '10:30 AM IST',
-      status: AppointmentStatus.upcoming,
-    ),
-    AppointmentItem(
-      id: 'ZM-261210',
-      doctor: _drMeera,
-      consultationType: 'Video consultation',
-      patientName: 'Anaya Menon',
-      dateTimeLabel: 'Thu, 10 Dec · 11:30 AM IST',
-      longDateLabel: 'Thursday, 10 December 2026',
-      timeOnlyLabel: '11:30 AM IST',
-      status: AppointmentStatus.completed,
-    ),
-    AppointmentItem(
-      id: 'ZM-261217',
-      doctor: _drMeera,
-      consultationType: 'Video consultation',
-      patientName: 'Anaya Menon',
-      dateTimeLabel: 'Thu, 17 Dec · 10:30 AM IST',
-      longDateLabel: 'Thursday, 17 December 2026',
-      timeOnlyLabel: '10:30 AM IST',
-      cancelledOn: '16 Dec 2026',
-      refundStatus: 'Refunded',
-      status: AppointmentStatus.cancelled,
-    ),
-  ];
+  }) : _selectedTab = initialTab {
+    loadAppointments();
+  }
 
   AppointmentStatus get selectedTab => _selectedTab;
+  bool get isLoading => _isLoading;
+  String? get errorMessage => _errorMessage;
 
   List<AppointmentItem> get filteredAppointments =>
-      _appointments.where((a) => a.status == _selectedTab).toList();
+      List.unmodifiable(_byTab[_selectedTab] ?? const []);
 
   String get sectionTitle {
     switch (_selectedTab) {
       case AppointmentStatus.upcoming:
-        return 'Upcoming appointment';
+        return 'Upcoming appointments';
       case AppointmentStatus.completed:
         return 'Completed appointments';
       case AppointmentStatus.cancelled:
@@ -104,15 +46,29 @@ class MyAppointmentsViewModel extends ViewModel {
     }
   }
 
+  Future<void> loadAppointments({AppointmentStatus? tab}) async {
+    final target = tab ?? _selectedTab;
+    _isLoading = true;
+    _errorMessage = null;
+    notifyListeners();
+
+    try {
+      _byTab[target] = await _repo.getAppointments(statusGroup: target);
+    } catch (e) {
+      _errorMessage = ApiHelper.extractError(
+        e,
+        fallback: 'Unable to load appointments.',
+      );
+    } finally {
+      _isLoading = false;
+      notifyListeners();
+    }
+  }
+
   void setTab(AppointmentStatus tab) {
     if (_selectedTab == tab) return;
     _selectedTab = tab;
-    notifyListeners();
-  }
-
-  void cancelAppointment(AppointmentItem item) {
-    item.status = AppointmentStatus.cancelled;
-    notifyListeners();
+    loadAppointments(tab: tab);
   }
 
   void onReschedule(BuildContext context, AppointmentItem item) {
@@ -139,7 +95,7 @@ class MyAppointmentsViewModel extends ViewModel {
     );
     if (cancelled == true) {
       _selectedTab = AppointmentStatus.cancelled;
-      notifyListeners();
+      await loadAppointments(tab: AppointmentStatus.cancelled);
     }
   }
 }

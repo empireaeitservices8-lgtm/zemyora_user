@@ -8,11 +8,14 @@ import 'package:zemyora/features/doc/view/add_family_member_screen.dart';
 import 'package:zemyora/features/my_appointments/view/appointment_details_screen.dart';
 import 'package:zemyora/features/my_appointments/view/book_appointment_screen.dart';
 import 'package:zemyora/features/my_appointments/view/cancel_appointment_screen.dart';
+import 'package:zemyora/features/my_appointments/view/cancellation_details_screen.dart';
+import 'package:zemyora/features/my_appointments/view/completed_details_screen.dart';
 import 'package:zemyora/features/my_appointments/view/consultation_ended_screen.dart';
 import 'package:zemyora/features/my_appointments/view/join_consultation_screen.dart';
 import 'package:zemyora/features/my_appointments/view/prescription_screen.dart';
 import 'package:zemyora/features/my_appointments/view/reschedule_appointment_screen.dart';
 import 'package:zemyora/features/my_appointments/view/reschedule_success_screen.dart';
+import 'package:zemyora/features/my_appointments/view/treatment_plan_screen.dart';
 import 'package:zemyora/features/my_appointments/view_model/consultation_ended_view_model.dart';
 import 'package:zemyora/features/my_appointments/view_model/reschedule_success_view_model.dart';
 import 'package:zemyora/features/doc/view/booking_success_screen.dart';
@@ -115,6 +118,15 @@ Widget? _getScreen(RouteSettings settings) {
     case PrescriptionScreen.routeName:
       final appointment = settings.arguments as AppointmentItem?;
       return PrescriptionScreen(appointment: appointment);
+    case TreatmentPlanScreen.routeName:
+      final appointment = settings.arguments as AppointmentItem?;
+      return TreatmentPlanScreen(appointment: appointment);
+    case CancellationDetailsScreen.routeName:
+      final appointment = settings.arguments as AppointmentItem;
+      return CancellationDetailsScreen(appointment: appointment);
+    case CompletedDetailsScreen.routeName:
+      final appointment = settings.arguments as AppointmentItem;
+      return CompletedDetailsScreen(appointment: appointment);
     // case OwnerManageUserScreen.route:
     //   OwnerManageUserScreenParams params =
     //       settings.arguments as OwnerManageUserScreenParams;

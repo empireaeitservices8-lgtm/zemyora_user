@@ -2,6 +2,36 @@ import 'package:zemyora/helpers/url_helpers.dart';
 
 String urlBase = UrlHelpers.baseURL;
 
+// Auth
+String urlAuthRequestOtp = "${urlBase}api/v1/auth/otp/request/";
+String urlAuthVerifyOtp = "${urlBase}api/v1/auth/otp/verify/";
+String urlAuthCompleteProfile = "${urlBase}api/v1/auth/complete-profile/";
+String urlAuthTokenRefresh = "${urlBase}api/v1/auth/token/refresh/";
+
+// Accounts & Family
+String urlAccountsMe = "${urlBase}api/v1/accounts/me/";
+String urlFamilyMembers = "${urlBase}api/v1/accounts/family-members/";
+
+// Dashboard & Wellness
+String urlDashboard = "${urlBase}api/v1/dashboard/";
+String urlDailyRoutine = "${urlBase}api/v1/wellness/daily-routine/";
+
+// Health Records
+String urlHealthDocuments = "${urlBase}api/v1/health-records/documents/";
+String urlDoctorHealthAccess = "${urlBase}api/v1/health-records/doctor-access/";
+
+// Doctors & Slots
+String urlDoctors = "${urlBase}api/v1/doctors/";
+
+// Appointments & Coupons
+String urlAppointments = "${urlBase}api/v1/appointments/";
+String urlAppointmentQuote = "${urlBase}api/v1/appointments/quote/";
+String urlCouponsValidate = "${urlBase}api/v1/coupons/validate/";
+
+// Prescriptions & Treatment Plans
+String urlPrescriptions = "${urlBase}api/v1/prescriptions/";
+String urlTreatmentPlans = "${urlBase}api/v1/treatment-plans/";
+
 //Register
 String urlRegistrationRequestOTP = "${urlBase}register/request-otp";
 String urlRegistrationVerifyOTP = "${urlBase}register/verify-otp";

@@ -1,5 +1,7 @@
 const keyLanguageCode = 'KEY_LANGUAGE_CODE';
 const keyToken = "KEY_TOKEN";
+const keyRefreshToken = "KEY_REFRESH_TOKEN";
+const keyPatientProfileId = "KEY_PATIENT_PROFILE_ID";
 const keyThemeMode = 'KEY_THEME_MODE'; // values: light|dark|system
 const keyTenantCode = "KEY_TENANT_CODE";
 const keyUserName = "KEY_USER_NAME";

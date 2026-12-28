@@ -1,14 +1,17 @@
 import 'package:flutter/material.dart';
+import 'package:zemyora/features/login/repo/login_repo.dart';
 import 'package:zemyora/features/otp_verification/view/otp_verification_screen.dart';
 import 'package:zemyora/features/otp_verification/view_model/otp_verification_view_model.dart';
 import 'package:zemyora/providers/view_model.dart';
 
 class LoginViewModel extends ViewModel {
+  final LoginRepo _repo = LoginRepo();
   final GlobalKey<FormState> formKey = GlobalKey<FormState>();
 
   String _countryCode = '+91';
   String _selectedLanguage = 'English';
   bool _hasSubmitted = false;
+  bool _isSendingOtp = false;
 
   final TextEditingController mobileController = TextEditingController();
 
@@ -21,6 +24,15 @@ class LoginViewModel extends ViewModel {
     '+65',
   ];
 
+  static const Map<String, String> _dialCodeToCountry = {
+    '+91': 'IN',
+    '+1': 'US',
+    '+44': 'GB',
+    '+971': 'AE',
+    '+61': 'AU',
+    '+65': 'SG',
+  };
+
   static const List<String> languages = [
     'English',
     'Malayalam',
@@ -28,7 +40,10 @@ class LoginViewModel extends ViewModel {
   ];
 
   String get countryCode => _countryCode;
+  String get countryIso => _dialCodeToCountry[_countryCode] ?? 'IN';
   String get selectedLanguage => _selectedLanguage;
+  bool get isSendingOtp => _isSendingOtp;
+
   AutovalidateMode get autovalidateMode => _hasSubmitted
       ? AutovalidateMode.onUserInteraction
       : AutovalidateMode.disabled;
@@ -50,13 +65,15 @@ class LoginViewModel extends ViewModel {
     if (phone.isEmpty) {
       return 'Please enter your mobile number.';
     }
-    if (phone.length < 7) {
-      return 'Please enter a valid mobile number.';
+    if (phone.length != 10) {
+      return 'Please enter a valid 10-digit mobile number.';
     }
     return null;
   }
 
-  void onSendOtp(BuildContext context) {
+  Future<void> onSendOtp(BuildContext context) async {
+    if (_isSendingOtp) return;
+
     _hasSubmitted = true;
     notifyListeners();
     final isValid = formKey.currentState?.validate() ?? false;
@@ -64,18 +81,60 @@ class LoginViewModel extends ViewModel {
 
     FocusScope.of(context).unfocus();
     final mobile = mobileController.text.trim();
-    final target = '$_countryCode $mobile';
-    debugPrint('Send OTP requested for: $target');
-    Navigator.pushNamed(
-      context,
-      OtpVerificationScreen.routeName,
-      arguments: OtpVerificationParams(
-        isEmail: false,
-        target: target,
-        dialCode: _countryCode,
-        mobileNumber: mobile,
-      ),
-    );
+    final identifier = '$_countryCode$mobile';
+    final displayTarget = '$_countryCode $mobile';
+
+    _isSendingOtp = true;
+    notifyListeners();
+
+    try {
+      final response = await _repo.requestOtp(
+        identifier: identifier,
+        channel: 'SMS',
+        purpose: 'LOGIN',
+        country: countryIso,
+      );
+
+      if (!context.mounted) return;
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(
+          SnackBar(
+            content: Text(response.detail),
+            backgroundColor: const Color(0xFF3E5F4A),
+            behavior: SnackBarBehavior.floating,
+          ),
+        );
+
+      Navigator.pushNamed(
+        context,
+        OtpVerificationScreen.routeName,
+        arguments: OtpVerificationParams(
+          isEmail: false,
+          target: displayTarget,
+          dialCode: _countryCode,
+          mobileNumber: mobile,
+          country: countryIso,
+          expiresAt: response.expiresAt,
+          devOtp: response.otp,
+        ),
+      );
+    } catch (e) {
+      if (!context.mounted) return;
+      final msg = e.toString().replaceFirst('Exception: ', '');
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(
+          SnackBar(
+            content: Text(msg),
+            backgroundColor: const Color(0xFFC62828),
+            behavior: SnackBarBehavior.floating,
+          ),
+        );
+    } finally {
+      _isSendingOtp = false;
+      notifyListeners();
+    }
   }
 
   @override

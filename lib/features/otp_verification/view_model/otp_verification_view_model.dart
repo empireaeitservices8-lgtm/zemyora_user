@@ -4,24 +4,15 @@ import 'package:flutter/material.dart';
 import 'package:zemyora/features/create_account/view/create_account_screen.dart';
 import 'package:zemyora/features/create_account/view_model/create_account_view_model.dart';
 import 'package:zemyora/features/main_page/view/main_page_screen.dart';
+import 'package:zemyora/features/otp_verification/model/otp_verify_model.dart';
+import 'package:zemyora/features/otp_verification/repo/otp_verification_repo.dart';
 import 'package:zemyora/providers/view_model.dart';
 
-class OtpVerificationParams {
-  final bool isEmail;
-  final String target;
-  final String? dialCode;
-  final String? mobileNumber;
-
-  const OtpVerificationParams({
-    required this.isEmail,
-    required this.target,
-    this.dialCode,
-    this.mobileNumber,
-  });
-}
+export 'package:zemyora/features/otp_verification/model/otp_verify_model.dart';
 
 class OtpVerificationViewModel extends ViewModel {
-  static const int otpLength = 6;
+  final OtpVerificationRepo _repo = OtpVerificationRepo();
+  static const int otpLength = 4;
   static const int initialResendSeconds = 30;
 
   final OtpVerificationParams params;
@@ -32,6 +23,7 @@ class OtpVerificationViewModel extends ViewModel {
   Timer? _resendTimer;
   int _secondsRemaining = initialResendSeconds;
   String? _errorMessage;
+  bool _isVerifying = false;
 
   OtpVerificationViewModel({required this.params}) {
     for (final node in focusNodes) {
@@ -44,6 +36,7 @@ class OtpVerificationViewModel extends ViewModel {
   int get secondsRemaining => _secondsRemaining;
   bool get canResend => _secondsRemaining == 0;
   String? get errorMessage => _errorMessage;
+  bool get isVerifying => _isVerifying;
 
   String get otpCode => controllers.map((c) => c.text.trim()).join();
 
@@ -126,7 +119,7 @@ class OtpVerificationViewModel extends ViewModel {
     }
   }
 
-  void onResendCode() {
+  Future<void> onResendCode() async {
     if (!canResend) return;
     _errorMessage = null;
     for (final controller in controllers) {
@@ -134,46 +127,78 @@ class OtpVerificationViewModel extends ViewModel {
     }
     focusNodes.first.requestFocus();
     _startResendTimer();
-    debugPrint('Resent OTP to ${params.target}');
     notifyListeners();
+
+    if (!isEmail && params.dialCode != null && params.mobileNumber != null) {
+      try {
+        await _repo.resendOtp(
+          identifier: '${params.dialCode}${params.mobileNumber}',
+          channel: 'SMS',
+          purpose: 'LOGIN',
+          country: params.country ?? 'IN',
+        );
+      } catch (e) {
+        _errorMessage = e.toString().replaceFirst('Exception: ', '');
+        notifyListeners();
+      }
+    }
   }
 
-  /// Replace with the actual `isNewUser` flag returned by your verify-OTP API.
-  /// For local testing: `9876543210` is treated as an existing user (goes to Home);
-  /// any other mobile number is treated as a new user (goes to Create Account).
-  bool _isNewUser() {
-    final digits = (params.mobileNumber ?? params.target)
-        .replaceAll(RegExp(r'\D'), '');
-    return !digits.endsWith('9876543210');
-  }
+  Future<void> onVerify(BuildContext context) async {
+    if (_isVerifying) return;
 
-  void onVerify(BuildContext context) {
     final code = otpCode;
     if (code.length < otpLength) {
-      _errorMessage = 'Please enter the 6-digit verification code.';
+      _errorMessage = 'Please enter the 4-digit verification code.';
       notifyListeners();
       return;
     }
+
     _errorMessage = null;
+    _isVerifying = true;
     notifyListeners();
     FocusScope.of(context).unfocus();
-    debugPrint('Verifying OTP $code for ${params.target}');
 
-    if (_isNewUser()) {
-      Navigator.pushReplacementNamed(
-        context,
-        CreateAccountScreen.routeName,
-        arguments: CreateAccountParams(
-          dialCode: params.dialCode,
-          mobileNumber: params.mobileNumber,
-        ),
+    final identifier = (params.dialCode != null && params.mobileNumber != null)
+        ? '${params.dialCode}${params.mobileNumber}'
+        : params.target.replaceAll(' ', '');
+
+    try {
+      final response = await _repo.verifyOtp(
+        identifier: identifier,
+        code: code,
+        channel: isEmail ? 'EMAIL' : 'SMS',
+        purpose: 'LOGIN',
+        country: params.country ?? 'IN',
       );
-    } else {
-      Navigator.pushNamedAndRemoveUntil(
-        context,
-        MainPageScreen.routeName,
-        (route) => false,
-      );
+
+      if (!context.mounted) return;
+
+      if (!response.isAlreadyRegistered) {
+        Navigator.pushReplacementNamed(
+          context,
+          CreateAccountScreen.routeName,
+          arguments: CreateAccountParams(
+            dialCode: params.dialCode,
+            mobileNumber: params.mobileNumber,
+            registrationToken: response.registrationToken,
+            identifier: response.identifier ?? identifier,
+            country: params.country ?? 'IN',
+          ),
+        );
+      } else {
+        Navigator.pushNamedAndRemoveUntil(
+          context,
+          MainPageScreen.routeName,
+          (route) => false,
+        );
+      }
+    } catch (e) {
+      _errorMessage = e.toString().replaceFirst('Exception: ', '');
+      notifyListeners();
+    } finally {
+      _isVerifying = false;
+      notifyListeners();
     }
   }
 

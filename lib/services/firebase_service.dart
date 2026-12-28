@@ -14,10 +14,25 @@ class FirebaseService {
   FirebaseService._();
 
   static final FirebaseMessaging _messaging = FirebaseMessaging.instance;
+  static String? _cachedToken;
+
+  static String? get cachedToken => _cachedToken;
 
   static Future<void> init() async {
     await Firebase.initializeApp();
     FirebaseMessaging.onBackgroundMessage(firebaseMessagingBackgroundHandler);
+  }
+
+  static Future<String?> getFcmTokenSilently() async {
+    if (_cachedToken != null && _cachedToken!.isNotEmpty) {
+      return _cachedToken;
+    }
+    try {
+      _cachedToken = await _messaging.getToken();
+      return _cachedToken;
+    } catch (_) {
+      return null;
+    }
   }
 
   static Future<String?> getAndLogFcmToken() async {
@@ -30,6 +45,7 @@ class FirebaseService {
       debugPrint('FCM Permission status: ${settings.authorizationStatus}');
 
       final token = await _messaging.getToken();
+      _cachedToken = token;
       debugPrint('FCM Token: $token');
       developer.log('FCM Token: $token', name: 'FCM');
       return token;

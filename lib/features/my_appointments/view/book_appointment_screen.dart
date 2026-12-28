@@ -99,18 +99,31 @@ class _BookAppointmentScreenState extends State<BookAppointmentScreen> {
                       child: Stack(
                         alignment: Alignment.bottomRight,
                         children: [
-                          // Transparent doctor cutout flush right & bottom
+                          // Doctor portrait flush right & bottom
                           Positioned(
                             right: -6.w,
                             bottom: 0,
                             top: 0,
-                            child: Image.asset(
-                              doctor.profileImageAsset,
-                              width: 235.w,
-                              height: 224.h,
-                              fit: BoxFit.contain,
-                              alignment: Alignment.bottomRight,
-                            ),
+                            child: doctor.hasNetworkImage
+                                ? Image.network(
+                                    doctor.imageUrl,
+                                    width: 220.w,
+                                    height: 224.h,
+                                    fit: BoxFit.cover,
+                                    alignment: Alignment.topCenter,
+                                    errorBuilder: (_, __, ___) =>
+                                        const SizedBox.shrink(),
+                                  )
+                                : SizedBox(
+                                    width: 180.w,
+                                    height: 224.h,
+                                    child: Icon(
+                                      Icons.person_rounded,
+                                      size: 120.sp,
+                                      color: ZemyoraColors.forestGreen
+                                          .withValues(alpha: 0.22),
+                                    ),
+                                  ),
                           ),
                           // Left-aligned qualification, name & specialisation
                           Positioned(
@@ -299,32 +312,56 @@ class _BookAppointmentScreenState extends State<BookAppointmentScreen> {
                               ),
                               SizedBox(height: 12.h),
 
-                              // 2x3 Time Slot Grid
-                              GridView.builder(
-                                shrinkWrap: true,
-                                physics: const NeverScrollableScrollPhysics(),
-                                padding: EdgeInsets.zero,
-                                itemCount:
-                                    BookAppointmentViewModel.timeSlots.length,
-                                gridDelegate:
-                                    SliverGridDelegateWithFixedCrossAxisCount(
-                                  crossAxisCount: 3,
-                                  crossAxisSpacing: 10.w,
-                                  mainAxisSpacing: 10.h,
-                                  childAspectRatio: 2.65,
+                              // Time Slot Grid (from API)
+                              if (vm.isLoadingSlots)
+                                Padding(
+                                  padding: EdgeInsets.symmetric(vertical: 20.h),
+                                  child: const Center(
+                                    child: SizedBox(
+                                      width: 22,
+                                      height: 22,
+                                      child: CircularProgressIndicator(
+                                        strokeWidth: 2.2,
+                                        color: ZemyoraColors.forestGreen,
+                                      ),
+                                    ),
+                                  ),
+                                )
+                              else if (vm.timeSlots.isEmpty)
+                                Padding(
+                                  padding: EdgeInsets.symmetric(vertical: 12.h),
+                                  child: Text(
+                                    'No time slots available for this date. Please pick another date.',
+                                    style: TextStyle(
+                                      fontSize: 12.5.sp,
+                                      color: ZemyoraColors.mutedText,
+                                    ),
+                                  ),
+                                )
+                              else
+                                GridView.builder(
+                                  shrinkWrap: true,
+                                  physics: const NeverScrollableScrollPhysics(),
+                                  padding: EdgeInsets.zero,
+                                  itemCount: vm.timeSlots.length,
+                                  gridDelegate:
+                                      SliverGridDelegateWithFixedCrossAxisCount(
+                                    crossAxisCount: 3,
+                                    crossAxisSpacing: 10.w,
+                                    mainAxisSpacing: 10.h,
+                                    childAspectRatio: 2.65,
+                                  ),
+                                  itemBuilder: (context, index) {
+                                    final option = vm.timeSlots[index];
+                                    final isSelected =
+                                        option.label == vm.selectedSlot;
+                                    return _TimeSlotPill(
+                                      option: option,
+                                      isSelected: isSelected,
+                                      onTap: () => vm.selectSlot(option),
+                                    );
+                                  },
                                 ),
-                                itemBuilder: (context, index) {
-                                  final option = BookAppointmentViewModel
-                                      .timeSlots[index];
-                                  final isSelected =
-                                      option.label == vm.selectedSlot;
-                                  return _TimeSlotPill(
-                                    option: option,
-                                    isSelected: isSelected,
-                                    onTap: () => vm.selectSlot(option),
-                                  );
-                                },
-                              ),
                               SizedBox(height: 22.h),
 
                               // Consultation type

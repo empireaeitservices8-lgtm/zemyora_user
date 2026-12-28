@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:provider/provider.dart';
 import 'package:zemyora/features/video_call/view_model/waiting_for_doctor_view_model.dart';
+import 'package:zemyora/widgets/doctor_network_image.dart';
 import 'package:zemyora/widgets/zemyora_background.dart';
 import 'package:zemyora/widgets/zemyora_logo.dart';
 
@@ -129,12 +130,10 @@ class _WaitingForDoctorScreenState extends State<WaitingForDoctorScreen>
                             children: [
                               ClipRRect(
                                 borderRadius: BorderRadius.circular(16.r),
-                                child: Image.asset(
-                                  item.doctor.imageAsset,
+                                child: DoctorNetworkImage(
+                                  imageUrl: item.doctor.imageUrl,
                                   width: 54.w,
                                   height: 54.w,
-                                  fit: BoxFit.cover,
-                                  alignment: Alignment.topCenter,
                                 ),
                               ),
                               SizedBox(width: 12.w),

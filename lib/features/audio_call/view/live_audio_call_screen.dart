@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:provider/provider.dart';
 import 'package:zemyora/features/audio_call/view_model/live_audio_call_view_model.dart';
+import 'package:zemyora/widgets/doctor_network_image.dart';
 import 'package:zemyora/widgets/zemyora_background.dart';
 import 'package:zemyora/widgets/zemyora_logo.dart';
 
@@ -312,10 +313,11 @@ class _LiveAudioCallScreenState extends State<LiveAudioCallScreen>
                                         ),
                                       ),
                                       child: ClipOval(
-                                        child: Image.asset(
-                                          item.doctor.imageAsset,
+                                        child: DoctorNetworkImage(
+                                          imageUrl: item.doctor.imageUrl,
                                           fit: BoxFit.cover,
                                           alignment: Alignment.topCenter,
+                                          iconSize: 56.sp,
                                         ),
                                       ),
                                     ),

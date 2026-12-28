@@ -4,8 +4,11 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:provider/provider.dart';
 import 'package:zemyora/features/main_page/view/main_page_screen.dart';
 import 'package:zemyora/features/my_appointments/view/appointment_details_screen.dart';
+import 'package:zemyora/features/my_appointments/view/cancellation_details_screen.dart';
+import 'package:zemyora/features/my_appointments/view/completed_details_screen.dart';
 import 'package:zemyora/features/my_appointments/view/prescription_screen.dart';
 import 'package:zemyora/features/my_appointments/view_model/my_appointments_view_model.dart';
+import 'package:zemyora/widgets/doctor_network_image.dart';
 import 'package:zemyora/widgets/zemyora_background.dart';
 import 'package:zemyora/widgets/zemyora_logo.dart';
 
@@ -64,9 +67,14 @@ class _MyAppointmentsScreenState extends State<MyAppointmentsScreen> {
 
                 return SafeArea(
                   top: false,
-                  child: SingleChildScrollView(
-                    physics: const BouncingScrollPhysics(),
-                    padding: EdgeInsets.fromLTRB(20.w, 25.h, 20.w, 32.h),
+                  child: RefreshIndicator(
+                    color: ZemyoraColors.forestGreen,
+                    onRefresh: () => vm.loadAppointments(),
+                    child: SingleChildScrollView(
+                      physics: const AlwaysScrollableScrollPhysics(
+                        parent: BouncingScrollPhysics(),
+                      ),
+                      padding: EdgeInsets.fromLTRB(20.w, 25.h, 20.w, 32.h),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
@@ -156,7 +164,50 @@ class _MyAppointmentsScreenState extends State<MyAppointmentsScreen> {
                         ),
                         SizedBox(height: 12.h),
 
-                        if (items.isEmpty)
+                        if (vm.isLoading)
+                          Padding(
+                            padding: EdgeInsets.symmetric(vertical: 48.h),
+                            child: const Center(
+                              child: CircularProgressIndicator(
+                                color: ZemyoraColors.forestGreen,
+                              ),
+                            ),
+                          )
+                        else if (vm.errorMessage != null && items.isEmpty)
+                          Container(
+                            width: double.infinity,
+                            padding: EdgeInsets.all(20.w),
+                            decoration: BoxDecoration(
+                              color: const Color(0xFFFAF9F4)
+                                  .withValues(alpha: 0.88),
+                              borderRadius: BorderRadius.circular(20.r),
+                              border: Border.all(color: Colors.white),
+                            ),
+                            child: Column(
+                              children: [
+                                Text(
+                                  vm.errorMessage!,
+                                  textAlign: TextAlign.center,
+                                  style: TextStyle(
+                                    fontSize: 13.sp,
+                                    color: ZemyoraColors.mutedText,
+                                  ),
+                                ),
+                                SizedBox(height: 10.h),
+                                TextButton(
+                                  onPressed: () => vm.loadAppointments(),
+                                  child: const Text(
+                                    'Retry',
+                                    style: TextStyle(
+                                      color: ZemyoraColors.forestGreen,
+                                      fontWeight: FontWeight.w700,
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          )
+                        else if (items.isEmpty)
                           _EmptyAppointmentsCard(status: vm.selectedTab)
                         else if (vm.selectedTab == AppointmentStatus.upcoming)
                           ...items.map(
@@ -172,6 +223,8 @@ class _MyAppointmentsScreenState extends State<MyAppointmentsScreen> {
                                   );
                                   if (cancelled == true) {
                                     vm.setTab(AppointmentStatus.cancelled);
+                                  } else {
+                                    vm.loadAppointments();
                                   }
                                 },
                                 onReschedule: () =>
@@ -184,15 +237,22 @@ class _MyAppointmentsScreenState extends State<MyAppointmentsScreen> {
                           ...items.map(
                             (item) => Padding(
                               padding: EdgeInsets.only(bottom: 16.h),
-                              child: _CompletedAppointmentCard(
-                                item: item,
-                                onViewPrescription: () => Navigator.pushNamed(
+                              child: GestureDetector(
+                                onTap: () => Navigator.pushNamed(
                                   context,
-                                  PrescriptionScreen.routeName,
+                                  CompletedDetailsScreen.routeName,
                                   arguments: item,
                                 ),
-                                onBookFollowUp: () =>
-                                    vm.onBookAgain(context, item),
+                                child: _CompletedAppointmentCard(
+                                  item: item,
+                                  onViewPrescription: () => Navigator.pushNamed(
+                                    context,
+                                    PrescriptionScreen.routeName,
+                                    arguments: item,
+                                  ),
+                                  onBookFollowUp: () =>
+                                      vm.onBookAgain(context, item),
+                                ),
                               ),
                             ),
                           )
@@ -204,7 +264,7 @@ class _MyAppointmentsScreenState extends State<MyAppointmentsScreen> {
                                 item: item,
                                 onViewDetails: () => Navigator.pushNamed(
                                   context,
-                                  AppointmentDetailsScreen.routeName,
+                                  CancellationDetailsScreen.routeName,
                                   arguments: item,
                                 ),
                                 onBookAgain: () =>
@@ -266,6 +326,7 @@ class _MyAppointmentsScreenState extends State<MyAppointmentsScreen> {
                       ],
                     ),
                   ),
+                ),
                 );
               },
             ),
@@ -360,12 +421,10 @@ class _UpcomingAppointmentCard extends StatelessWidget {
             children: [
               ClipRRect(
                 borderRadius: BorderRadius.circular(18.r),
-                child: Image.asset(
-                  item.doctor.imageAsset,
+                child: DoctorNetworkImage(
+                  imageUrl: item.doctor.imageUrl,
                   width: 62.w,
                   height: 62.w,
-                  fit: BoxFit.cover,
-                  alignment: Alignment.topCenter,
                 ),
               ),
               SizedBox(width: 14.w),
@@ -555,12 +614,10 @@ class _CompletedAppointmentCard extends StatelessWidget {
                 children: [
                   ClipRRect(
                     borderRadius: BorderRadius.circular(18.r),
-                    child: Image.asset(
-                      item.doctor.imageAsset,
+                    child: DoctorNetworkImage(
+                      imageUrl: item.doctor.imageUrl,
                       width: 66.w,
                       height: 66.w,
-                      fit: BoxFit.cover,
-                      alignment: Alignment.topCenter,
                     ),
                   ),
                   SizedBox(width: 14.w),
@@ -810,12 +867,10 @@ class _CancelledAppointmentCard extends StatelessWidget {
                 children: [
                   ClipRRect(
                     borderRadius: BorderRadius.circular(18.r),
-                    child: Image.asset(
-                      item.doctor.imageAsset,
+                    child: DoctorNetworkImage(
+                      imageUrl: item.doctor.imageUrl,
                       width: 62.w,
                       height: 62.w,
-                      fit: BoxFit.cover,
-                      alignment: Alignment.topCenter,
                     ),
                   ),
                   SizedBox(width: 14.w),

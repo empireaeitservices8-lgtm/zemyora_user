@@ -508,31 +508,45 @@ class _AddFamilyMemberScreenState extends State<AddFamilyMemberScreen> {
                           color: ZemyoraColors.forestGreen,
                           borderRadius: BorderRadius.circular(28.r),
                           child: InkWell(
-                            onTap: () => vm.onSave(context),
+                            onTap: vm.isSaving ? null : () => vm.onSave(context),
                             borderRadius: BorderRadius.circular(28.r),
                             child: Padding(
                               padding: EdgeInsets.symmetric(horizontal: 24.w),
-                              child: Stack(
-                                alignment: Alignment.center,
-                                children: [
-                                  Text(
-                                    'Save family member',
-                                    style: TextStyle(
-                                      fontSize: 15.sp,
-                                      fontWeight: FontWeight.w600,
-                                      color: Colors.white,
+                              child: vm.isSaving
+                                  ? Center(
+                                      child: SizedBox(
+                                        width: 22.w,
+                                        height: 22.w,
+                                        child: const CircularProgressIndicator(
+                                          strokeWidth: 2.4,
+                                          valueColor:
+                                              AlwaysStoppedAnimation<Color>(
+                                            Colors.white,
+                                          ),
+                                        ),
+                                      ),
+                                    )
+                                  : Stack(
+                                      alignment: Alignment.center,
+                                      children: [
+                                        Text(
+                                          'Save family member',
+                                          style: TextStyle(
+                                            fontSize: 15.sp,
+                                            fontWeight: FontWeight.w600,
+                                            color: Colors.white,
+                                          ),
+                                        ),
+                                        Align(
+                                          alignment: Alignment.centerRight,
+                                          child: Icon(
+                                            Icons.arrow_forward_rounded,
+                                            color: Colors.white,
+                                            size: 20.sp,
+                                          ),
+                                        ),
+                                      ],
                                     ),
-                                  ),
-                                  Align(
-                                    alignment: Alignment.centerRight,
-                                    child: Icon(
-                                      Icons.arrow_forward_rounded,
-                                      color: Colors.white,
-                                      size: 20.sp,
-                                    ),
-                                  ),
-                                ],
-                              ),
                             ),
                           ),
                         ),

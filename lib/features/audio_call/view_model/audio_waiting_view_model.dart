@@ -1,20 +1,13 @@
 import 'package:flutter/material.dart';
+import 'package:zemyora/features/audio_call/model/audio_call_model.dart';
+import 'package:zemyora/features/audio_call/repo/audio_call_repo.dart';
 import 'package:zemyora/features/audio_call/view/live_audio_call_screen.dart';
-import 'package:zemyora/features/audio_call/view_model/live_audio_call_view_model.dart';
-import 'package:zemyora/features/my_appointments/view_model/my_appointments_view_model.dart';
 import 'package:zemyora/providers/view_model.dart';
 
-class AudioWaitingParams {
-  final AppointmentItem appointment;
-  final bool initialMicOn;
-
-  const AudioWaitingParams({
-    required this.appointment,
-    this.initialMicOn = true,
-  });
-}
+export 'package:zemyora/features/audio_call/model/audio_call_model.dart';
 
 class AudioWaitingViewModel extends ViewModel {
+  final AudioCallRepo _repo = AudioCallRepo();
   final AudioWaitingParams params;
 
   AudioWaitingViewModel({required this.params});
@@ -30,7 +23,15 @@ class AudioWaitingViewModel extends ViewModel {
     );
   }
 
-  void onLeaveWaitingRoom(BuildContext context) {
-    Navigator.maybePop(context);
+  Future<void> onLeaveWaitingRoom(BuildContext context) async {
+    try {
+      await _repo.endCall(
+        appointmentId: params.appointment.id,
+        action: 'LEAVE_WAITING_ROOM',
+      );
+    } catch (_) {}
+    if (context.mounted) {
+      Navigator.maybePop(context);
+    }
   }
 }

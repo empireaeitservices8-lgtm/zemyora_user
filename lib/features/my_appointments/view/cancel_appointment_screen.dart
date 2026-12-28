@@ -4,6 +4,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:provider/provider.dart';
 import 'package:zemyora/features/my_appointments/view_model/cancel_appointment_view_model.dart';
 import 'package:zemyora/features/my_appointments/view_model/my_appointments_view_model.dart';
+import 'package:zemyora/widgets/doctor_network_image.dart';
 import 'package:zemyora/widgets/zemyora_background.dart';
 import 'package:zemyora/widgets/zemyora_logo.dart';
 
@@ -121,12 +122,10 @@ class _CancelAppointmentScreenState extends State<CancelAppointmentScreen> {
                               child: Row(
                                 children: [
                                   ClipOval(
-                                    child: Image.asset(
-                                      item.doctor.imageAsset,
+                                    child: DoctorNetworkImage(
+                                      imageUrl: item.doctor.imageUrl,
                                       width: 50.w,
                                       height: 50.w,
-                                      fit: BoxFit.cover,
-                                      alignment: Alignment.topCenter,
                                     ),
                                   ),
                                   SizedBox(width: 12.w),
@@ -414,17 +413,28 @@ class _CancelAppointmentScreenState extends State<CancelAppointmentScreen> {
                               color: const Color(0xFFA34842),
                               borderRadius: BorderRadius.circular(26.r),
                               child: InkWell(
-                                onTap: () => vm.onConfirmCancellation(context),
+                                onTap: vm.isSubmitting
+                                    ? null
+                                    : () => vm.onConfirmCancellation(context),
                                 borderRadius: BorderRadius.circular(26.r),
                                 child: Center(
-                                  child: Text(
-                                    'Confirm cancellation',
-                                    style: TextStyle(
-                                      fontSize: 14.5.sp,
-                                      fontWeight: FontWeight.w700,
-                                      color: Colors.white,
-                                    ),
-                                  ),
+                                  child: vm.isSubmitting
+                                      ? const SizedBox(
+                                          width: 22,
+                                          height: 22,
+                                          child: CircularProgressIndicator(
+                                            strokeWidth: 2.2,
+                                            color: Colors.white,
+                                          ),
+                                        )
+                                      : Text(
+                                          'Confirm cancellation',
+                                          style: TextStyle(
+                                            fontSize: 14.5.sp,
+                                            fontWeight: FontWeight.w700,
+                                            color: Colors.white,
+                                          ),
+                                        ),
                                 ),
                               ),
                             ),

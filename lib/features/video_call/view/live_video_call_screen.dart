@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:provider/provider.dart';
 import 'package:zemyora/features/video_call/view_model/live_video_call_view_model.dart';
+import 'package:zemyora/widgets/doctor_network_image.dart';
 import 'package:zemyora/widgets/zemyora_background.dart';
 import 'package:zemyora/widgets/zemyora_logo.dart';
 
@@ -223,10 +224,11 @@ class _LiveVideoCallScreenState extends State<LiveVideoCallScreen> {
                               child: Stack(
                                 fit: StackFit.expand,
                                 children: [
-                                  Image.asset(
-                                    item.doctor.imageAsset,
+                                  DoctorNetworkImage(
+                                    imageUrl: item.doctor.imageUrl,
                                     fit: BoxFit.cover,
                                     alignment: Alignment.topCenter,
+                                    iconSize: 72.sp,
                                   ),
 
                                   // Subtle bottom gradient for doctor name

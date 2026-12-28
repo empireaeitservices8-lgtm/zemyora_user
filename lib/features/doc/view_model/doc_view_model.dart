@@ -1,91 +1,17 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
+import 'package:zemyora/features/doc/model/doctor_model.dart';
+import 'package:zemyora/features/doc/repo/doc_repo.dart';
 import 'package:zemyora/providers/view_model.dart';
+import 'package:zemyora/utils/api_helper.dart';
 
-class DoctorModel {
-  final String id;
-  final String name;
-  final String specialisation;
-  final String availability; // 'Today' or 'Tomorrow'
-  final int experienceYears;
-  final int consultationFee;
-  final List<String> languages;
-  final String imageAsset;
-  final String profileImageAsset;
-  final String qualification;
-  final String about;
-
-  const DoctorModel({
-    required this.id,
-    required this.name,
-    required this.specialisation,
-    required this.availability,
-    required this.experienceYears,
-    required this.consultationFee,
-    required this.languages,
-    required this.imageAsset,
-    required this.profileImageAsset,
-    this.qualification = 'BAMS',
-    this.about =
-        'Ayurveda consultations and personalised wellness guidance, with ongoing follow-ups.',
-  });
-
-  String get experienceLabel => '$experienceYears yrs experience';
-  String get shortExperienceLabel => '$experienceYears years';
-  String get languagesShortLabel => languages.take(2).join(' / ');
-  String get feeLabel => '₹$consultationFee';
-}
-
-class DoctorFilterState {
-  final String specialisation;
-  final String availability;
-  final String consultationFee;
-  final String experience;
-  final String language;
-
-  const DoctorFilterState({
-    this.specialisation = 'All',
-    this.availability = 'Any time',
-    this.consultationFee = 'Any price',
-    this.experience = 'Any',
-    this.language = 'Any',
-  });
-
-  int get activeFilterCount {
-    int count = 0;
-    if (specialisation != 'All') count++;
-    if (availability != 'Any time') count++;
-    if (consultationFee != 'Any price') count++;
-    if (experience != 'Any') count++;
-    if (language != 'Any') count++;
-    return count;
-  }
-
-  String get activeFilterLabel {
-    final count = activeFilterCount;
-    if (count == 0) return 'No filters selected';
-    if (count == 1) return '1 filter selected';
-    return '$count filters selected';
-  }
-
-  DoctorFilterState copyWith({
-    String? specialisation,
-    String? availability,
-    String? consultationFee,
-    String? experience,
-    String? language,
-  }) {
-    return DoctorFilterState(
-      specialisation: specialisation ?? this.specialisation,
-      availability: availability ?? this.availability,
-      consultationFee: consultationFee ?? this.consultationFee,
-      experience: experience ?? this.experience,
-      language: language ?? this.language,
-    );
-  }
-}
+export 'package:zemyora/features/doc/model/doctor_model.dart';
 
 class DocViewModel extends ViewModel {
+  final DocRepo _repo = DocRepo();
   final TextEditingController searchController = TextEditingController();
+  Timer? _searchDebounce;
 
   static const List<String> specialisationOptions = [
     'All',
@@ -121,67 +47,78 @@ class DocViewModel extends ViewModel {
     'Tamil',
   ];
 
-  final List<DoctorModel> _allDoctors = const [
-    DoctorModel(
-      id: 'doc_1',
-      name: 'Dr. Meera Nair',
-      specialisation: 'Ayurveda physician',
-      availability: 'Tomorrow',
-      experienceYears: 12,
-      consultationFee: 600,
-      languages: ['English', 'Malayalam', 'Hindi'],
-      imageAsset: 'assets/images/doc_meera.jpg',
-      profileImageAsset: 'assets/images/doc_meera_cutout.png',
-    ),
-    DoctorModel(
-      id: 'doc_2',
-      name: 'Dr. Arjun Menon',
-      specialisation: 'Lifestyle care',
-      availability: 'Today',
-      experienceYears: 8,
-      consultationFee: 500,
-      languages: ['English', 'Malayalam', 'Tamil'],
-      imageAsset: 'assets/images/doc_arjun.jpg',
-      profileImageAsset: 'assets/images/doc_arjun_cutout.png',
-    ),
-    DoctorModel(
-      id: 'doc_3',
-      name: 'Dr. Kavya Rao',
-      specialisation: 'Wellness care',
-      availability: 'Tomorrow',
-      experienceYears: 10,
-      consultationFee: 700,
-      languages: ['English', 'Hindi', 'Tamil'],
-      imageAsset: 'assets/images/doc_kavya.jpg',
-      profileImageAsset: 'assets/images/doc_kavya_cutout.png',
-    ),
-    DoctorModel(
-      id: 'doc_4',
-      name: 'Dr. Nikhil Varma',
-      specialisation: 'General Ayurveda',
-      availability: 'Today',
-      experienceYears: 6,
-      consultationFee: 450,
-      languages: ['English', 'Malayalam', 'Hindi'],
-      imageAsset: 'assets/images/doc_nikhil.jpg',
-      profileImageAsset: 'assets/images/doc_nikhil_cutout.png',
-    ),
-  ];
-
+  List<DoctorModel> _allDoctors = [];
+  List<DoctorModel> _unfilteredDoctors = [];
+  bool _isLoadingDoctors = false;
+  String? _errorMessage;
   String _searchQuery = '';
   DoctorFilterState _appliedFilter = const DoctorFilterState();
   DoctorFilterState _draftFilter = const DoctorFilterState();
 
+  DocViewModel({bool autoLoad = true}) {
+    if (autoLoad) {
+      loadDoctors();
+    }
+  }
+
+  bool get isLoadingDoctors => _isLoadingDoctors;
+  String? get errorMessage => _errorMessage;
   DoctorFilterState get appliedFilter => _appliedFilter;
   DoctorFilterState get draftFilter => _draftFilter;
 
-  List<DoctorModel> get filteredDoctors => _applyCriteria(_appliedFilter);
+  List<DoctorModel> get filteredDoctors {
+    if (_appliedFilter.consultationFee == 'Above ₹500') {
+      return _allDoctors.where((doc) => doc.consultationFee > 500).toList();
+    }
+    return List.unmodifiable(_allDoctors);
+  }
 
-  int get draftMatchingCount => _applyCriteria(_draftFilter).length;
+  int get draftMatchingCount =>
+      _applyCriteria(_draftFilter, source: _unfilteredDoctors.isNotEmpty ? _unfilteredDoctors : _allDoctors).length;
 
-  List<DoctorModel> _applyCriteria(DoctorFilterState filter) {
+  Future<void> loadDoctors() async {
+    _isLoadingDoctors = true;
+    _errorMessage = null;
+    notifyListeners();
+
+    try {
+      String? expParam;
+      if (_appliedFilter.experience == 'More than 10 yrs') {
+        expParam = 'gt_10';
+      } else if (_appliedFilter.experience == '5–10 years') {
+        expParam = '5_10';
+      }
+
+      _allDoctors = await _repo.getDoctors(
+        search: _searchQuery,
+        specialisation: _appliedFilter.specialisation,
+        availability: _appliedFilter.availability,
+        maxFee: _appliedFilter.consultationFee == '₹500 or less' ? 500 : null,
+        experience: expParam,
+        language: _appliedFilter.language,
+      );
+      if (_searchQuery.trim().isEmpty && _appliedFilter.activeFilterCount == 0) {
+        _unfilteredDoctors = List<DoctorModel>.from(_allDoctors);
+      }
+    } catch (e) {
+      _errorMessage = ApiHelper.extractError(
+        e,
+        fallback: 'Unable to load doctors.',
+      );
+      debugPrint('DocViewModel.loadDoctors error: $_errorMessage');
+    } finally {
+      _isLoadingDoctors = false;
+      notifyListeners();
+    }
+  }
+
+  List<DoctorModel> _applyCriteria(
+    DoctorFilterState filter, {
+    List<DoctorModel>? source,
+  }) {
     final query = _searchQuery.trim().toLowerCase();
-    return _allDoctors.where((doc) {
+    final list = source ?? _allDoctors;
+    return list.where((doc) {
       if (query.isNotEmpty) {
         final matchesQuery = doc.name.toLowerCase().contains(query) ||
             doc.specialisation.toLowerCase().contains(query);
@@ -189,12 +126,15 @@ class DocViewModel extends ViewModel {
       }
 
       if (filter.specialisation != 'All' &&
-          doc.specialisation != filter.specialisation) {
+          doc.specialisation.toLowerCase() !=
+              filter.specialisation.toLowerCase()) {
         return false;
       }
 
       if (filter.availability != 'Any time' &&
-          doc.availability != filter.availability) {
+          !doc.availability
+              .toLowerCase()
+              .contains(filter.availability.toLowerCase())) {
         return false;
       }
 
@@ -215,7 +155,8 @@ class DocViewModel extends ViewModel {
       }
 
       if (filter.language != 'Any' &&
-          !doc.languages.contains(filter.language)) {
+          !doc.languages
+              .any((l) => l.toLowerCase() == filter.language.toLowerCase())) {
         return false;
       }
 
@@ -226,6 +167,8 @@ class DocViewModel extends ViewModel {
   void onSearchChanged(String value) {
     _searchQuery = value;
     notifyListeners();
+    _searchDebounce?.cancel();
+    _searchDebounce = Timer(const Duration(milliseconds: 400), loadDoctors);
   }
 
   void startEditingFilters() {
@@ -265,7 +208,7 @@ class DocViewModel extends ViewModel {
 
   void applyDraftFilters() {
     _appliedFilter = _draftFilter;
-    notifyListeners();
+    loadDoctors();
   }
 
   void clearAllFilters() {
@@ -273,13 +216,13 @@ class DocViewModel extends ViewModel {
     _draftFilter = const DoctorFilterState();
     searchController.clear();
     _searchQuery = '';
-    notifyListeners();
+    loadDoctors();
   }
 
   void clearAppliedFiltersOnly() {
     _appliedFilter = const DoctorFilterState();
     _draftFilter = const DoctorFilterState();
-    notifyListeners();
+    loadDoctors();
   }
 
   void removeFilterChip(String chipType) {
@@ -301,7 +244,7 @@ class DocViewModel extends ViewModel {
         break;
     }
     _draftFilter = _appliedFilter;
-    notifyListeners();
+    loadDoctors();
   }
 
   List<MapEntry<String, String>> get activeFilterChips {
@@ -326,6 +269,7 @@ class DocViewModel extends ViewModel {
 
   @override
   void dispose() {
+    _searchDebounce?.cancel();
     searchController.dispose();
     super.dispose();
   }

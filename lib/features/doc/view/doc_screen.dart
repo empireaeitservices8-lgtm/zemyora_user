@@ -10,10 +10,12 @@ import 'package:zemyora/widgets/zemyora_logo.dart';
 
 class DocScreen extends StatefulWidget {
   final ValueChanged<int>? onSwitchTab;
+  final bool isActive;
 
   const DocScreen({
     super.key,
     this.onSwitchTab,
+    this.isActive = true,
   });
 
   @override
@@ -26,7 +28,15 @@ class _DocScreenState extends State<DocScreen> {
   @override
   void initState() {
     super.initState();
-    _viewModel = DocViewModel();
+    _viewModel = DocViewModel(autoLoad: widget.isActive);
+  }
+
+  @override
+  void didUpdateWidget(covariant DocScreen oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (!oldWidget.isActive && widget.isActive) {
+      _viewModel.loadDoctors();
+    }
   }
 
   @override
@@ -65,9 +75,14 @@ class _DocScreenState extends State<DocScreen> {
               final doctors = vm.filteredDoctors;
               final activeFilters = vm.appliedFilter.activeFilterCount;
 
-              return SingleChildScrollView(
-                physics: const BouncingScrollPhysics(),
-                padding: EdgeInsets.fromLTRB(20.w, 25.h, 20.w, 112.h),
+              return RefreshIndicator(
+                color: ZemyoraColors.forestGreen,
+                onRefresh: vm.loadDoctors,
+                child: SingleChildScrollView(
+                  physics: const AlwaysScrollableScrollPhysics(
+                    parent: BouncingScrollPhysics(),
+                  ),
+                  padding: EdgeInsets.fromLTRB(20.w, 25.h, 20.w, 112.h),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
@@ -293,8 +308,17 @@ class _DocScreenState extends State<DocScreen> {
                     ],
                     SizedBox(height: 12.h),
 
-                    // 2-Column Doctor Grid or Empty State
-                    if (doctors.isEmpty)
+                    // 2-Column Doctor Grid or Loading / Empty State
+                    if (vm.isLoadingDoctors && doctors.isEmpty)
+                      Padding(
+                        padding: EdgeInsets.symmetric(vertical: 64.h),
+                        child: const Center(
+                          child: CircularProgressIndicator(
+                            color: ZemyoraColors.forestGreen,
+                          ),
+                        ),
+                      )
+                    else if (doctors.isEmpty)
                       _EmptyDoctorsState(onReset: vm.clearAllFilters)
                     else
                       GridView.builder(
@@ -323,6 +347,7 @@ class _DocScreenState extends State<DocScreen> {
                       ),
                   ],
                 ),
+              ),
               );
             },
           ),
@@ -435,21 +460,16 @@ class _DoctorGridCard extends StatelessWidget {
         child: Stack(
           fit: StackFit.expand,
           children: [
-            // Doctor portrait photo
-            Image.asset(
-              doctor.imageAsset,
-              fit: BoxFit.cover,
-              alignment: Alignment.topCenter,
-              errorBuilder: (_, __, ___) => Container(
-                color: const Color(0xFFDCE6CE),
-                alignment: Alignment.center,
-                child: Icon(
-                  Icons.person_rounded,
-                  size: 56.sp,
-                  color: ZemyoraColors.forestGreen.withValues(alpha: 0.45),
-                ),
-              ),
-            ),
+            // Doctor portrait photo (network or fallback)
+            if (doctor.hasNetworkImage)
+              Image.network(
+                doctor.imageUrl,
+                fit: BoxFit.cover,
+                alignment: Alignment.topCenter,
+                errorBuilder: (_, __, ___) => _DoctorImagePlaceholder(),
+              )
+            else
+              _DoctorImagePlaceholder(),
 
             // Forest green gradient scrim on lower half
             Positioned.fill(
@@ -591,6 +611,21 @@ class _DoctorGridCard extends StatelessWidget {
             ),
           ],
         ),
+      ),
+    );
+  }
+}
+
+class _DoctorImagePlaceholder extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      color: const Color(0xFFDCE6CE),
+      alignment: Alignment.center,
+      child: Icon(
+        Icons.person_rounded,
+        size: 56.sp,
+        color: ZemyoraColors.forestGreen.withValues(alpha: 0.45),
       ),
     );
   }

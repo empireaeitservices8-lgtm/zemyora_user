@@ -46,32 +46,37 @@ class _HomeScreenState extends State<HomeScreen> {
           bottom: false,
           child: Consumer<HomeViewModel>(
             builder: (context, vm, _) {
-              return SingleChildScrollView(
-                physics: const BouncingScrollPhysics(),
-                padding: EdgeInsets.fromLTRB(20.w, 25.h, 20.w, 112.h),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    // Header row: Logo + Bell + Avatar
-                    _HomeTopHeader(
-                      initials: vm.userInitials,
-                      hasUnread: vm.hasUnreadNotifications,
-                      onNotificationTap: vm.clearNotificationBadge,
-                      onProfileTap: () => widget.onSwitchTab?.call(4),
-                    ),
-                    SizedBox(height: 18.h),
-
-                    // Greeting
-                    Text(
-                      'Good morning, ${vm.userName}',
-                      style: TextStyle(
-                        fontSize: 24.sp,
-                        fontWeight: FontWeight.w800,
-                        color: ZemyoraColors.headingDark,
-                        letterSpacing: -0.5,
-                        height: 1.15,
+              return RefreshIndicator(
+                color: ZemyoraColors.forestGreen,
+                onRefresh: vm.loadDashboard,
+                child: SingleChildScrollView(
+                  physics: const AlwaysScrollableScrollPhysics(
+                    parent: BouncingScrollPhysics(),
+                  ),
+                  padding: EdgeInsets.fromLTRB(20.w, 25.h, 20.w, 112.h),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      // Header row: Logo + Bell + Avatar
+                      _HomeTopHeader(
+                        initials: vm.userInitials,
+                        hasUnread: vm.hasUnreadNotifications,
+                        onNotificationTap: vm.clearNotificationBadge,
+                        onProfileTap: () => widget.onSwitchTab?.call(4),
                       ),
-                    ),
+                      SizedBox(height: 18.h),
+
+                      // Greeting
+                      Text(
+                        vm.greetingHeadline,
+                        style: TextStyle(
+                          fontSize: 24.sp,
+                          fontWeight: FontWeight.w800,
+                          color: ZemyoraColors.headingDark,
+                          letterSpacing: -0.5,
+                          height: 1.15,
+                        ),
+                      ),
                     SizedBox(height: 4.h),
                     Text(
                       'What would you like to focus on today?',
@@ -253,6 +258,7 @@ class _HomeScreenState extends State<HomeScreen> {
                     ),
                   ],
                 ),
+              ),
               );
             },
           ),
@@ -799,7 +805,33 @@ class _DailyRoutineCard extends StatelessWidget {
             ),
           ),
           SizedBox(height: 14.h),
-          ...List.generate(vm.dailyRoutine.length, (index) {
+          if (vm.isLoadingDashboard && vm.dailyRoutine.isEmpty)
+            Padding(
+              padding: EdgeInsets.symmetric(vertical: 12.h),
+              child: const Center(
+                child: SizedBox(
+                  width: 22,
+                  height: 22,
+                  child: CircularProgressIndicator(
+                    strokeWidth: 2.2,
+                    color: ZemyoraColors.forestGreen,
+                  ),
+                ),
+              ),
+            )
+          else if (vm.dailyRoutine.isEmpty)
+            Padding(
+              padding: EdgeInsets.symmetric(vertical: 8.h),
+              child: Text(
+                'No routine tasks scheduled for today.',
+                style: TextStyle(
+                  fontSize: 12.5.sp,
+                  color: ZemyoraColors.mutedText,
+                ),
+              ),
+            )
+          else
+            ...List.generate(vm.dailyRoutine.length, (index) {
             final item = vm.dailyRoutine[index];
             final isLast = index == vm.dailyRoutine.length - 1;
             final isLater = !item.isCompleted && item.defaultStatus == 'Later';

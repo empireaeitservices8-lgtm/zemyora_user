@@ -132,13 +132,17 @@ class _ReviewAndPayScreenState extends State<ReviewAndPayScreen> {
                                   Row(
                                     children: [
                                       ClipOval(
-                                        child: Image.asset(
-                                          doctor.imageAsset,
-                                          width: 50.w,
-                                          height: 50.w,
-                                          fit: BoxFit.cover,
-                                          alignment: Alignment.topCenter,
-                                        ),
+                                        child: doctor.hasNetworkImage
+                                            ? Image.network(
+                                                doctor.imageUrl,
+                                                width: 50.w,
+                                                height: 50.w,
+                                                fit: BoxFit.cover,
+                                                alignment: Alignment.topCenter,
+                                                errorBuilder: (_, __, ___) =>
+                                                    _DoctorCircleFallback(),
+                                              )
+                                            : _DoctorCircleFallback(),
                                       ),
                                       SizedBox(width: 12.w),
                                       Expanded(
@@ -348,31 +352,45 @@ class _ReviewAndPayScreenState extends State<ReviewAndPayScreen> {
                           color: ZemyoraColors.forestGreen,
                           borderRadius: BorderRadius.circular(28.r),
                           child: InkWell(
-                            onTap: () => vm.onPay(context),
+                            onTap: vm.isBooking ? null : () => vm.onPay(context),
                             borderRadius: BorderRadius.circular(28.r),
                             child: Padding(
                               padding: EdgeInsets.symmetric(horizontal: 24.w),
-                              child: Stack(
-                                alignment: Alignment.center,
-                                children: [
-                                  Text(
-                                    'Pay ₹${vm.totalPayable}',
-                                    style: TextStyle(
-                                      fontSize: 15.sp,
-                                      fontWeight: FontWeight.w700,
-                                      color: Colors.white,
+                              child: vm.isBooking
+                                  ? Center(
+                                      child: SizedBox(
+                                        width: 22.w,
+                                        height: 22.w,
+                                        child: const CircularProgressIndicator(
+                                          strokeWidth: 2.4,
+                                          valueColor:
+                                              AlwaysStoppedAnimation<Color>(
+                                            Colors.white,
+                                          ),
+                                        ),
+                                      ),
+                                    )
+                                  : Stack(
+                                      alignment: Alignment.center,
+                                      children: [
+                                        Text(
+                                          'Pay ₹${vm.totalPayable}',
+                                          style: TextStyle(
+                                            fontSize: 15.sp,
+                                            fontWeight: FontWeight.w700,
+                                            color: Colors.white,
+                                          ),
+                                        ),
+                                        Align(
+                                          alignment: Alignment.centerRight,
+                                          child: Icon(
+                                            Icons.arrow_forward_rounded,
+                                            color: Colors.white,
+                                            size: 20.sp,
+                                          ),
+                                        ),
+                                      ],
                                     ),
-                                  ),
-                                  Align(
-                                    alignment: Alignment.centerRight,
-                                    child: Icon(
-                                      Icons.arrow_forward_rounded,
-                                      color: Colors.white,
-                                      size: 20.sp,
-                                    ),
-                                  ),
-                                ],
-                              ),
                             ),
                           ),
                         ),
@@ -384,6 +402,23 @@ class _ReviewAndPayScreenState extends State<ReviewAndPayScreen> {
             ),
           ),
         ),
+      ),
+    );
+  }
+}
+
+class _DoctorCircleFallback extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: 50.w,
+      height: 50.w,
+      color: const Color(0xFFE2EAD5),
+      alignment: Alignment.center,
+      child: Icon(
+        Icons.person_rounded,
+        size: 26.sp,
+        color: ZemyoraColors.forestGreen,
       ),
     );
   }

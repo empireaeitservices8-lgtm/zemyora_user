@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:provider/provider.dart';
 import 'package:zemyora/features/doc/view_model/booking_success_view_model.dart';
+import 'package:zemyora/widgets/doctor_network_image.dart';
 import 'package:zemyora/widgets/zemyora_background.dart';
 import 'package:zemyora/widgets/zemyora_logo.dart';
 
@@ -169,12 +170,10 @@ class _BookingSuccessScreenState extends State<BookingSuccessScreen>
                                 children: [
                                   ClipRRect(
                                     borderRadius: BorderRadius.circular(18.r),
-                                    child: Image.asset(
-                                      doctor.imageAsset,
+                                    child: DoctorNetworkImage(
+                                      imageUrl: doctor.imageUrl,
                                       width: 58.w,
                                       height: 58.w,
-                                      fit: BoxFit.cover,
-                                      alignment: Alignment.topCenter,
                                     ),
                                   ),
                                   SizedBox(width: 14.w),

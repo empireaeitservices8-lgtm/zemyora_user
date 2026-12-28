@@ -1,22 +1,13 @@
 import 'package:flutter/material.dart';
-import 'package:zemyora/features/my_appointments/view_model/my_appointments_view_model.dart';
+import 'package:zemyora/features/video_call/model/video_call_model.dart';
+import 'package:zemyora/features/video_call/repo/video_call_repo.dart';
 import 'package:zemyora/features/video_call/view/live_video_call_screen.dart';
-import 'package:zemyora/features/video_call/view_model/live_video_call_view_model.dart';
 import 'package:zemyora/providers/view_model.dart';
 
-class WaitingForDoctorParams {
-  final AppointmentItem appointment;
-  final bool initialMicOn;
-  final bool initialCameraOn;
-
-  const WaitingForDoctorParams({
-    required this.appointment,
-    this.initialMicOn = true,
-    this.initialCameraOn = true,
-  });
-}
+export 'package:zemyora/features/video_call/model/video_call_model.dart';
 
 class WaitingForDoctorViewModel extends ViewModel {
+  final VideoCallRepo _repo = VideoCallRepo();
   final WaitingForDoctorParams params;
 
   WaitingForDoctorViewModel({required this.params});
@@ -44,7 +35,15 @@ class WaitingForDoctorViewModel extends ViewModel {
     );
   }
 
-  void onLeaveWaitingRoom(BuildContext context) {
-    Navigator.maybePop(context);
+  Future<void> onLeaveWaitingRoom(BuildContext context) async {
+    try {
+      await _repo.endCall(
+        appointmentId: params.appointment.id,
+        action: 'LEAVE_WAITING_ROOM',
+      );
+    } catch (_) {}
+    if (context.mounted) {
+      Navigator.maybePop(context);
+    }
   }
 }

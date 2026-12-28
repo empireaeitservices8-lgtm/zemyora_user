@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:provider/provider.dart';
 import 'package:zemyora/features/my_appointments/view_model/consultation_ended_view_model.dart';
+import 'package:zemyora/widgets/doctor_network_image.dart';
 import 'package:zemyora/widgets/zemyora_background.dart';
 import 'package:zemyora/widgets/zemyora_logo.dart';
 
@@ -147,12 +148,10 @@ class _ConsultationEndedScreenState extends State<ConsultationEndedScreen>
                             children: [
                               ClipRRect(
                                 borderRadius: BorderRadius.circular(18.r),
-                                child: Image.asset(
-                                  item.doctor.imageAsset,
+                                child: DoctorNetworkImage(
+                                  imageUrl: item.doctor.imageUrl,
                                   width: 60.w,
                                   height: 60.w,
-                                  fit: BoxFit.cover,
-                                  alignment: Alignment.topCenter,
                                 ),
                               ),
                               SizedBox(width: 14.w),

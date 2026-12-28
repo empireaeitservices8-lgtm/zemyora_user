@@ -51,7 +51,10 @@ class _MainPageScreenState extends State<MainPageScreen> {
                 index: vm.currentIndex,
                 children: [
                   HomeScreen(onSwitchTab: vm.setTab),
-                  DocScreen(onSwitchTab: vm.setTab),
+                  DocScreen(
+                    onSwitchTab: vm.setTab,
+                    isActive: vm.currentIndex == 1,
+                  ),
                   const _PlaceholderTab(
                     title: 'Yoga',
                     subtitle: 'Live & recorded mindful movement classes',

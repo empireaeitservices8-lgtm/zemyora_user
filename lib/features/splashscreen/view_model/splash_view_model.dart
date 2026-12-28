@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 import 'package:zemyora/providers/view_model.dart';
+import 'package:zemyora/services/auth_service.dart';
 import 'package:zemyora/services/firebase_service.dart';
 
 class SplashViewModel extends ViewModel {
@@ -11,12 +12,21 @@ class SplashViewModel extends ViewModel {
   String? get fcmToken => _fcmToken;
 
   Future<void> init({
-    required VoidCallback onReady,
+    required ValueChanged<bool> onReady,
     Duration minSplashDuration = const Duration(milliseconds: 2200),
   }) async {
     final splashTimer = Future<void>.delayed(minSplashDuration);
-    await Future.wait([splashTimer, _initFcmToken()]);
-    onReady();
+    final tokenFuture = AuthService.getSavedToken();
+
+    await Future.wait([
+      splashTimer,
+      _initFcmToken(),
+      tokenFuture,
+    ]);
+
+    final savedToken = await tokenFuture;
+    final isLoggedIn = savedToken != null && savedToken.isNotEmpty;
+    onReady(isLoggedIn);
   }
 
   Future<void> _initFcmToken() async {

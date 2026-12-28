@@ -114,7 +114,7 @@ class _OtpVerificationScreenState extends State<OtpVerificationScreen> {
                                 ),
                                 SizedBox(height: 8.h),
                                 Text(
-                                  'Enter the 6-digit code sent to',
+                                  'Enter the 4-digit code sent to',
                                   textAlign: TextAlign.center,
                                   style: TextStyle(
                                     fontSize: 13.sp,
@@ -165,34 +165,55 @@ class _OtpVerificationScreenState extends State<OtpVerificationScreen> {
                                     color: ZemyoraColors.forestGreen,
                                     borderRadius: BorderRadius.circular(28.r),
                                     child: InkWell(
-                                      onTap: () => vm.onVerify(context),
+                                      onTap: vm.isVerifying
+                                          ? null
+                                          : () => vm.onVerify(context),
                                       borderRadius: BorderRadius.circular(28.r),
                                       child: Padding(
                                         padding: EdgeInsets.symmetric(
                                           horizontal: 24.w,
                                         ),
-                                        child: Stack(
-                                          alignment: Alignment.center,
-                                          children: [
-                                            Text(
-                                              'Verify and continue',
-                                              style: TextStyle(
-                                                fontSize: 15.sp,
-                                                fontWeight: FontWeight.w600,
-                                                color: Colors.white,
-                                                letterSpacing: 0.2,
+                                        child: vm.isVerifying
+                                            ? Center(
+                                                child: SizedBox(
+                                                  width: 22.w,
+                                                  height: 22.w,
+                                                  child:
+                                                      const CircularProgressIndicator(
+                                                    strokeWidth: 2.4,
+                                                    valueColor:
+                                                        AlwaysStoppedAnimation<
+                                                            Color>(
+                                                      Colors.white,
+                                                    ),
+                                                  ),
+                                                ),
+                                              )
+                                            : Stack(
+                                                alignment: Alignment.center,
+                                                children: [
+                                                  Text(
+                                                    'Verify and continue',
+                                                    style: TextStyle(
+                                                      fontSize: 15.sp,
+                                                      fontWeight:
+                                                          FontWeight.w600,
+                                                      color: Colors.white,
+                                                      letterSpacing: 0.2,
+                                                    ),
+                                                  ),
+                                                  Align(
+                                                    alignment:
+                                                        Alignment.centerRight,
+                                                    child: Icon(
+                                                      Icons
+                                                          .arrow_forward_rounded,
+                                                      color: Colors.white,
+                                                      size: 20.sp,
+                                                    ),
+                                                  ),
+                                                ],
                                               ),
-                                            ),
-                                            Align(
-                                              alignment: Alignment.centerRight,
-                                              child: Icon(
-                                                Icons.arrow_forward_rounded,
-                                                color: Colors.white,
-                                                size: 20.sp,
-                                              ),
-                                            ),
-                                          ],
-                                        ),
                                       ),
                                     ),
                                   ),
@@ -331,7 +352,7 @@ class _OtpCard extends StatelessWidget {
       child: Column(
         children: [
           Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            mainAxisAlignment: MainAxisAlignment.spaceEvenly,
             children: List.generate(
               OtpVerificationViewModel.otpLength,
               (index) => _OtpDigitBox(
@@ -424,8 +445,8 @@ class _OtpDigitBox extends StatelessWidget {
             : const Color(0xFFE5E8DF);
 
     return SizedBox(
-      width: 48.w,
-      height: 56.h,
+      width: 58.w,
+      height: 60.h,
       child: KeyboardListener(
         focusNode: FocusNode(skipTraversal: true),
         onKeyEvent: (event) {
@@ -450,7 +471,7 @@ class _OtpDigitBox extends StatelessWidget {
             focusNode: focusNode,
             keyboardType: TextInputType.number,
             textAlign: TextAlign.center,
-            maxLength: 6,
+            maxLength: 4,
             cursorColor: ZemyoraColors.headingDark,
             cursorHeight: 20.h,
             onChanged: onChanged,

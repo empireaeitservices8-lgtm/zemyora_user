@@ -4,6 +4,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:provider/provider.dart';
 import 'package:zemyora/features/my_appointments/view_model/appointment_details_view_model.dart';
 import 'package:zemyora/features/my_appointments/view_model/my_appointments_view_model.dart';
+import 'package:zemyora/widgets/doctor_network_image.dart';
 import 'package:zemyora/widgets/zemyora_background.dart';
 import 'package:zemyora/widgets/zemyora_logo.dart';
 
@@ -118,12 +119,10 @@ class _AppointmentDetailsScreenState extends State<AppointmentDetailsScreen> {
                             children: [
                               ClipRRect(
                                 borderRadius: BorderRadius.circular(18.r),
-                                child: Image.asset(
-                                  item.doctor.imageAsset,
+                                child: DoctorNetworkImage(
+                                  imageUrl: item.doctor.imageUrl,
                                   width: 70.w,
                                   height: 70.w,
-                                  fit: BoxFit.cover,
-                                  alignment: Alignment.topCenter,
                                 ),
                               ),
                               SizedBox(width: 14.w),
@@ -258,7 +257,7 @@ class _AppointmentDetailsScreenState extends State<AppointmentDetailsScreen> {
                               ),
                               _InfoRow(
                                 label: 'Appointment ID',
-                                value: item.id,
+                                value: item.displayCode,
                               ),
                               SizedBox(height: 10.h),
                               _InfoRow(
@@ -268,12 +267,12 @@ class _AppointmentDetailsScreenState extends State<AppointmentDetailsScreen> {
                               SizedBox(height: 10.h),
                               _InfoRow(
                                 label: 'Consultation fee',
-                                value: item.doctor.feeLabel,
+                                value: '₹${item.feePaid}',
                               ),
                               SizedBox(height: 10.h),
-                              const _InfoRow(
+                              _InfoRow(
                                 label: 'Payment status',
-                                value: 'Paid',
+                                value: item.paymentStatus,
                               ),
                             ],
                           ),

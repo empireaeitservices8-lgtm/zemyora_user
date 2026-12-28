@@ -1,36 +1,26 @@
 import 'package:flutter/material.dart';
+import 'package:zemyora/features/create_account/model/complete_profile_model.dart';
+import 'package:zemyora/features/create_account/repo/create_account_repo.dart';
 import 'package:zemyora/features/login/view/login_screen.dart';
 import 'package:zemyora/features/main_page/view/main_page_screen.dart';
 import 'package:zemyora/providers/view_model.dart';
 
-class CountryOption {
-  final String name;
-  final String dialCode;
-
-  const CountryOption({
-    required this.name,
-    required this.dialCode,
-  });
-}
-
-class CreateAccountParams {
-  final String? dialCode;
-  final String? mobileNumber;
-
-  const CreateAccountParams({
-    this.dialCode,
-    this.mobileNumber,
-  });
-}
+export 'package:zemyora/features/create_account/model/complete_profile_model.dart';
 
 class CreateAccountViewModel extends ViewModel {
+  final CreateAccountRepo _repo = CreateAccountRepo();
   final GlobalKey<FormState> formKey = GlobalKey<FormState>();
 
   final TextEditingController nameController = TextEditingController();
   final TextEditingController mobileController = TextEditingController();
   final TextEditingController emailController = TextEditingController();
 
-  CreateAccountViewModel({CreateAccountParams? params}) {
+  final String? registrationToken;
+  final String? identifier;
+
+  CreateAccountViewModel({CreateAccountParams? params})
+      : registrationToken = params?.registrationToken,
+        identifier = params?.identifier {
     if (params?.dialCode != null && params!.dialCode!.isNotEmpty) {
       _dialCode = params.dialCode!;
       final matched = countries.where((c) => c.dialCode == _dialCode);
@@ -44,23 +34,61 @@ class CreateAccountViewModel extends ViewModel {
   }
 
   static const List<CountryOption> countries = [
-    CountryOption(name: 'India', dialCode: '+91'),
-    CountryOption(name: 'United Arab Emirates', dialCode: '+971'),
-    CountryOption(name: 'United Kingdom', dialCode: '+44'),
-    CountryOption(name: 'United States', dialCode: '+1'),
-    CountryOption(name: 'Australia', dialCode: '+61'),
-    CountryOption(name: 'Singapore', dialCode: '+65'),
+    CountryOption(
+      name: 'India',
+      dialCode: '+91',
+      isoCode: 'IN',
+      timezone: 'Asia/Kolkata',
+      currency: 'INR',
+    ),
+    CountryOption(
+      name: 'United Arab Emirates',
+      dialCode: '+971',
+      isoCode: 'AE',
+      timezone: 'Asia/Dubai',
+      currency: 'AED',
+    ),
+    CountryOption(
+      name: 'United Kingdom',
+      dialCode: '+44',
+      isoCode: 'GB',
+      timezone: 'Europe/London',
+      currency: 'GBP',
+    ),
+    CountryOption(
+      name: 'United States',
+      dialCode: '+1',
+      isoCode: 'US',
+      timezone: 'America/New_York',
+      currency: 'USD',
+    ),
+    CountryOption(
+      name: 'Australia',
+      dialCode: '+61',
+      isoCode: 'AU',
+      timezone: 'Australia/Sydney',
+      currency: 'AUD',
+    ),
+    CountryOption(
+      name: 'Singapore',
+      dialCode: '+65',
+      isoCode: 'SG',
+      timezone: 'Asia/Singapore',
+      currency: 'SGD',
+    ),
   ];
 
   CountryOption _selectedCountry = countries.first;
   String _dialCode = countries.first.dialCode;
   bool _acceptedTerms = false;
   bool _hasSubmitted = false;
+  bool _isSubmitting = false;
   String? _termsError;
 
   CountryOption get selectedCountry => _selectedCountry;
   String get dialCode => _dialCode;
   bool get acceptedTerms => _acceptedTerms;
+  bool get isSubmitting => _isSubmitting;
   String? get termsError => _termsError;
   AutovalidateMode get autovalidateMode => _hasSubmitted
       ? AutovalidateMode.onUserInteraction
@@ -116,7 +144,9 @@ class CreateAccountViewModel extends ViewModel {
     return null;
   }
 
-  void onCreateAccount(BuildContext context) {
+  Future<void> onCreateAccount(BuildContext context) async {
+    if (_isSubmitting) return;
+
     _hasSubmitted = true;
     final fieldsValid = formKey.currentState?.validate() ?? false;
     _termsError = _acceptedTerms
@@ -127,15 +157,43 @@ class CreateAccountViewModel extends ViewModel {
     if (!fieldsValid || !_acceptedTerms) return;
 
     FocusScope.of(context).unfocus();
-    final target = '$_dialCode ${mobileController.text.trim()}';
-    debugPrint(
-      'Create account: ${nameController.text.trim()} | ${_selectedCountry.name} | $target | ${emailController.text.trim()}',
-    );
-    Navigator.pushNamedAndRemoveUntil(
-      context,
-      MainPageScreen.routeName,
-      (route) => false,
-    );
+    _isSubmitting = true;
+    notifyListeners();
+
+    try {
+      await _repo.completeProfile(
+        registrationToken: registrationToken ?? '',
+        fullName: nameController.text.trim(),
+        email: emailController.text.trim(),
+        country: _selectedCountry.isoCode,
+        timezone: _selectedCountry.timezone,
+        language: 'en',
+        preferredCurrency: _selectedCountry.currency,
+        acceptedTerms: _acceptedTerms,
+      );
+
+      if (!context.mounted) return;
+      Navigator.pushNamedAndRemoveUntil(
+        context,
+        MainPageScreen.routeName,
+        (route) => false,
+      );
+    } catch (e) {
+      if (!context.mounted) return;
+      final msg = e.toString().replaceFirst('Exception: ', '');
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(
+          SnackBar(
+            content: Text(msg),
+            backgroundColor: const Color(0xFFC62828),
+            behavior: SnackBarBehavior.floating,
+          ),
+        );
+    } finally {
+      _isSubmitting = false;
+      notifyListeners();
+    }
   }
 
   void onSignIn(BuildContext context) {

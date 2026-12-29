@@ -11,6 +11,7 @@ import 'package:zemyora/features/wellness/view/wellness_screen.dart';
 import 'package:zemyora/features/yoga/view/yoga_dashboard_screen.dart';
 import 'package:zemyora/widgets/zemyora_logo.dart';
 
+/// UI screen for Main Page Screen in the Main Navigation Shell feature.
 class MainPageScreen extends StatefulWidget {
   static const routeName = '/MainPageScreen';
 
@@ -59,7 +60,10 @@ class _MainPageScreenState extends State<MainPageScreen> {
                   ),
                   const YogaDashboardScreen(),
                   const WellnessScreen(),
-                  ProfileScreen(onSwitchTab: vm.setTab),
+                  ProfileScreen(
+                    onSwitchTab: vm.setTab,
+                    isActive: vm.currentIndex == 4,
+                  ),
                 ],
               ),
               bottomNavigationBar: _ZemyoraBottomNavBar(

@@ -8,6 +8,7 @@ import 'package:zemyora/widgets/doctor_network_image.dart';
 import 'package:zemyora/widgets/zemyora_background.dart';
 import 'package:zemyora/widgets/zemyora_logo.dart';
 
+/// UI screen for Completed Details Screen in the My Appointments & Care Plans feature.
 class CompletedDetailsScreen extends StatefulWidget {
   static const routeName = '/CompletedDetailsScreen';
 
@@ -60,7 +61,7 @@ class _CompletedDetailsScreenState extends State<CompletedDetailsScreen> {
                     Expanded(
                       child: SingleChildScrollView(
                         physics: const BouncingScrollPhysics(),
-                        padding: EdgeInsets.fromLTRB(20.w, 25.h, 20.w, 20.h),
+                        padding: EdgeInsets.fromLTRB(20.w, 30.spMin, 20.w, 20.h),
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [

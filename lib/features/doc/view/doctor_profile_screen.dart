@@ -8,6 +8,7 @@ import 'package:zemyora/features/doc/view_model/doctor_profile_view_model.dart';
 import 'package:zemyora/widgets/zemyora_background.dart';
 import 'package:zemyora/widgets/zemyora_logo.dart';
 
+/// UI screen for Doctor Profile Screen in the Doctor Consultation & Booking feature.
 class DoctorProfileScreen extends StatefulWidget {
   static const routeName = '/DoctorProfileScreen';
 
@@ -37,6 +38,7 @@ class _DoctorProfileScreenState extends State<DoctorProfileScreen> {
     super.dispose();
   }
 
+  /// Updates user selection (pick date).
   Future<void> _pickDate(BuildContext context, DoctorProfileViewModel vm) async {
     final now = DateTime.now();
     final picked = await showDatePicker(
@@ -94,7 +96,7 @@ class _DoctorProfileScreenState extends State<DoctorProfileScreen> {
                                 Padding(
                                   padding: EdgeInsets.fromLTRB(
                                     20.w,
-                                    25.h,
+                                    30.spMin,
                                     20.w,
                                     0,
                                   ),

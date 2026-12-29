@@ -6,6 +6,7 @@ import 'package:zemyora/features/otp_verification/view_model/otp_verification_vi
 import 'package:zemyora/widgets/zemyora_background.dart';
 import 'package:zemyora/widgets/zemyora_logo.dart';
 
+/// UI screen for Otp Verification Screen in the OTP Verification feature.
 class OtpVerificationScreen extends StatefulWidget {
   static const routeName = '/OtpVerificationScreen';
 
@@ -69,7 +70,7 @@ class _OtpVerificationScreenState extends State<OtpVerificationScreen> {
                             return Column(
                               crossAxisAlignment: CrossAxisAlignment.center,
                               children: [
-                                SizedBox(height: 25.h),
+                                SizedBox(height: 30.spMin),
                                 _TopBar(
                                   onBack: () => Navigator.maybePop(context),
                                 ),

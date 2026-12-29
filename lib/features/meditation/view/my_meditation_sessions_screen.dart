@@ -11,6 +11,7 @@ import 'package:zemyora/widgets/zemyora_background.dart';
 import 'package:zemyora/widgets/zemyora_logo.dart';
 import 'package:zemyora/widgets/zemyora_ui_components.dart';
 
+/// UI screen for My Meditation Sessions Screen in the Meditation feature.
 class MyMeditationSessionsScreen extends StatefulWidget {
   static const String routeName = '/my-meditation-sessions';
 

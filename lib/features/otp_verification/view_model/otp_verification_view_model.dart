@@ -10,6 +10,8 @@ import 'package:zemyora/providers/view_model.dart';
 
 export 'package:zemyora/features/otp_verification/model/otp_verify_model.dart';
 
+/// ViewModel for Otp Verification View Model in the OTP Verification feature.
+/// Uses APIs: POST /api/v1/auth/otp/request/, POST /api/v1/auth/otp/verify/.
 class OtpVerificationViewModel extends ViewModel {
   final OtpVerificationRepo _repo = OtpVerificationRepo();
   static const int otpLength = 4;
@@ -84,6 +86,7 @@ class OtpVerificationViewModel extends ViewModel {
     });
   }
 
+  /// Handles user action: on digit changed.
   void onDigitChanged(int index, String value) {
     _errorMessage = null;
     final digits = value.replaceAll(RegExp(r'\D'), '');
@@ -111,6 +114,7 @@ class OtpVerificationViewModel extends ViewModel {
     notifyListeners();
   }
 
+  /// Handles onBackspaceOnEmpty by calling POST /api/v1/auth/otp/request/.
   void onBackspaceOnEmpty(int index) {
     if (index > 0) {
       controllers[index - 1].clear();
@@ -119,6 +123,7 @@ class OtpVerificationViewModel extends ViewModel {
     }
   }
 
+  /// Handles onResendCode by calling POST /api/v1/auth/otp/request/.
   Future<void> onResendCode() async {
     if (!canResend) return;
     _errorMessage = null;
@@ -144,6 +149,7 @@ class OtpVerificationViewModel extends ViewModel {
     }
   }
 
+  /// Handles onVerify by calling POST /api/v1/auth/otp/verify/.
   Future<void> onVerify(BuildContext context) async {
     if (_isVerifying) return;
 

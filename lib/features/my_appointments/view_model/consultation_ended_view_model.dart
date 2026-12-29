@@ -19,6 +19,7 @@ class ConsultationEndedParams {
   });
 }
 
+/// ViewModel for Consultation Ended View Model in the My Appointments & Care Plans feature.
 class ConsultationEndedViewModel extends ViewModel {
   final ConsultationEndedParams params;
 
@@ -42,6 +43,7 @@ class ConsultationEndedViewModel extends ViewModel {
     return DateFormat('d MMM yyyy').format(date);
   }
 
+  /// Handles user action: on view my appointments.
   void onViewMyAppointments(BuildContext context) {
     Navigator.pushNamedAndRemoveUntil(
       context,
@@ -50,6 +52,7 @@ class ConsultationEndedViewModel extends ViewModel {
     );
   }
 
+  /// Handles user action: on back to home.
   void onBackToHome(BuildContext context) {
     Navigator.pushNamedAndRemoveUntil(
       context,

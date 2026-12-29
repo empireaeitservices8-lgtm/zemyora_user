@@ -7,6 +7,7 @@ import 'package:zemyora/widgets/doctor_network_image.dart';
 import 'package:zemyora/widgets/zemyora_background.dart';
 import 'package:zemyora/widgets/zemyora_logo.dart';
 
+/// UI screen for Consultation Ended Screen in the My Appointments & Care Plans feature.
 class ConsultationEndedScreen extends StatefulWidget {
   static const routeName = '/ConsultationEndedScreen';
 

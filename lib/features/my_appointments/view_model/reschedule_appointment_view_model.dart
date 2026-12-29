@@ -8,6 +8,8 @@ import 'package:zemyora/features/my_appointments/view_model/reschedule_success_v
 import 'package:zemyora/providers/view_model.dart';
 import 'package:zemyora/utils/api_helper.dart';
 
+/// ViewModel for Reschedule Appointment View Model in the My Appointments & Care Plans feature.
+/// Uses APIs: GET /api/v1/doctors/{id}/slots/, POST /api/v1/appointments/{id}/reschedule/.
 class RescheduleAppointmentViewModel extends ViewModel {
   final MyAppointmentsRepo _repo = MyAppointmentsRepo();
   final AppointmentItem appointment;
@@ -57,6 +59,7 @@ class RescheduleAppointmentViewModel extends ViewModel {
   String get newShortDateLabel =>
       DateFormat('EEE, d MMM yyyy').format(_selectedDate);
 
+  /// Handles loadSlotsForSelectedDate by calling GET /api/v1/doctors/{id}/slots/.
   Future<void> loadSlotsForSelectedDate() async {
     _isLoadingSlots = true;
     notifyListeners();
@@ -78,6 +81,7 @@ class RescheduleAppointmentViewModel extends ViewModel {
     }
   }
 
+  /// Updates user selection (select date).
   void selectDate(DateTime date, {bool recenterStrip = false}) {
     final normalized = DateTime(date.year, date.month, date.day);
     if (isPastDate(normalized)) return;
@@ -89,6 +93,7 @@ class RescheduleAppointmentViewModel extends ViewModel {
     loadSlotsForSelectedDate();
   }
 
+  /// Handles selectSlot by calling POST /api/v1/appointments/{id}/reschedule/.
   void selectSlot(TimeSlotOption option) {
     if (!option.isAvailable || _selectedSlotOption?.label == option.label) {
       return;
@@ -97,6 +102,7 @@ class RescheduleAppointmentViewModel extends ViewModel {
     notifyListeners();
   }
 
+  /// Handles onConfirmReschedule by calling POST /api/v1/appointments/{id}/reschedule/.
   Future<void> onConfirmReschedule(BuildContext context) async {
     if (_isSubmitting) return;
     final slot = _selectedSlotOption;

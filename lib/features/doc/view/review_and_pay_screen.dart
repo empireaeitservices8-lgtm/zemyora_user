@@ -7,6 +7,7 @@ import 'package:zemyora/widgets/app_custom_text_field.dart';
 import 'package:zemyora/widgets/zemyora_background.dart';
 import 'package:zemyora/widgets/zemyora_logo.dart';
 
+/// UI screen for Review And Pay Screen in the Doctor Consultation & Booking feature.
 class ReviewAndPayScreen extends StatefulWidget {
   static const routeName = '/ReviewAndPayScreen';
 
@@ -59,7 +60,7 @@ class _ReviewAndPayScreenState extends State<ReviewAndPayScreen> {
                     Expanded(
                       child: SingleChildScrollView(
                         physics: const BouncingScrollPhysics(),
-                        padding: EdgeInsets.fromLTRB(20.w, 25.h, 20.w, 24.h),
+                        padding: EdgeInsets.fromLTRB(20.w, 30.spMin, 20.w, 24.h),
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [

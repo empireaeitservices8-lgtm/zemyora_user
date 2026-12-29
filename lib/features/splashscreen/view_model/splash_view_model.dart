@@ -5,6 +5,7 @@ import 'package:zemyora/providers/view_model.dart';
 import 'package:zemyora/services/auth_service.dart';
 import 'package:zemyora/services/firebase_service.dart';
 
+/// ViewModel for Splash View Model in the Splash & Session Bootstrap feature.
 class SplashViewModel extends ViewModel {
   StreamSubscription<String>? _tokenRefreshSub;
   String? _fcmToken;

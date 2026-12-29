@@ -7,6 +7,7 @@ import 'package:zemyora/widgets/zemyora_background.dart';
 import 'package:zemyora/widgets/zemyora_logo.dart';
 import 'package:zemyora/widgets/zemyora_ui_components.dart';
 
+/// UI screen for Meditation Booking Details Screen in the Meditation feature.
 class MeditationBookingDetailsScreen extends StatelessWidget {
   static const String routeName = '/meditation-booking-details';
 

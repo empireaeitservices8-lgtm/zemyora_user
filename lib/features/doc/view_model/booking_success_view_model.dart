@@ -27,6 +27,7 @@ class BookingSuccessParams {
   });
 }
 
+/// ViewModel for Booking Success View Model in the Doctor Consultation & Booking feature.
 class BookingSuccessViewModel extends ViewModel {
   final BookingSuccessParams params;
 
@@ -42,6 +43,7 @@ class BookingSuccessViewModel extends ViewModel {
 
   String get amountPaidLabel => '₹${params.amountPaid}';
 
+  /// Handles user action: on go to appointments.
   void onGoToAppointments(BuildContext context) {
     Navigator.pushNamedAndRemoveUntil(
       context,
@@ -50,6 +52,7 @@ class BookingSuccessViewModel extends ViewModel {
     );
   }
 
+  /// Handles user action: on back to home.
   void onBackToHome(BuildContext context) {
     Navigator.pushNamedAndRemoveUntil(
       context,

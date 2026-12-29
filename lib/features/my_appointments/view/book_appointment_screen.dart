@@ -8,6 +8,7 @@ import 'package:zemyora/features/doc/view_model/doctor_profile_view_model.dart';
 import 'package:zemyora/widgets/zemyora_background.dart';
 import 'package:zemyora/widgets/zemyora_logo.dart';
 
+/// UI screen for Book Appointment Screen in the My Appointments & Care Plans feature.
 class BookAppointmentScreen extends StatefulWidget {
   static const routeName = '/BookAppointmentScreen';
 
@@ -37,6 +38,7 @@ class _BookAppointmentScreenState extends State<BookAppointmentScreen> {
     super.dispose();
   }
 
+  /// Updates user selection (pick date).
   Future<void> _pickDate(
     BuildContext context,
     BookAppointmentViewModel vm,
@@ -88,7 +90,7 @@ class _BookAppointmentScreenState extends State<BookAppointmentScreen> {
                   children: [
                     // Hero Header Area
                     Padding(
-                      padding: EdgeInsets.fromLTRB(20.w, 25.h, 20.w, 0),
+                      padding: EdgeInsets.fromLTRB(20.w, 30.spMin, 20.w, 0),
                       child: _BookingTopBar(
                         onBack: () => Navigator.maybePop(context),
                       ),

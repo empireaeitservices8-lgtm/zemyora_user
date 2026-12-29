@@ -6,6 +6,7 @@ import 'package:zemyora/features/get_started/view_model/get_started_view_model.d
 import 'package:zemyora/widgets/zemyora_background.dart';
 import 'package:zemyora/widgets/zemyora_logo.dart';
 
+/// UI screen for Get Started Screen in the Get Started feature.
 class GetStartedScreen extends StatefulWidget {
   static const routeName = '/GetStartedScreen';
 
@@ -52,7 +53,7 @@ class _GetStartedScreenState extends State<GetStartedScreen> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        SizedBox(height: 25.h),
+                        SizedBox(height: 30.spMin),
                         // Top Brand Header
                         Padding(
                           padding: EdgeInsets.only(left: 10.w),

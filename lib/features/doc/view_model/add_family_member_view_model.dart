@@ -5,6 +5,8 @@ import 'package:zemyora/features/doc/repo/doc_repo.dart';
 import 'package:zemyora/providers/view_model.dart';
 import 'package:zemyora/utils/api_helper.dart';
 
+/// ViewModel for Add Family Member View Model in the Doctor Consultation & Booking feature.
+/// Uses APIs: POST /api/v1/accounts/family-members/.
 class AddFamilyMemberViewModel extends ViewModel {
   final DocRepo _repo = DocRepo();
   final GlobalKey<FormState> formKey = GlobalKey<FormState>();
@@ -77,6 +79,7 @@ class AddFamilyMemberViewModel extends ViewModel {
     notifyListeners();
   }
 
+  /// Toggles UI/feature state (toggle authorised).
   void toggleAuthorised() {
     _isAuthorised = !_isAuthorised;
     if (_isAuthorised) {
@@ -101,6 +104,7 @@ class AddFamilyMemberViewModel extends ViewModel {
     return null;
   }
 
+  /// Handles onSave by calling POST /api/v1/accounts/family-members/.
   Future<void> onSave(BuildContext context) async {
     if (_isSaving) return;
 
@@ -120,7 +124,7 @@ class AddFamilyMemberViewModel extends ViewModel {
 
     try {
       final rawPhone = mobileController.text.trim();
-      final phoneE164 = rawPhone.isEmpty
+      final phoneNumber = rawPhone.isEmpty
           ? null
           : rawPhone.startsWith('+')
               ? rawPhone
@@ -131,11 +135,38 @@ class AddFamilyMemberViewModel extends ViewModel {
         relationship: _relationshipApiMap[_relationship] ?? 'OTHER',
         dateOfBirth: DateFormat('yyyy-MM-dd').format(_dateOfBirth!),
         gender: _gender.toUpperCase(),
-        phoneE164: phoneE164,
+        phoneNumber: phoneNumber,
         isAuthorized: _isAuthorised,
       );
 
       if (!context.mounted) return;
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(
+          const SnackBar(
+            backgroundColor: Color(0xFF233B2C),
+            duration: Duration(seconds: 3),
+            content: Row(
+              children: [
+                Icon(
+                  Icons.check_circle_rounded,
+                  color: Color(0xFFB7E4C7),
+                  size: 20,
+                ),
+                SizedBox(width: 10),
+                Expanded(
+                  child: Text(
+                    'Family member added successfully',
+                    style: TextStyle(
+                      color: Colors.white,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        );
       final newMember = created ??
           PatientProfile(
             id: 'fam_${DateTime.now().millisecondsSinceEpoch}',
@@ -144,7 +175,7 @@ class AddFamilyMemberViewModel extends ViewModel {
             relationship: _relationship,
             dob: formattedDob,
             gender: _gender,
-            mobile: phoneE164,
+            mobile: phoneNumber,
           );
       Navigator.pop(context, newMember);
     } catch (e) {
@@ -157,9 +188,27 @@ class AddFamilyMemberViewModel extends ViewModel {
         ..hideCurrentSnackBar()
         ..showSnackBar(
           SnackBar(
-            content: Text(msg),
-            backgroundColor: const Color(0xFFC62828),
-            behavior: SnackBarBehavior.floating,
+            backgroundColor: const Color(0xFF9E2A2B),
+            duration: const Duration(seconds: 3),
+            content: Row(
+              children: [
+                const Icon(
+                  Icons.error_outline_rounded,
+                  color: Colors.white,
+                  size: 20,
+                ),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Text(
+                    msg,
+                    style: const TextStyle(
+                      color: Colors.white,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ),
+              ],
+            ),
           ),
         );
     } finally {

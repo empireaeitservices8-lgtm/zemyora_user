@@ -9,6 +9,7 @@ import 'package:zemyora/widgets/doctor_network_image.dart';
 import 'package:zemyora/widgets/zemyora_background.dart';
 import 'package:zemyora/widgets/zemyora_logo.dart';
 
+/// UI screen for Audio Waiting Screen in the Audio Call feature.
 class AudioWaitingScreen extends StatefulWidget {
   static const routeName = '/AudioWaitingScreen';
 
@@ -68,7 +69,7 @@ class _AudioWaitingScreenState extends State<AudioWaitingScreen>
                   child: Padding(
                     padding: EdgeInsets.fromLTRB(
                       20.w,
-                      25.h,
+                      30.spMin,
                       20.w,
                       bottomInset > 0 ? 12.h : 20.h,
                     ),

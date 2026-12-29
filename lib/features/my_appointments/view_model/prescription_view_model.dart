@@ -1,5 +1,9 @@
+import 'dart:io';
+
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
+import 'package:path_provider/path_provider.dart';
+import 'package:url_launcher/url_launcher.dart';
 import 'package:zemyora/features/my_appointments/model/appointment_item_model.dart';
 import 'package:zemyora/features/my_appointments/model/prescription_model.dart';
 import 'package:zemyora/features/my_appointments/repo/my_appointments_repo.dart';
@@ -9,24 +13,34 @@ import 'package:zemyora/utils/api_helper.dart';
 
 export 'package:zemyora/features/my_appointments/model/prescription_model.dart';
 
+/// ViewModel for Prescription View Model in the My Appointments & Care Plans feature.
+/// Uses APIs: GET /api/v1/prescriptions/, GET /api/v1/prescriptions/{id}/, GET /api/v1/prescriptions/{id}/download/.
 class PrescriptionViewModel extends ViewModel {
   final MyAppointmentsRepo _repo = MyAppointmentsRepo();
   final AppointmentItem? appointment;
+  final String? prescriptionId;
 
   bool _isLoading = false;
+  bool _isDownloading = false;
   String? _errorMessage;
+  String _loadedPrescriptionId = '';
+  String _linkedTreatmentPlanId = '';
+  String _prescriptionNumber = '';
   String _doctorName = '';
   String _doctorSubtitle = '';
   String _doctorImageUrl = '';
   String _consultationType = '';
   String _patientName = '';
   String _prescriptionDate = '';
+  String _diagnosis = '';
+  String _dietaryAdvice = '';
+  String _validUntil = '';
   String _pdfFileName = '';
   String _downloadUrl = '';
   String _instructions = '';
   List<PrescribedMedicine> _medicines = [];
 
-  PrescriptionViewModel({this.appointment}) {
+  PrescriptionViewModel({this.appointment, this.prescriptionId}) {
     if (appointment != null) {
       _doctorName = appointment!.doctor.name;
       _doctorSubtitle =
@@ -41,18 +55,27 @@ class PrescriptionViewModel extends ViewModel {
   }
 
   bool get isLoading => _isLoading;
+  bool get isDownloading => _isDownloading;
   String? get errorMessage => _errorMessage;
+  String get prescriptionNumber => _prescriptionNumber;
   String get doctorName => _doctorName;
   String get doctorSubtitle => _doctorSubtitle;
   String get doctorImageUrl => _doctorImageUrl;
   String get consultationType => _consultationType;
   String get patientName => _patientName;
   String get shortDateLabel => _prescriptionDate;
+  String get diagnosis => _diagnosis;
+  String get dietaryAdvice => _dietaryAdvice;
+  String get validUntil => _validUntil;
   String get instructions => _instructions;
   String get downloadUrl => _downloadUrl;
   List<PrescribedMedicine> get medicines => List.unmodifiable(_medicines);
   bool get hasPrescription =>
-      _medicines.isNotEmpty || _downloadUrl.isNotEmpty || _pdfFileName.isNotEmpty;
+      _medicines.isNotEmpty ||
+      _downloadUrl.isNotEmpty ||
+      _pdfFileName.isNotEmpty ||
+      _diagnosis.isNotEmpty ||
+      _instructions.isNotEmpty;
 
   String get pdfFileName {
     if (_pdfFileName.isNotEmpty) return _pdfFileName;
@@ -67,13 +90,16 @@ class PrescriptionViewModel extends ViewModel {
     return 'Prescription.pdf';
   }
 
+  /// Handles loadPrescription by calling GET /api/v1/prescriptions/, GET /api/v1/prescriptions/{id}/.
   Future<void> loadPrescription() async {
     _isLoading = true;
     _errorMessage = null;
     notifyListeners();
     try {
       Map<String, dynamic> data = {};
-      final rxId = appointment?.prescriptionId;
+      final rxId = (prescriptionId != null && prescriptionId!.isNotEmpty)
+          ? prescriptionId
+          : appointment?.prescriptionId;
       if (rxId != null && rxId.isNotEmpty) {
         data = await _repo.getPrescriptionDetail(rxId);
       } else {
@@ -106,6 +132,13 @@ class PrescriptionViewModel extends ViewModel {
   }
 
   void _applyData(Map<String, dynamic> data) {
+    if (data['id'] != null) {
+      _loadedPrescriptionId = data['id'].toString();
+    }
+    if (data['linked_treatment_plan_id'] != null) {
+      _linkedTreatmentPlanId = data['linked_treatment_plan_id'].toString();
+    }
+    _prescriptionNumber = (data['prescription_number'] ?? '').toString();
     if (data['doctor_name'] != null) {
       _doctorName = data['doctor_name'].toString();
     }
@@ -118,6 +151,16 @@ class PrescriptionViewModel extends ViewModel {
       _doctorImageUrl =
           (d['avatar_url'] ?? d['image_url'] ?? _doctorImageUrl).toString();
     }
+    if (data['consultation_type'] != null) {
+      final ct = data['consultation_type'].toString().trim().toUpperCase();
+      if (ct == 'VIDEO') {
+        _consultationType = 'Video consultation';
+      } else if (ct == 'AUDIO') {
+        _consultationType = 'Audio consultation';
+      } else if (ct.isNotEmpty) {
+        _consultationType = data['consultation_type'].toString();
+      }
+    }
     if (data['patient_name'] != null) {
       _patientName = data['patient_name'].toString();
     }
@@ -128,13 +171,32 @@ class PrescriptionViewModel extends ViewModel {
     if (dt != null) {
       _prescriptionDate = DateFormat('d MMMM yyyy').format(dt);
     }
-    _instructions =
-        (data['instructions'] ?? data['notes'] ?? '').toString();
+    _diagnosis = (data['diagnosis'] ?? '').toString().trim();
+    _dietaryAdvice = (data['dietary_advice'] ?? '').toString().trim();
+    _validUntil = (data['valid_until'] ?? '').toString().trim();
+
+    final noteParts = <String>[
+      if (_diagnosis.isNotEmpty) 'Diagnosis: $_diagnosis',
+      if ((data['clinical_notes'] ?? '').toString().trim().isNotEmpty)
+        data['clinical_notes'].toString().trim(),
+      if (_dietaryAdvice.isNotEmpty) 'Dietary advice: $_dietaryAdvice',
+      if ((data['instructions'] ?? '').toString().trim().isNotEmpty)
+        data['instructions'].toString().trim(),
+      if ((data['notes'] ?? '').toString().trim().isNotEmpty)
+        data['notes'].toString().trim(),
+    ];
+    _instructions = noteParts.join('\n');
+
     _downloadUrl =
         (data['pdf_url'] ?? data['document_url'] ?? data['download_url'] ?? '')
             .toString();
     _pdfFileName =
-        (data['file_name'] ?? data['document_name'] ?? '').toString();
+        (data['file_name'] ??
+                data['document_name'] ??
+                (_prescriptionNumber.isNotEmpty
+                    ? '$_prescriptionNumber.pdf'
+                    : ''))
+            .toString();
 
     final medsRaw = data['medicines'] ?? data['items'];
     if (medsRaw is List) {
@@ -145,43 +207,183 @@ class PrescriptionViewModel extends ViewModel {
     }
   }
 
-  void onPreviewPdf(BuildContext context) {
+  String get _effectivePrescriptionId {
+    if (_loadedPrescriptionId.isNotEmpty) return _loadedPrescriptionId;
+    if (prescriptionId != null && prescriptionId!.isNotEmpty) {
+      return prescriptionId!;
+    }
+    return appointment?.prescriptionId ?? '';
+  }
+
+  void _showToast(
+    BuildContext context,
+    String message, {
+    bool isError = false,
+  }) {
+    if (!context.mounted) return;
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
       ..showSnackBar(
         SnackBar(
-          content: Text(
-            _downloadUrl.isNotEmpty
-                ? 'Opening $pdfFileName'
-                : 'Prescription PDF is not available yet.',
+          backgroundColor:
+              isError ? const Color(0xFF9E2A2B) : const Color(0xFF233B2C),
+          duration: const Duration(seconds: 3),
+          content: Row(
+            children: [
+              Icon(
+                isError
+                    ? Icons.error_outline_rounded
+                    : Icons.check_circle_rounded,
+                color: isError ? Colors.white : const Color(0xFFB7E4C7),
+                size: 20,
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Text(
+                  message,
+                  style: const TextStyle(
+                    color: Colors.white,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ),
+            ],
           ),
-          backgroundColor: const Color(0xFF3E5F4A),
-          behavior: SnackBarBehavior.floating,
         ),
       );
   }
 
+  /// Handles onPreviewPdf by calling GET /api/v1/prescriptions/{id}/download/.
+  Future<void> onPreviewPdf(BuildContext context) async {
+    if (_isDownloading) return;
+    _isDownloading = true;
+    notifyListeners();
+    try {
+      String url = _downloadUrl.trim();
+      final id = _effectivePrescriptionId;
+      if (url.isEmpty && id.isNotEmpty) {
+        final info = await _repo.getPrescriptionDownloadInfo(id);
+        url = (info['download_url'] ?? info['url'] ?? '').toString().trim();
+        final fname = (info['filename'] ?? '').toString().trim();
+        if (fname.isNotEmpty) _pdfFileName = fname;
+        if (url.isNotEmpty) _downloadUrl = url;
+      }
+
+      if (url.isEmpty) {
+        if (context.mounted) {
+          _showToast(
+            context,
+            'Prescription PDF is not available yet.',
+            isError: true,
+          );
+        }
+        return;
+      }
+
+      final uri = Uri.tryParse(url);
+      if (uri == null) {
+        if (context.mounted) {
+          _showToast(context, 'Invalid prescription PDF URL.', isError: true);
+        }
+        return;
+      }
+
+      bool launched = await launchUrl(
+        uri,
+        mode: LaunchMode.externalApplication,
+      );
+      if (!launched) {
+        launched = await launchUrl(
+          uri,
+          mode: LaunchMode.inAppBrowserView,
+        );
+      }
+      if (!launched && context.mounted) {
+        _showToast(context, 'Unable to open prescription PDF.', isError: true);
+      }
+    } catch (e) {
+      if (context.mounted) {
+        _showToast(
+          context,
+          ApiHelper.extractError(
+            e,
+            fallback: 'Unable to open prescription PDF.',
+          ),
+          isError: true,
+        );
+      }
+    } finally {
+      _isDownloading = false;
+      notifyListeners();
+    }
+  }
+
+  /// Handles onViewTreatmentPlan by calling GET /api/v1/prescriptions/{id}/download/.
   void onViewTreatmentPlan(BuildContext context) {
     Navigator.pushNamed(
       context,
       TreatmentPlanScreen.routeName,
-      arguments: appointment,
+      arguments: appointment ??
+          (_linkedTreatmentPlanId.isNotEmpty ? _linkedTreatmentPlanId : null),
     );
   }
 
-  void onDownloadPrescription(BuildContext context) {
-    ScaffoldMessenger.of(context)
-      ..hideCurrentSnackBar()
-      ..showSnackBar(
-        SnackBar(
-          content: Text(
-            _downloadUrl.isNotEmpty
-                ? 'Downloading $pdfFileName...'
-                : 'Prescription document is not available yet.',
+  /// Handles onDownloadPrescription by calling GET /api/v1/prescriptions/{id}/download/.
+  Future<void> onDownloadPrescription(BuildContext context) async {
+    if (_isDownloading) return;
+    _isDownloading = true;
+    notifyListeners();
+    try {
+      String url = '';
+      String fileName = pdfFileName;
+      final id = _effectivePrescriptionId;
+      if (id.isNotEmpty) {
+        final info = await _repo.getPrescriptionDownloadInfo(id);
+        url = (info['download_url'] ?? info['url'] ?? '').toString().trim();
+        final fname = (info['filename'] ?? '').toString().trim();
+        if (fname.isNotEmpty) {
+          fileName = fname;
+          _pdfFileName = fname;
+        }
+        if (url.isNotEmpty) _downloadUrl = url;
+      }
+      if (url.isEmpty) {
+        url = _downloadUrl.trim();
+      }
+      if (url.isEmpty) {
+        if (context.mounted) {
+          _showToast(
+            context,
+            'Prescription document is not available yet.',
+            isError: true,
+          );
+        }
+        return;
+      }
+
+      await ApiHelper.ensureAuthHeader();
+      final dir = await getApplicationDocumentsDirectory();
+      final safeName = fileName.replaceAll(RegExp(r'[^\w.\-]'), '_');
+      final savePath = '${dir.path}${Platform.pathSeparator}$safeName';
+
+      await ApiHelper.dio.download(url, savePath);
+      if (context.mounted) {
+        _showToast(context, 'Downloaded $safeName');
+      }
+    } catch (e) {
+      if (context.mounted) {
+        _showToast(
+          context,
+          ApiHelper.extractError(
+            e,
+            fallback: 'Unable to download prescription.',
           ),
-          backgroundColor: const Color(0xFF3E5F4A),
-          behavior: SnackBarBehavior.floating,
-        ),
-      );
+          isError: true,
+        );
+      }
+    } finally {
+      _isDownloading = false;
+      notifyListeners();
+    }
   }
 }

@@ -44,6 +44,7 @@ import 'package:zemyora/features/my_appointments/view/prescriptions_list_screen.
 import 'package:zemyora/features/my_appointments/view/reschedule_appointment_screen.dart';
 import 'package:zemyora/features/my_appointments/view/reschedule_success_screen.dart';
 import 'package:zemyora/features/my_appointments/view/treatment_plan_screen.dart';
+import 'package:zemyora/features/profile/model/membership_model.dart';
 import 'package:zemyora/features/profile/model/profile_sub_models.dart';
 import 'package:zemyora/features/profile/view/edit_family_member_screen.dart';
 import 'package:zemyora/features/profile/view/edit_medical_history_screen.dart';
@@ -250,10 +251,18 @@ Widget? _getScreen(RouteSettings settings) {
       final params = settings.arguments as ConsultationEndedParams;
       return ConsultationEndedScreen(params: params);
     case PrescriptionScreen.routeName:
-      final appointment = settings.arguments as AppointmentItem?;
+      final arg = settings.arguments;
+      if (arg is String) {
+        return PrescriptionScreen(prescriptionId: arg);
+      }
+      final appointment = arg as AppointmentItem?;
       return PrescriptionScreen(appointment: appointment);
     case TreatmentPlanScreen.routeName:
-      final appointment = settings.arguments as AppointmentItem?;
+      final arg = settings.arguments;
+      if (arg is String) {
+        return TreatmentPlanScreen(treatmentPlanId: arg);
+      }
+      final appointment = arg as AppointmentItem?;
       return TreatmentPlanScreen(appointment: appointment);
     case CancellationDetailsScreen.routeName:
       final appointment = settings.arguments as AppointmentItem;
@@ -417,10 +426,21 @@ Widget? _getScreen(RouteSettings settings) {
           HealthReportItem.defaults.first;
       return ReportDetailsScreen(report: r);
     case ReviewMembershipScreen.routeName:
-      final plan = settings.arguments as String? ?? 'Monthly';
+      final arg = settings.arguments;
+      if (arg is MembershipPlanModel) {
+        return ReviewMembershipScreen(plan: arg, planName: arg.name);
+      }
+      final plan = arg as String? ?? 'Monthly';
       return ReviewMembershipScreen(planName: plan);
     case MembershipPaymentSuccessScreen.routeName:
-      final plan = settings.arguments as String? ?? 'Monthly';
+      final arg = settings.arguments;
+      if (arg is MembershipSubscribeResponse) {
+        return MembershipPaymentSuccessScreen(
+          subscribeResponse: arg,
+          planName: arg.planTitle,
+        );
+      }
+      final plan = arg as String? ?? 'Monthly';
       return MembershipPaymentSuccessScreen(planName: plan);
     case PaymentDetailsScreen.routeName:
       final tx = settings.arguments as PaymentTransactionItem? ??

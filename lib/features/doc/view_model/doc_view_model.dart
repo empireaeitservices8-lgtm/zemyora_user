@@ -8,6 +8,8 @@ import 'package:zemyora/utils/api_helper.dart';
 
 export 'package:zemyora/features/doc/model/doctor_model.dart';
 
+/// ViewModel for Doc View Model in the Doctor Consultation & Booking feature.
+/// Uses APIs: GET /api/v1/doctors/.
 class DocViewModel extends ViewModel {
   final DocRepo _repo = DocRepo();
   final TextEditingController searchController = TextEditingController();
@@ -76,6 +78,7 @@ class DocViewModel extends ViewModel {
   int get draftMatchingCount =>
       _applyCriteria(_draftFilter, source: _unfilteredDoctors.isNotEmpty ? _unfilteredDoctors : _allDoctors).length;
 
+  /// Handles loadDoctors by calling GET /api/v1/doctors/.
   Future<void> loadDoctors() async {
     _isLoadingDoctors = true;
     _errorMessage = null;
@@ -164,6 +167,7 @@ class DocViewModel extends ViewModel {
     }).toList();
   }
 
+  /// Handles user action: on search changed.
   void onSearchChanged(String value) {
     _searchQuery = value;
     notifyListeners();

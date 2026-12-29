@@ -3,9 +3,12 @@ import 'package:zemyora/features/login/model/otp_request_model.dart';
 import 'package:zemyora/utils/api_helper.dart';
 import 'package:zemyora/utils/urls.dart';
 
+/// Repository handling authentication OTP request APIs for the Login flow.
 class LoginRepo {
   final Dio _dio = ApiHelper.dio;
 
+  /// POST /api/v1/auth/otp/request/
+  /// Requests a 4-digit login OTP to be sent to the user's phone number via SMS.
   Future<OtpRequestModel> requestOtp({
     required String identifier,
     String channel = 'SMS',

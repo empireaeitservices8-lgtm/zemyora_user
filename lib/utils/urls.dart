@@ -7,8 +7,10 @@ String urlAuthRequestOtp = "${urlBase}api/v1/auth/otp/request/";
 String urlAuthVerifyOtp = "${urlBase}api/v1/auth/otp/verify/";
 String urlAuthCompleteProfile = "${urlBase}api/v1/auth/complete-profile/";
 String urlAuthTokenRefresh = "${urlBase}api/v1/auth/token/refresh/";
+String urlAuthLogout = "${urlBase}api/v1/auth/logout/";
 
 // Accounts & Family
+String urlGetProfile = "${urlBase}api/v1/accounts/me/";
 String urlAccountsMe = "${urlBase}api/v1/accounts/me/";
 String urlFamilyMembers = "${urlBase}api/v1/accounts/family-members/";
 
@@ -18,6 +20,7 @@ String urlDailyRoutine = "${urlBase}api/v1/wellness/daily-routine/";
 
 // Health Records
 String urlHealthDocuments = "${urlBase}api/v1/health-records/documents/";
+String urlMedicalHistory = "${urlBase}api/v1/health-records/medical-history/";
 String urlDoctorHealthAccess = "${urlBase}api/v1/health-records/doctor-access/";
 
 // Doctors & Slots
@@ -31,6 +34,18 @@ String urlCouponsValidate = "${urlBase}api/v1/coupons/validate/";
 // Prescriptions & Treatment Plans
 String urlPrescriptions = "${urlBase}api/v1/prescriptions/";
 String urlTreatmentPlans = "${urlBase}api/v1/treatment-plans/";
+
+// Memberships & Payments
+String urlMembershipPlans = "${urlBase}api/v1/memberships/plans/";
+String urlMembershipSubscribe = "${urlBase}api/v1/memberships/subscribe/";
+String urlMembershipCurrent = "${urlBase}api/v1/memberships/current/";
+String urlPayments = "${urlBase}api/v1/payments/";
+
+// Referrals, Config & Support
+String urlReferralsMe = "${urlBase}api/v1/referrals/me/";
+String urlReferralsTracking = "${urlBase}api/v1/referrals/tracking/";
+String urlConfigLanguages = "${urlBase}api/v1/config/languages/";
+String urlSupportTickets = "${urlBase}api/v1/support/tickets/";
 
 //Register
 String urlRegistrationRequestOTP = "${urlBase}register/request-otp";

@@ -1,18 +1,30 @@
+import 'dart:io';
+
+import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
+import 'package:path_provider/path_provider.dart';
+import 'package:url_launcher/url_launcher.dart';
 import 'package:zemyora/features/my_appointments/model/appointment_item_model.dart';
 import 'package:zemyora/features/my_appointments/model/treatment_plan_model.dart';
 import 'package:zemyora/features/my_appointments/repo/my_appointments_repo.dart';
+import 'package:zemyora/helpers/sp_helper.dart';
 import 'package:zemyora/providers/view_model.dart';
 import 'package:zemyora/utils/api_helper.dart';
+import 'package:zemyora/utils/sp_keys.dart' as sp_keys;
 
 export 'package:zemyora/features/my_appointments/model/treatment_plan_model.dart';
 
+/// ViewModel for Treatment Plan View Model in the My Appointments & Care Plans feature.
+/// Uses APIs: GET /api/v1/treatment-plans/, GET /api/v1/treatment-plans/{id}/, GET /api/v1/treatment-plans/{id}/download/.
 class TreatmentPlanViewModel extends ViewModel {
   final MyAppointmentsRepo _repo = MyAppointmentsRepo();
   final AppointmentItem? appointment;
+  final String? treatmentPlanId;
 
   bool _isLoading = false;
+  bool _isDownloading = false;
   String? _errorMessage;
+  String _loadedPlanId = '';
   String _doctorName = '';
   String _doctorSubtitle = '';
   String _doctorImageUrl = '';
@@ -25,7 +37,7 @@ class TreatmentPlanViewModel extends ViewModel {
   List<String> _dailyRoutines = [];
   String _footerNote = '';
 
-  TreatmentPlanViewModel({this.appointment}) {
+  TreatmentPlanViewModel({this.appointment, this.treatmentPlanId}) {
     if (appointment != null) {
       _doctorName = appointment!.doctor.name;
       _doctorSubtitle =
@@ -44,6 +56,8 @@ class TreatmentPlanViewModel extends ViewModel {
   }
 
   bool get isLoading => _isLoading;
+  bool get isDownloading => _isDownloading;
+  bool get canDownload => _effectivePlanId.isNotEmpty;
   String? get errorMessage => _errorMessage;
   String get doctorName => _doctorName;
   String get doctorSubtitle => _doctorSubtitle;
@@ -57,13 +71,16 @@ class TreatmentPlanViewModel extends ViewModel {
   List<String> get dailyRoutines => List.unmodifiable(_dailyRoutines);
   String get footerNote => _footerNote;
 
+  /// Handles loadTreatmentPlan by calling GET /api/v1/treatment-plans/, GET /api/v1/treatment-plans/{id}/.
   Future<void> loadTreatmentPlan() async {
     _isLoading = true;
     _errorMessage = null;
     notifyListeners();
     try {
       Map<String, dynamic> data = {};
-      final planId = appointment?.treatmentPlanId;
+      final planId = (treatmentPlanId != null && treatmentPlanId!.isNotEmpty)
+          ? treatmentPlanId
+          : appointment?.treatmentPlanId;
       if (planId != null && planId.isNotEmpty) {
         data = await _repo.getTreatmentPlanDetail(planId);
       } else {
@@ -83,19 +100,75 @@ class TreatmentPlanViewModel extends ViewModel {
 
       if (data.isNotEmpty) {
         _applyData(data);
+      } else {
+        await _applySampleFallback();
       }
     } catch (e) {
       _errorMessage = ApiHelper.extractError(
         e,
         fallback: 'Unable to load treatment plan.',
       );
+      await _applySampleFallback();
     } finally {
       _isLoading = false;
       notifyListeners();
     }
   }
 
+  Future<void> _applySampleFallback() async {
+    final savedName = await SpHelper.getString(sp_keys.keyUserName);
+    if (_doctorName.isEmpty) _doctorName = 'Dr. Meera Nair';
+    if (_doctorSubtitle.isEmpty) _doctorSubtitle = 'BAMS · Ayurveda physician';
+    if (_doctorImageUrl.isEmpty) _doctorImageUrl = 'assets/images/doc_meera.jpg';
+    if (_patientName.isEmpty) {
+      _patientName = (savedName != null && savedName.isNotEmpty)
+          ? savedName
+          : 'Anaya Menon';
+    }
+    if (_issuedDateLabel.isEmpty) {
+      _issuedDateLabel = 'Plan issued · 10 Dec 2026';
+    }
+    if (_badgeLabel.isEmpty) _badgeLabel = 'Sample';
+    if (_planDurationLabel.isEmpty) {
+      _planDurationLabel = '14 days · 10–23 Dec';
+    }
+    if (_followUpDateLabel.isEmpty) _followUpDateLabel = '24 Dec 2026';
+    if (_dietPlan.isEmpty) {
+      _dietPlan = const [
+        DietMealItem(
+          title: 'Breakfast',
+          description: 'Vegetable upma, seasonal fruit',
+          time: '08:00 AM',
+        ),
+        DietMealItem(
+          title: 'Lunch',
+          description: 'Rice, dal and mixed vegetables',
+          time: '01:00 PM',
+        ),
+        DietMealItem(
+          title: 'Evening snack',
+          description: 'Fruit and yoghurt',
+          time: '04:00 PM',
+        ),
+        DietMealItem(
+          title: 'Dinner',
+          description: 'Vegetable soup and chapati',
+          time: '07:30 PM',
+        ),
+      ];
+    }
+    if (_dailyRoutines.isEmpty) {
+      _dailyRoutines = const ['Do yoga'];
+    }
+    if (_footerNote.isEmpty) {
+      _footerNote = 'Example plan; final guidance is doctor-assigned.';
+    }
+  }
+
   void _applyData(Map<String, dynamic> data) {
+    if (data['id'] != null) {
+      _loadedPlanId = data['id'].toString();
+    }
     if (data['doctor_name'] != null) {
       _doctorName = data['doctor_name'].toString();
     }
@@ -171,5 +244,115 @@ class TreatmentPlanViewModel extends ViewModel {
     }
 
     _footerNote = (data['notes'] ?? data['disclaimer'] ?? '').toString();
+  }
+
+  String get _effectivePlanId {
+    if (_loadedPlanId.isNotEmpty) return _loadedPlanId;
+    if (treatmentPlanId != null && treatmentPlanId!.isNotEmpty) {
+      return treatmentPlanId!;
+    }
+    return appointment?.treatmentPlanId ?? '';
+  }
+
+  void _showToast(
+    BuildContext context,
+    String message, {
+    bool isError = false,
+  }) {
+    if (!context.mounted) return;
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        SnackBar(
+          backgroundColor:
+              isError ? const Color(0xFF9E2A2B) : const Color(0xFF233B2C),
+          duration: const Duration(seconds: 3),
+          content: Row(
+            children: [
+              Icon(
+                isError
+                    ? Icons.error_outline_rounded
+                    : Icons.check_circle_rounded,
+                color: isError ? Colors.white : const Color(0xFFB7E4C7),
+                size: 20,
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Text(
+                  message,
+                  style: const TextStyle(
+                    color: Colors.white,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      );
+  }
+
+  /// Handles onDownloadTreatmentPlan by calling GET /api/v1/treatment-plans/{id}/download/.
+  Future<void> onDownloadTreatmentPlan(BuildContext context) async {
+    if (_isDownloading) return;
+    final id = _effectivePlanId;
+    if (id.isEmpty) {
+      _showToast(
+        context,
+        'Treatment plan PDF is not available yet.',
+        isError: true,
+      );
+      return;
+    }
+
+    _isDownloading = true;
+    notifyListeners();
+    try {
+      final info = await _repo.getTreatmentPlanDownloadInfo(id);
+      final url = (info['download_url'] ?? info['url'] ?? '').toString().trim();
+      final fname = (info['filename'] ?? 'treatment_plan_$id.pdf')
+          .toString()
+          .trim();
+
+      if (url.isEmpty) {
+        if (context.mounted) {
+          _showToast(
+            context,
+            'Treatment plan PDF is not available yet.',
+            isError: true,
+          );
+        }
+        return;
+      }
+
+      await ApiHelper.ensureAuthHeader();
+      final dir = await getApplicationDocumentsDirectory();
+      final safeName = fname.replaceAll(RegExp(r'[^\w.\-]'), '_');
+      final savePath = '${dir.path}${Platform.pathSeparator}$safeName';
+
+      await ApiHelper.dio.download(url, savePath);
+      if (context.mounted) {
+        _showToast(context, 'Downloaded $safeName');
+      }
+
+      final uri = Uri.tryParse(url);
+      if (uri != null) {
+        await launchUrl(uri, mode: LaunchMode.externalApplication);
+      }
+    } catch (e) {
+      if (context.mounted) {
+        _showToast(
+          context,
+          ApiHelper.extractError(
+            e,
+            fallback: 'Unable to download treatment plan.',
+          ),
+          isError: true,
+        );
+      }
+    } finally {
+      _isDownloading = false;
+      notifyListeners();
+    }
   }
 }

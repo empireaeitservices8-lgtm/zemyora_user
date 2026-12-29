@@ -6,6 +6,7 @@ import 'package:zemyora/features/onboarding/view_model/onboarding_view_model.dar
 import 'package:zemyora/widgets/zemyora_background.dart';
 import 'package:zemyora/widgets/zemyora_logo.dart';
 
+/// UI screen for Onboarding Screen in the Onboarding feature.
 class OnboardingScreen extends StatefulWidget {
   static const routeName = '/OnboardingScreen';
 
@@ -46,7 +47,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                 padding: EdgeInsets.symmetric(horizontal: 28.w),
                 child: Column(
                   children: [
-                    SizedBox(height: 25.h),
+                    SizedBox(height: 30.spMin),
                     const Spacer(flex: 3),
                     ZemyoraLogoBadge(size: 168.w),
                     SizedBox(height: 16.h),

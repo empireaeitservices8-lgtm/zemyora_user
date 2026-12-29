@@ -11,6 +11,7 @@ import 'package:zemyora/widgets/zemyora_background.dart';
 import 'package:zemyora/widgets/zemyora_logo.dart';
 import 'package:zemyora/widgets/zemyora_ui_components.dart';
 
+/// UI screen for My Yoga Classes Screen in the Yoga feature.
 class MyYogaClassesScreen extends StatefulWidget {
   static const String routeName = '/my-yoga-classes';
 

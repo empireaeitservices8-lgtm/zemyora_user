@@ -10,6 +10,8 @@ import 'package:zemyora/utils/api_helper.dart';
 
 export 'package:zemyora/features/doc/model/review_and_pay_model.dart';
 
+/// ViewModel for Review And Pay View Model in the Doctor Consultation & Booking feature.
+/// Uses APIs: POST /api/v1/health-records/doctor-access/, POST /api/v1/appointments/quote/, POST /api/v1/coupons/validate/, POST /api/v1/appointments/.
 class ReviewAndPayViewModel extends ViewModel {
   final DocRepo _repo = DocRepo();
   final ReviewAndPayParams params;
@@ -48,6 +50,7 @@ class ReviewAndPayViewModel extends ViewModel {
   String get dateTimeLabel =>
       '${DateFormat('EEE, d MMM').format(params.selectedDate)} · ${params.selectedSlot} IST';
 
+  /// Handles fetchQuote by calling POST /api/v1/appointments/quote/, POST /api/v1/coupons/validate/.
   Future<void> _fetchQuote() async {
     try {
       final quote = await _repo.getAppointmentQuote(
@@ -64,6 +67,7 @@ class ReviewAndPayViewModel extends ViewModel {
     }
   }
 
+  /// Handles selectPaymentMethod by calling POST /api/v1/coupons/validate/.
   void selectPaymentMethod(PaymentMethod method) {
     if (_paymentMethod == method) return;
     _paymentMethod = method;
@@ -101,6 +105,7 @@ class ReviewAndPayViewModel extends ViewModel {
     notifyListeners();
   }
 
+  /// Handles onPay by calling POST /api/v1/health-records/doctor-access/, POST /api/v1/appointments/.
   Future<void> onPay(BuildContext context) async {
     if (_isBooking) return;
     FocusScope.of(context).unfocus();

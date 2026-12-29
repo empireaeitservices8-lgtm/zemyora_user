@@ -7,6 +7,7 @@ import 'package:zemyora/widgets/zemyora_background.dart';
 import 'package:zemyora/widgets/zemyora_logo.dart';
 import 'package:zemyora/widgets/zemyora_ui_components.dart';
 
+/// UI screen for Yoga Booking Details Screen in the Yoga feature.
 class YogaBookingDetailsScreen extends StatelessWidget {
   static const String routeName = '/yoga-booking-details';
 

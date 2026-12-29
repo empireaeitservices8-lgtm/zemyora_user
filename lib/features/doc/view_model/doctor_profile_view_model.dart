@@ -9,6 +9,8 @@ import 'package:zemyora/providers/view_model.dart';
 
 export 'package:zemyora/features/doc/model/doctor_model.dart';
 
+/// ViewModel for Doctor Profile View Model in the Doctor Consultation & Booking feature.
+/// Uses APIs: GET /api/v1/doctors/{id}/, GET /api/v1/doctors/{id}/slots/.
 class DoctorProfileViewModel extends ViewModel {
   final DocRepo _repo = DocRepo();
   DoctorModel _doctor;
@@ -33,6 +35,7 @@ class DoctorProfileViewModel extends ViewModel {
 
   String get formattedDate => DateFormat('EEE, d MMM').format(_selectedDate);
 
+  /// Handles loadDoctorAndSlots by calling GET /api/v1/doctors/{id}/, GET /api/v1/doctors/{id}/slots/.
   Future<void> _loadDoctorAndSlots() async {
     await Future.wait([
       _fetchDoctorDetail(),
@@ -40,6 +43,7 @@ class DoctorProfileViewModel extends ViewModel {
     ]);
   }
 
+  /// Handles fetchDoctorDetail by calling GET /api/v1/doctors/{id}/, GET /api/v1/doctors/{id}/slots/.
   Future<void> _fetchDoctorDetail() async {
     if (_doctor.id.isEmpty) return;
     try {
@@ -53,6 +57,7 @@ class DoctorProfileViewModel extends ViewModel {
     }
   }
 
+  /// Handles fetchSlotsForDate by calling GET /api/v1/doctors/{id}/slots/.
   Future<void> fetchSlotsForDate(DateTime date) async {
     _isLoadingSlots = true;
     notifyListeners();
@@ -75,23 +80,27 @@ class DoctorProfileViewModel extends ViewModel {
     }
   }
 
+  /// Updates user selection (select date).
   void selectDate(DateTime date) {
     _selectedDate = date;
     fetchSlotsForDate(date);
   }
 
+  /// Updates user selection (select slot option).
   void selectSlotOption(TimeSlotOption option) {
     if (!option.isAvailable) return;
     _selectedSlotOption = option;
     notifyListeners();
   }
 
+  /// Updates user selection (select consultation type).
   void selectConsultationType(ConsultationType type) {
     if (_consultationType == type) return;
     _consultationType = type;
     notifyListeners();
   }
 
+  /// Handles user action: on book appointment.
   void onBookAppointment(BuildContext context) {
     Navigator.pushNamed(
       context,

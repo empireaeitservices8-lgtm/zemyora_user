@@ -6,11 +6,13 @@ import 'package:zemyora/features/my_appointments/view_model/book_appointment_vie
 import 'package:zemyora/features/my_appointments/view_model/my_appointments_view_model.dart';
 import 'package:zemyora/providers/view_model.dart';
 
+/// ViewModel for Completed Details View Model in the My Appointments & Care Plans feature.
 class CompletedDetailsViewModel extends ViewModel {
   final AppointmentItem appointment;
 
   CompletedDetailsViewModel({required this.appointment});
 
+  /// Handles user action: on view prescription.
   void onViewPrescription(BuildContext context) {
     Navigator.pushNamed(
       context,
@@ -19,6 +21,7 @@ class CompletedDetailsViewModel extends ViewModel {
     );
   }
 
+  /// Handles user action: on view treatment plan.
   void onViewTreatmentPlan(BuildContext context) {
     Navigator.pushNamed(
       context,
@@ -27,6 +30,7 @@ class CompletedDetailsViewModel extends ViewModel {
     );
   }
 
+  /// Handles user action: on book follow up.
   void onBookFollowUp(BuildContext context) {
     Navigator.pushNamed(
       context,

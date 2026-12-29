@@ -6,6 +6,7 @@ import 'package:zemyora/widgets/zemyora_background.dart';
 import 'package:zemyora/widgets/zemyora_logo.dart';
 import 'package:zemyora/widgets/zemyora_ui_components.dart';
 
+/// UI screen for Join Live Yoga Screen in the Yoga feature.
 class JoinLiveYogaScreen extends StatefulWidget {
   static const String routeName = '/join-live-yoga';
 

@@ -7,6 +7,7 @@ import 'package:zemyora/widgets/app_custom_text_field.dart';
 import 'package:zemyora/widgets/zemyora_background.dart';
 import 'package:zemyora/widgets/zemyora_logo.dart';
 
+/// UI screen for Create Account Screen in the Account Registration feature.
 class CreateAccountScreen extends StatefulWidget {
   static const routeName = '/CreateAccountScreen';
 
@@ -66,7 +67,7 @@ class _CreateAccountScreenState extends State<CreateAccountScreen> {
                               return Column(
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
-                                  SizedBox(height: 25.h),
+                                  SizedBox(height: 30.spMin),
                                   _TopBar(
                                     onBack: () => Navigator.maybePop(context),
                                   ),

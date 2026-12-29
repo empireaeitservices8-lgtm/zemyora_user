@@ -8,9 +8,13 @@ import 'package:zemyora/utils/api_helper.dart';
 import 'package:zemyora/utils/sp_keys.dart' as sp_keys;
 import 'package:zemyora/utils/urls.dart';
 
+/// Repository handling doctor discovery, slots, patient selection, and booking APIs.
 class DocRepo {
   final Dio _dio = ApiHelper.dio;
 
+  /// GET /api/v1/doctors/
+  /// Fetches and filters doctors by search query, specialisation, availability,
+  /// max fee, experience, language, consultation mode, and international support.
   Future<List<DoctorModel>> getDoctors({
     String currency = 'INR',
     String? search,
@@ -51,6 +55,8 @@ class DocRepo {
     return ApiHelper.extractList(res.data).map(DoctorModel.fromJson).toList();
   }
 
+  /// GET /api/v1/doctors/{doctorId}/
+  /// Fetches full profile details for a specific doctor.
   Future<DoctorModel?> getDoctorDetail(
     String doctorId, {
     String currency = 'INR',
@@ -67,6 +73,8 @@ class DocRepo {
     return null;
   }
 
+  /// GET /api/v1/doctors/{doctorId}/slots/
+  /// Fetches available consultation time slots for a doctor on a given date and timezone.
   Future<List<TimeSlotOption>> getDoctorSlots({
     required String doctorId,
     required String date,
@@ -81,6 +89,8 @@ class DocRepo {
         .toList();
   }
 
+  /// POST /api/v1/health-records/doctor-access/
+  /// Grants the selected doctor temporary access to the patient's health records.
   Future<void> grantDoctorHealthAccess({
     required String doctorUserId,
     int extendDays = 30,
@@ -95,6 +105,8 @@ class DocRepo {
     );
   }
 
+  /// GET /api/v1/accounts/me/ + GET /api/v1/accounts/family-members/
+  /// Loads the account owner and all family member profiles for patient selection during booking.
   Future<List<PatientProfile>> getPatients() async {
     await ApiHelper.ensureAuthHeader();
     final results = await Future.wait([
@@ -130,14 +142,15 @@ class DocRepo {
     return loaded;
   }
 
+  /// POST /api/v1/accounts/family-members/
+  /// Creates a new family member profile under the authenticated user's account.
   Future<PatientProfile?> addFamilyMember({
     required String fullName,
     required String relationship,
     required String dateOfBirth,
     required String gender,
-    String? phoneE164,
+    String? phoneNumber,
     bool isAuthorized = true,
-    String country = 'IN',
   }) async {
     await ApiHelper.ensureAuthHeader();
     final body = <String, dynamic>{
@@ -146,10 +159,9 @@ class DocRepo {
       'date_of_birth': dateOfBirth,
       'gender': gender,
       'is_authorized': isAuthorized,
-      'country': country,
     };
-    if (phoneE164 != null && phoneE164.isNotEmpty) {
-      body['phone_e164'] = phoneE164;
+    if (phoneNumber != null && phoneNumber.isNotEmpty) {
+      body['phone_number'] = phoneNumber;
     }
     final res = await _dio.post<dynamic>(urlFamilyMembers, data: body);
     if (res.data is Map) {
@@ -160,6 +172,8 @@ class DocRepo {
     return null;
   }
 
+  /// POST /api/v1/health-records/documents/ (multipart FormData)
+  /// Uploads a medical report attachment during the consultation booking flow.
   Future<UploadedReportItem> uploadMedicalDocument({
     required String filePath,
     required String fileName,
@@ -176,6 +190,8 @@ class DocRepo {
     return UploadedReportItem(id: docId, name: fileName);
   }
 
+  /// POST /api/v1/appointments/quote/
+  /// Calculates consultation fee breakdown and discount quote before payment.
   Future<AppointmentQuoteModel> getAppointmentQuote({
     required String doctorId,
     String couponCode = '',
@@ -197,6 +213,8 @@ class DocRepo {
     return AppointmentQuoteModel.fromJson(map, fallbackFee: fallbackFee);
   }
 
+  /// POST /api/v1/coupons/validate/
+  /// Validates a promo/coupon code against the consultation amount.
   Future<CouponValidationModel> validateCoupon({
     required String code,
     required num amountInr,
@@ -217,6 +235,8 @@ class DocRepo {
     return CouponValidationModel.fromJson(map, code: code);
   }
 
+  /// POST /api/v1/appointments/
+  /// Creates and confirms a doctor consultation booking with selected slot, patient, and payment method.
   Future<Map<String, dynamic>> bookAppointment({
     required String doctorId,
     required String patientProfileId,

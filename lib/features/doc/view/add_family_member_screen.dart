@@ -5,8 +5,10 @@ import 'package:provider/provider.dart';
 import 'package:zemyora/features/doc/view_model/add_family_member_view_model.dart';
 import 'package:zemyora/widgets/app_custom_text_field.dart';
 import 'package:zemyora/widgets/zemyora_background.dart';
+import 'package:zemyora/widgets/zemyora_loader.dart';
 import 'package:zemyora/widgets/zemyora_logo.dart';
 
+/// UI screen for Add Family Member Screen in the Doctor Consultation & Booking feature.
 class AddFamilyMemberScreen extends StatefulWidget {
   static const routeName = '/AddFamilyMemberScreen';
 
@@ -31,6 +33,7 @@ class _AddFamilyMemberScreenState extends State<AddFamilyMemberScreen> {
     super.dispose();
   }
 
+  /// Updates user selection (pick dob).
   Future<void> _pickDob(
     BuildContext context,
     AddFamilyMemberViewModel vm,
@@ -150,15 +153,17 @@ class _AddFamilyMemberScreenState extends State<AddFamilyMemberScreen> {
         value: _viewModel,
         child: Scaffold(
           backgroundColor: Colors.transparent,
-          body: ZemyoraBackground(
-            child: Consumer<AddFamilyMemberViewModel>(
-              builder: (context, vm, _) {
-                return Column(
+          body: Consumer<AddFamilyMemberViewModel>(
+            builder: (context, vm, _) {
+              return ZemyoraLoadingOverlay(
+                isLoading: vm.isSaving,
+                child: ZemyoraBackground(
+                  child: Column(
                   children: [
                     Expanded(
                       child: SingleChildScrollView(
                         physics: const BouncingScrollPhysics(),
-                        padding: EdgeInsets.fromLTRB(20.w, 25.h, 20.w, 20.h),
+                        padding: EdgeInsets.fromLTRB(20.w, 30.spMin, 20.w, 20.h),
                         child: Column(
                           children: [
                             // Top bar
@@ -553,9 +558,10 @@ class _AddFamilyMemberScreenState extends State<AddFamilyMemberScreen> {
                       ),
                     ),
                   ],
-                );
-              },
-            ),
+                ),
+                ),
+              );
+            },
           ),
         ),
       ),

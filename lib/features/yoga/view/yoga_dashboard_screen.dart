@@ -17,6 +17,7 @@ import 'package:zemyora/widgets/zemyora_background.dart';
 import 'package:zemyora/widgets/zemyora_logo.dart';
 import 'package:zemyora/widgets/zemyora_ui_components.dart';
 
+/// UI screen for Yoga Dashboard Screen in the Yoga feature.
 class YogaDashboardScreen extends StatelessWidget {
   static const String routeName = '/yoga-dashboard';
 

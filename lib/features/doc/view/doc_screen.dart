@@ -8,6 +8,7 @@ import 'package:zemyora/widgets/app_custom_text_field.dart';
 import 'package:zemyora/widgets/zemyora_background.dart';
 import 'package:zemyora/widgets/zemyora_logo.dart';
 
+/// UI screen for Doc Screen in the Doctor Consultation & Booking feature.
 class DocScreen extends StatefulWidget {
   final ValueChanged<int>? onSwitchTab;
   final bool isActive;
@@ -45,6 +46,7 @@ class _DocScreenState extends State<DocScreen> {
     super.dispose();
   }
 
+  /// Performs open filter sheet action.
   void _openFilterSheet(BuildContext context) {
     _viewModel.startEditingFilters();
     showModalBottomSheet<void>(
@@ -82,7 +84,7 @@ class _DocScreenState extends State<DocScreen> {
                   physics: const AlwaysScrollableScrollPhysics(
                     parent: BouncingScrollPhysics(),
                   ),
-                  padding: EdgeInsets.fromLTRB(20.w, 25.h, 20.w, 112.h),
+                  padding: EdgeInsets.fromLTRB(20.w, 30.spMin, 20.w, 112.h),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [

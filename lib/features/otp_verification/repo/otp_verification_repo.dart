@@ -5,10 +5,13 @@ import 'package:zemyora/services/firebase_service.dart';
 import 'package:zemyora/utils/api_helper.dart';
 import 'package:zemyora/utils/urls.dart';
 
+/// Repository handling OTP verification and resend APIs.
 class OtpVerificationRepo {
   final Dio _dio = ApiHelper.dio;
   final LoginRepo _loginRepo = LoginRepo();
 
+  /// POST /api/v1/auth/otp/request/
+  /// Resends the login OTP to the same phone number via [LoginRepo].
   Future<void> resendOtp({
     required String identifier,
     String channel = 'SMS',
@@ -23,6 +26,10 @@ class OtpVerificationRepo {
     );
   }
 
+  /// POST /api/v1/auth/otp/verify/
+  /// Verifies the entered 4-digit OTP and attaches FCM + device metadata.
+  /// Persists JWT tokens automatically when the user is already registered;
+  /// otherwise returns a `registration_token` for completing profile signup.
   Future<OtpVerifyModel> verifyOtp({
     required String identifier,
     required String code,

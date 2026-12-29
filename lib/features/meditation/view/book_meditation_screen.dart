@@ -6,6 +6,7 @@ import 'package:zemyora/widgets/zemyora_background.dart';
 import 'package:zemyora/widgets/zemyora_logo.dart';
 import 'package:zemyora/widgets/zemyora_ui_components.dart';
 
+/// UI screen for Book Meditation Screen in the Meditation feature.
 class BookMeditationScreen extends StatefulWidget {
   static const String routeName = '/book-meditation';
 

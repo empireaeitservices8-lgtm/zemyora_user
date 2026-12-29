@@ -7,6 +7,7 @@ import 'package:zemyora/widgets/zemyora_background.dart';
 import 'package:zemyora/widgets/zemyora_logo.dart';
 import 'package:zemyora/widgets/zemyora_ui_components.dart';
 
+/// UI screen for Yoga Class Recording Player Screen in the Yoga feature.
 class YogaClassRecordingPlayerScreen extends StatefulWidget {
   static const String routeName = '/yoga-class-recording-player';
 

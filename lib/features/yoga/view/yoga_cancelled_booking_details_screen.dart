@@ -6,6 +6,7 @@ import 'package:zemyora/widgets/zemyora_background.dart';
 import 'package:zemyora/widgets/zemyora_logo.dart';
 import 'package:zemyora/widgets/zemyora_ui_components.dart';
 
+/// UI screen for Yoga Cancelled Booking Details Screen in the Yoga feature.
 class YogaCancelledBookingDetailsScreen extends StatelessWidget {
   static const String routeName = '/yoga-cancelled-booking-details';
 

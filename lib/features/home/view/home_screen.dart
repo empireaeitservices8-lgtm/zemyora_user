@@ -6,10 +6,13 @@ import 'package:zemyora/features/my_appointments/view/my_appointments_screen.dar
 import 'package:zemyora/features/my_appointments/view/prescription_screen.dart';
 import 'package:zemyora/features/my_appointments/view_model/my_appointments_view_model.dart';
 import 'package:zemyora/features/home/view_model/home_view_model.dart';
+import 'package:zemyora/features/profile/view/help_and_support_screen.dart';
 import 'package:zemyora/features/profile/view/notifications_screen.dart';
+import 'package:zemyora/features/profile/view/refer_and_earn_screen.dart';
 import 'package:zemyora/widgets/zemyora_background.dart';
 import 'package:zemyora/widgets/zemyora_logo.dart';
 
+/// UI screen for Home Screen in the Home Dashboard feature.
 class HomeScreen extends StatefulWidget {
   final ValueChanged<int>? onSwitchTab;
 
@@ -54,7 +57,7 @@ class _HomeScreenState extends State<HomeScreen> {
                   physics: const AlwaysScrollableScrollPhysics(
                     parent: BouncingScrollPhysics(),
                   ),
-                  padding: EdgeInsets.fromLTRB(20.w, 25.h, 20.w, 112.h),
+                  padding: EdgeInsets.fromLTRB(20.w, 30.spMin, 20.w, 112.h),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
@@ -233,7 +236,12 @@ class _HomeScreenState extends State<HomeScreen> {
                     SizedBox(height: 18.h),
 
                     // Refer & earn
-                    _ReferAndEarnCard(onTap: () {}),
+                    _ReferAndEarnCard(
+                      onTap: () => Navigator.pushNamed(
+                        context,
+                        ReferAndEarnScreen.routeName,
+                      ),
+                    ),
                     SizedBox(height: 16.h),
 
                     // Help & support button
@@ -241,7 +249,10 @@ class _HomeScreenState extends State<HomeScreen> {
                       width: double.infinity,
                       height: 48.h,
                       child: OutlinedButton(
-                        onPressed: () {},
+                        onPressed: () => Navigator.pushNamed(
+                          context,
+                          HelpAndSupportScreen.routeName,
+                        ),
                         style: OutlinedButton.styleFrom(
                           side: BorderSide(
                             color: ZemyoraColors.forestGreen

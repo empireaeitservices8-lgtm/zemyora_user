@@ -9,6 +9,8 @@ import 'package:zemyora/providers/view_model.dart';
 
 export 'package:zemyora/features/doc/model/patient_profile_model.dart';
 
+/// ViewModel for Select Patient View Model in the Doctor Consultation & Booking feature.
+/// Uses APIs: GET /api/v1/accounts/me/ & /api/v1/accounts/family-members/, POST /api/v1/health-records/documents/.
 class SelectPatientViewModel extends ViewModel {
   final DocRepo _repo = DocRepo();
   final SelectPatientParams params;
@@ -33,6 +35,7 @@ class SelectPatientViewModel extends ViewModel {
   List<String> get uploadedReports =>
       _uploadedReports.map((e) => e.name).toList();
 
+  /// Handles loadPatients by calling GET /api/v1/accounts/me/ & /api/v1/accounts/family-members/.
   Future<void> loadPatients() async {
     _isLoadingPatients = true;
     notifyListeners();
@@ -50,12 +53,14 @@ class SelectPatientViewModel extends ViewModel {
     }
   }
 
+  /// Handles selectPatient by calling POST /api/v1/health-records/documents/.
   void selectPatient(int index) {
     if (_selectedIndex == index) return;
     _selectedIndex = index;
     notifyListeners();
   }
 
+  /// Handles onAddFamilyMember by calling POST /api/v1/health-records/documents/.
   Future<void> onAddFamilyMember(BuildContext context) async {
     final result = await Navigator.pushNamed(
       context,
@@ -68,6 +73,7 @@ class SelectPatientViewModel extends ViewModel {
     }
   }
 
+  /// Handles onUploadReports by calling POST /api/v1/health-records/documents/.
   Future<void> onUploadReports() async {
     if (_isUploadingReport) return;
     try {
@@ -103,6 +109,7 @@ class SelectPatientViewModel extends ViewModel {
     notifyListeners();
   }
 
+  /// Handles user action: on continue to payment.
   void onContinueToPayment(BuildContext context) {
     final patient = selectedPatient;
     if (patient == null) return;

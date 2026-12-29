@@ -3,6 +3,7 @@ import 'package:zemyora/providers/view_model.dart';
 
 export 'package:zemyora/features/wellness/model/wellness_model.dart';
 
+/// ViewModel for Wellness View Model in the Wellness & Prakriti feature.
 class WellnessViewModel extends ViewModel {
   String _primaryDosha = 'Vata–Pitta';
   String _prakritiSummary =
@@ -74,6 +75,7 @@ class WellnessViewModel extends ViewModel {
   double get ritualProgress =>
       _rituals.isEmpty ? 0 : completedRitualsCount / _rituals.length;
 
+  /// Toggles UI/feature state (toggle ritual).
   void toggleRitual(String id) {
     final index = _rituals.indexWhere((r) => r.id == id);
     if (index == -1) return;
@@ -81,6 +83,7 @@ class WellnessViewModel extends ViewModel {
     notifyListeners();
   }
 
+  /// Saves updated data (update prakriti).
   void updatePrakriti(String dosha) {
     _primaryDosha = dosha;
     switch (dosha) {

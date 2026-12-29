@@ -214,13 +214,25 @@ ThemeData _buildTheme({required Brightness brightness}) {
       }),
     ),
     snackBarTheme: SnackBarThemeData(
-      backgroundColor: colorScheme.inverseSurface,
+      backgroundColor: const Color(0xFF233B2C),
       contentTextStyle: base.textTheme.bodyMedium?.copyWith(
-        color: colorScheme.onInverseSurface,
+        color: Colors.white,
+        fontSize: 14,
+        fontWeight: FontWeight.w600,
+        height: 1.35,
       ),
-      actionTextColor: colorScheme.tertiary,
+      actionTextColor: const Color(0xFFDCE8C6),
+      closeIconColor: Colors.white,
       behavior: SnackBarBehavior.floating,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+      elevation: 8,
+      insetPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 18),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(16),
+        side: BorderSide(
+          color: Colors.white.withValues(alpha: 0.18),
+          width: 1,
+        ),
+      ),
     ),
   );
 }

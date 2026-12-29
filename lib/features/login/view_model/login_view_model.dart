@@ -4,6 +4,8 @@ import 'package:zemyora/features/otp_verification/view/otp_verification_screen.d
 import 'package:zemyora/features/otp_verification/view_model/otp_verification_view_model.dart';
 import 'package:zemyora/providers/view_model.dart';
 
+/// ViewModel for Login View Model in the Login & Authentication feature.
+/// Uses APIs: POST /api/v1/auth/otp/request/.
 class LoginViewModel extends ViewModel {
   final LoginRepo _repo = LoginRepo();
   final GlobalKey<FormState> formKey = GlobalKey<FormState>();
@@ -71,6 +73,7 @@ class LoginViewModel extends ViewModel {
     return null;
   }
 
+  /// Handles onSendOtp by calling POST /api/v1/auth/otp/request/.
   Future<void> onSendOtp(BuildContext context) async {
     if (_isSendingOtp) return;
 

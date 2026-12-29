@@ -7,6 +7,7 @@ import 'package:zemyora/widgets/zemyora_background.dart';
 import 'package:zemyora/widgets/zemyora_logo.dart';
 import 'package:zemyora/widgets/zemyora_ui_components.dart';
 
+/// UI screen for Meditation Payment Success Screen in the Meditation feature.
 class MeditationPaymentSuccessScreen extends StatelessWidget {
   static const String routeName = '/meditation-payment-success';
 

@@ -1,22 +1,34 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:provider/provider.dart';
-import 'package:zemyora/features/doc/view/add_family_member_screen.dart';
 import 'package:zemyora/features/login/view/login_screen.dart';
 import 'package:zemyora/features/my_appointments/view/my_appointments_screen.dart';
-import 'package:zemyora/features/my_appointments/view/prescription_screen.dart';
-import 'package:zemyora/features/my_appointments/view/treatment_plan_screen.dart';
+import 'package:zemyora/features/my_appointments/view/prescriptions_list_screen.dart';
 import 'package:zemyora/features/profile/view/edit_profile_screen.dart';
+import 'package:zemyora/features/profile/view/family_members_screen.dart';
+import 'package:zemyora/features/profile/view/health_records_screen.dart';
+import 'package:zemyora/features/profile/view/help_and_support_screen.dart';
+import 'package:zemyora/features/profile/view/language_screen.dart';
+import 'package:zemyora/features/profile/view/medical_history_screen.dart';
+import 'package:zemyora/features/profile/view/membership_screen.dart';
+import 'package:zemyora/features/profile/view/notifications_screen.dart';
+import 'package:zemyora/features/profile/view/payment_history_screen.dart';
+import 'package:zemyora/features/profile/view/refer_and_earn_screen.dart';
 import 'package:zemyora/features/profile/view_model/profile_view_model.dart';
 import 'package:zemyora/widgets/zemyora_background.dart';
+import 'package:zemyora/widgets/zemyora_loader.dart';
 import 'package:zemyora/widgets/zemyora_logo.dart';
 
+/// UI screen for Profile Screen in the Profile & Account Settings feature.
+/// Uses APIs: POST /api/v1/auth/logout/.
 class ProfileScreen extends StatefulWidget {
   final ValueChanged<int>? onSwitchTab;
+  final bool isActive;
 
   const ProfileScreen({
     super.key,
     this.onSwitchTab,
+    this.isActive = true,
   });
 
   @override
@@ -29,7 +41,15 @@ class _ProfileScreenState extends State<ProfileScreen> {
   @override
   void initState() {
     super.initState();
-    _viewModel = ProfileViewModel();
+    _viewModel = ProfileViewModel(autoLoad: widget.isActive);
+  }
+
+  @override
+  void didUpdateWidget(covariant ProfileScreen oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (!oldWidget.isActive && widget.isActive) {
+      _viewModel.loadProfile();
+    }
   }
 
   @override
@@ -38,6 +58,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
     super.dispose();
   }
 
+  /// Prompts confirmation and executes confirm logout.
   Future<void> _confirmLogout(BuildContext context, ProfileViewModel vm) async {
     final shouldLogout = await showDialog<bool>(
       context: context,
@@ -98,367 +119,276 @@ class _ProfileScreenState extends State<ProfileScreen> {
     }
   }
 
-  void _showInfoSheet(BuildContext context, String title, String message) {
-    showModalBottomSheet<void>(
-      context: context,
-      backgroundColor: const Color(0xFFFAF9F4),
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(22.r)),
-      ),
-      builder: (sheetContext) {
-        return Padding(
-          padding: EdgeInsets.fromLTRB(
-            20.w,
-            18.h,
-            20.w,
-            MediaQuery.of(sheetContext).padding.bottom + 20.h,
-          ),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                title,
-                style: TextStyle(
-                  fontSize: 18.sp,
-                  fontWeight: FontWeight.w800,
-                  color: ZemyoraColors.headingDark,
-                ),
-              ),
-              SizedBox(height: 8.h),
-              Text(
-                message,
-                style: TextStyle(
-                  fontSize: 13.5.sp,
-                  height: 1.45,
-                  color: ZemyoraColors.bodyDark,
-                ),
-              ),
-              SizedBox(height: 16.h),
-              SizedBox(
-                width: double.infinity,
-                child: ElevatedButton(
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: ZemyoraColors.forestGreen,
-                    foregroundColor: Colors.white,
-                    minimumSize: Size(double.infinity, 46.h),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(12.r),
-                    ),
-                  ),
-                  onPressed: () => Navigator.pop(sheetContext),
-                  child: const Text('Got it'),
-                ),
-              ),
-            ],
-          ),
-        );
-      },
-    );
-  }
-
   @override
   Widget build(BuildContext context) {
-    final topPadding = MediaQuery.of(context).padding.top;
     return ChangeNotifierProvider.value(
       value: _viewModel,
       child: ZemyoraBackground(
-        child: Consumer<ProfileViewModel>(
-          builder: (context, vm, _) {
-            return SingleChildScrollView(
-              physics: const BouncingScrollPhysics(),
-              padding: EdgeInsets.fromLTRB(
-                20.w,
-                topPadding + 16.h,
-                20.w,
-                112.h,
-              ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    'Profile',
-                    style: TextStyle(
-                      fontSize: 24.sp,
-                      fontWeight: FontWeight.w800,
-                      color: ZemyoraColors.headingDark,
-                      letterSpacing: -0.4,
-                    ),
+        child: SafeArea(
+          top: false,
+          bottom: false,
+          child: Consumer<ProfileViewModel>(
+            builder: (context, vm, _) {
+              return ZemyoraLoadingOverlay(
+                isLoading: vm.isLoading,
+                child: RefreshIndicator(
+                color: ZemyoraColors.forestGreen,
+                onRefresh: vm.loadProfile,
+                child: SingleChildScrollView(
+                  physics: const AlwaysScrollableScrollPhysics(
+                    parent: BouncingScrollPhysics(),
                   ),
-                  SizedBox(height: 16.h),
-
-                  // User Card
-                  Container(
-                    width: double.infinity,
-                    padding: EdgeInsets.all(16.w),
-                    decoration: BoxDecoration(
-                      color: Colors.white,
-                      borderRadius: BorderRadius.circular(20.r),
-                      border: Border.all(color: const Color(0xFFE7EBE2)),
-                    ),
-                    child: Row(
+                  padding: EdgeInsets.fromLTRB(20.w, 30.spMin, 20.w, 112.h),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    // Top header row
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        Container(
-                          width: 56.w,
-                          height: 56.w,
-                          decoration: const BoxDecoration(
-                            shape: BoxShape.circle,
-                            color: Color(0xFFDCE6CE),
+                        Text(
+                          'Profile',
+                          style: TextStyle(
+                            fontSize: 24.sp,
+                            fontWeight: FontWeight.w800,
+                            color: ZemyoraColors.headingDark,
+                            letterSpacing: -0.4,
                           ),
-                          alignment: Alignment.center,
-                          child: Text(
-                            vm.userInitials,
-                            style: TextStyle(
-                              fontSize: 18.sp,
-                              fontWeight: FontWeight.w800,
-                              color: ZemyoraColors.forestGreen,
+                        ),
+                        Material(
+                          color: Colors.white.withValues(alpha: 0.94),
+                          shape: const CircleBorder(),
+                          child: InkWell(
+                            onTap: () => Navigator.of(context)
+                                .pushNamed(NotificationsScreen.routeName),
+                            customBorder: const CircleBorder(),
+                            child: SizedBox(
+                              width: 42.w,
+                              height: 42.w,
+                              child: Icon(
+                                Icons.notifications_none_rounded,
+                                size: 21.sp,
+                                color: ZemyoraColors.headingDark,
+                              ),
                             ),
                           ),
                         ),
-                        SizedBox(width: 14.w),
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                vm.userName,
-                                style: TextStyle(
-                                  fontSize: 17.sp,
-                                  fontWeight: FontWeight.w800,
-                                  color: ZemyoraColors.headingDark,
-                                ),
-                              ),
-                              SizedBox(height: 3.h),
-                              Text(
-                                vm.subtitleContact,
-                                style: TextStyle(
-                                  fontSize: 12.5.sp,
-                                  color: ZemyoraColors.mutedText,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                        IconButton(
-                          tooltip: 'Edit profile',
-                          onPressed: () {
-                            Navigator.pushNamed(
-                              context,
-                              EditProfileScreen.routeName,
-                            );
-                          },
-                          constraints: const BoxConstraints(
-                            minWidth: 48,
-                            minHeight: 48,
-                          ),
-                          style: IconButton.styleFrom(
-                            backgroundColor: const Color(0xFFF3F6EE),
-                          ),
-                          icon: Icon(
-                            Icons.edit_outlined,
-                            size: 19.sp,
-                            color: ZemyoraColors.forestGreen,
-                          ),
-                        ),
                       ],
                     ),
-                  ),
-                  SizedBox(height: 14.h),
+                    SizedBox(height: 18.h),
 
-                  // Membership Banner
-                  Container(
-                    width: double.infinity,
-                    padding: EdgeInsets.all(16.w),
-                    decoration: BoxDecoration(
-                      color: ZemyoraColors.forestGreen,
-                      borderRadius: BorderRadius.circular(20.r),
+                    // User profile card
+                    Container(
+                      width: double.infinity,
+                      padding: EdgeInsets.all(18.w),
+                      decoration: BoxDecoration(
+                        color: const Color(0xFFFAF9F4).withValues(alpha: 0.90),
+                        borderRadius: BorderRadius.circular(22.r),
+                        border: Border.all(
+                          color: Colors.white.withValues(alpha: 0.92),
+                          width: 1.1,
+                        ),
+                      ),
+                      child: Row(
+                        children: [
+                          Container(
+                            width: 58.w,
+                            height: 58.w,
+                            decoration: const BoxDecoration(
+                              shape: BoxShape.circle,
+                              color: Color(0xFFDCE6D4),
+                            ),
+                            alignment: Alignment.center,
+                            child: Text(
+                              vm.userInitials,
+                              style: TextStyle(
+                                fontSize: 15.5.sp,
+                                fontWeight: FontWeight.w800,
+                                color: ZemyoraColors.forestGreen,
+                              ),
+                            ),
+                          ),
+                          SizedBox(width: 14.w),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  vm.userName,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: TextStyle(
+                                    fontSize: 16.5.sp,
+                                    fontWeight: FontWeight.w800,
+                                    color: ZemyoraColors.headingDark,
+                                  ),
+                                ),
+                                if (vm.maskedContact.isNotEmpty) ...[
+                                  SizedBox(height: 3.h),
+                                  Text(
+                                    vm.maskedContact,
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: TextStyle(
+                                      fontSize: 11.5.sp,
+                                      color: ZemyoraColors.mutedText,
+                                    ),
+                                  ),
+                                ],
+                                SizedBox(height: 4.h),
+                                Text(
+                                  vm.countryLanguageLabel,
+                                  style: TextStyle(
+                                    fontSize: 11.5.sp,
+                                    fontWeight: FontWeight.w700,
+                                    color: ZemyoraColors.forestGreen,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                          SizedBox(width: 8.w),
+                          Material(
+                            color: const Color(0xFFE2ECD6),
+                            borderRadius: BorderRadius.circular(18.r),
+                            child: InkWell(
+                              onTap: () async {
+                                await Navigator.of(context).pushNamed(
+                                  EditProfileScreen.routeName,
+                                  arguments: vm.profile,
+                                );
+                                if (mounted) {
+                                  vm.loadProfile();
+                                }
+                              },
+                              borderRadius: BorderRadius.circular(18.r),
+                              child: SizedBox(
+                                width: 46.w,
+                                height: 34.h,
+                                child: Icon(
+                                  Icons.edit_outlined,
+                                  size: 18.sp,
+                                  color: ZemyoraColors.forestGreen,
+                                ),
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
                     ),
-                    child: Row(
+                    SizedBox(height: 22.h),
+
+                    // My health and care
+                    Text(
+                      'My health and care',
+                      style: TextStyle(
+                        fontSize: 15.sp,
+                        fontWeight: FontWeight.w800,
+                        color: ZemyoraColors.headingDark,
+                      ),
+                    ),
+                    SizedBox(height: 12.h),
+                    _ProfileMenuGroup(
                       children: [
-                        Container(
-                          width: 42.w,
-                          height: 42.w,
-                          decoration: BoxDecoration(
-                            color: Colors.white.withValues(alpha: 0.16),
-                            borderRadius: BorderRadius.circular(12.r),
-                          ),
-                          child: Icon(
-                            Icons.auto_awesome_outlined,
-                            color: Colors.white,
-                            size: 22.sp,
-                          ),
+                        _ProfileMenuRow(
+                          icon: Icons.people_outline_rounded,
+                          title: 'Family members',
+                          onTap: () => Navigator.of(context)
+                              .pushNamed(FamilyMembersScreen.routeName),
                         ),
-                        SizedBox(width: 12.w),
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                'Zemyora Care Membership',
-                                style: TextStyle(
-                                  fontSize: 14.5.sp,
-                                  fontWeight: FontWeight.w700,
-                                  color: Colors.white,
-                                ),
-                              ),
-                              SizedBox(height: 2.h),
-                              Text(
-                                'Priority doctor consults & daily live yoga',
-                                style: TextStyle(
-                                  fontSize: 11.5.sp,
-                                  color: Colors.white.withValues(alpha: 0.82),
-                                ),
-                              ),
-                            ],
-                          ),
+                        _ProfileMenuRow(
+                          icon: Icons.favorite_border_rounded,
+                          title: 'Medical history',
+                          onTap: () => Navigator.of(context)
+                              .pushNamed(MedicalHistoryScreen.routeName),
                         ),
-                        TextButton(
-                          onPressed: () => _showInfoSheet(
-                            context,
-                            'Zemyora Care Membership',
-                            'Your membership includes unlimited access to daily live yoga sessions, Prakriti tracking, and priority Ayurveda consultations.',
-                          ),
-                          style: TextButton.styleFrom(
-                            foregroundColor: const Color(0xFFEFF4E4),
-                            minimumSize: const Size(48, 36),
-                          ),
-                          child: const Text('View'),
+                        _ProfileMenuRow(
+                          icon: Icons.description_outlined,
+                          title: 'Health records',
+                          onTap: () => Navigator.of(context)
+                              .pushNamed(HealthRecordsScreen.routeName),
+                        ),
+                        _ProfileMenuRow(
+                          icon: Icons.calendar_today_outlined,
+                          title: 'My appointments',
+                          onTap: () => Navigator.of(context)
+                              .pushNamed(MyAppointmentsScreen.routeName),
+                        ),
+                        _ProfileMenuRow(
+                          icon: Icons.assignment_outlined,
+                          title: 'Prescriptions',
+                          showDivider: false,
+                          onTap: () => Navigator.of(context)
+                              .pushNamed(PrescriptionsListScreen.routeName),
                         ),
                       ],
                     ),
-                  ),
-                  SizedBox(height: 20.h),
+                    SizedBox(height: 22.h),
 
-                  Text(
-                    'Health & Records',
-                    style: TextStyle(
-                      fontSize: 15.sp,
-                      fontWeight: FontWeight.w700,
-                      color: ZemyoraColors.headingDark,
-                    ),
-                  ),
-                  SizedBox(height: 10.h),
-                  _ProfileMenuGroup(
-                    children: [
-                      _ProfileMenuTile(
-                        icon: Icons.calendar_today_outlined,
-                        title: 'My Appointments',
-                        subtitle: 'Upcoming & past consultations',
-                        onTap: () => Navigator.pushNamed(
-                          context,
-                          MyAppointmentsScreen.routeName,
-                        ),
-                      ),
-                      _ProfileMenuTile(
-                        icon: Icons.description_outlined,
-                        title: 'Prescriptions',
-                        subtitle: 'Doctor prescriptions & notes',
-                        onTap: () => Navigator.pushNamed(
-                          context,
-                          PrescriptionScreen.routeName,
-                        ),
-                      ),
-                      _ProfileMenuTile(
-                        icon: Icons.spa_outlined,
-                        title: 'Treatment Plans',
-                        subtitle: 'Ongoing Ayurveda care plans',
-                        onTap: () => Navigator.pushNamed(
-                          context,
-                          TreatmentPlanScreen.routeName,
-                        ),
-                      ),
-                      _ProfileMenuTile(
-                        icon: Icons.group_add_outlined,
-                        title: 'Family Members',
-                        subtitle: 'Add & manage family profiles',
-                        showDivider: false,
-                        onTap: () => Navigator.pushNamed(
-                          context,
-                          AddFamilyMemberScreen.routeName,
-                        ),
-                      ),
-                    ],
-                  ),
-                  SizedBox(height: 18.h),
-
-                  Text(
-                    'Preferences & Support',
-                    style: TextStyle(
-                      fontSize: 15.sp,
-                      fontWeight: FontWeight.w700,
-                      color: ZemyoraColors.headingDark,
-                    ),
-                  ),
-                  SizedBox(height: 10.h),
-                  _ProfileMenuGroup(
-                    children: [
-                      SwitchListTile(
-                        value: vm.notificationsEnabled,
-                        onChanged: vm.toggleNotifications,
-                        activeColor: ZemyoraColors.forestGreen,
-                        secondary: const Icon(
-                          Icons.notifications_none_rounded,
-                          color: ZemyoraColors.forestGreen,
-                        ),
-                        title: Text(
-                          'Wellness Reminders',
-                          style: TextStyle(
-                            fontSize: 14.sp,
-                            fontWeight: FontWeight.w600,
-                            color: ZemyoraColors.headingDark,
-                          ),
-                        ),
-                        subtitle: Text(
-                          'Daily ritual & consultation alerts',
-                          style: TextStyle(
-                            fontSize: 12.sp,
-                            color: ZemyoraColors.mutedText,
-                          ),
-                        ),
-                      ),
-                      const Divider(height: 1, color: Color(0xFFEAECE6)),
-                      _ProfileMenuTile(
-                        icon: Icons.help_outline_rounded,
-                        title: 'Help & Support',
-                        subtitle: 'FAQs and care concierge',
-                        showDivider: false,
-                        onTap: () => _showInfoSheet(
-                          context,
-                          'Zemyora Care Support',
-                          'Need help with a booking or prescription? Reach our care team at support@zemyora.com.',
-                        ),
-                      ),
-                    ],
-                  ),
-                  SizedBox(height: 18.h),
-
-                  SizedBox(
-                    width: double.infinity,
-                    child: OutlinedButton.icon(
-                      style: OutlinedButton.styleFrom(
-                        foregroundColor: const Color(0xFFB33A3A),
-                        side: const BorderSide(color: Color(0xFFE2CACA)),
-                        backgroundColor: Colors.white,
-                        minimumSize: Size(double.infinity, 48.h),
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(14.r),
-                        ),
-                      ),
-                      onPressed: () => _confirmLogout(context, vm),
-                      icon: const Icon(Icons.logout_rounded),
-                      label: Text(
-                        'Sign Out',
-                        style: TextStyle(
-                          fontSize: 14.sp,
-                          fontWeight: FontWeight.w700,
-                        ),
+                    // Account and preferences
+                    Text(
+                      'Account and preferences',
+                      style: TextStyle(
+                        fontSize: 15.sp,
+                        fontWeight: FontWeight.w800,
+                        color: ZemyoraColors.headingDark,
                       ),
                     ),
-                  ),
-                ],
+                    SizedBox(height: 12.h),
+                    _ProfileMenuGroup(
+                      children: [
+                        _ProfileMenuRow(
+                          icon: Icons.auto_awesome_outlined,
+                          title: 'Membership',
+                          onTap: () => Navigator.of(context)
+                              .pushNamed(MembershipScreen.routeName),
+                        ),
+                        _ProfileMenuRow(
+                          icon: Icons.account_balance_wallet_outlined,
+                          title: 'Payment history',
+                          onTap: () => Navigator.of(context)
+                              .pushNamed(PaymentHistoryScreen.routeName),
+                        ),
+                        _ProfileMenuRow(
+                          icon: Icons.card_giftcard_outlined,
+                          title: 'Refer and earn',
+                          onTap: () => Navigator.of(context)
+                              .pushNamed(ReferAndEarnScreen.routeName),
+                        ),
+                        _ProfileMenuRow(
+                          icon: Icons.language_rounded,
+                          title: 'Language',
+                          onTap: () async {
+                            await Navigator.of(context).pushNamed(
+                              LanguageScreen.routeName,
+                              arguments: vm.profile?.language,
+                            );
+                            if (mounted) {
+                              vm.loadProfile();
+                            }
+                          },
+                        ),
+                        _ProfileMenuRow(
+                          icon: Icons.help_outline_rounded,
+                          title: 'Help and support',
+                          onTap: () => Navigator.of(context)
+                              .pushNamed(HelpAndSupportScreen.routeName),
+                        ),
+                        _ProfileMenuRow(
+                          icon: Icons.logout_rounded,
+                          title: 'Sign out',
+                          showDivider: false,
+                          onTap: () => _confirmLogout(context, vm),
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
               ),
-            );
-          },
+              ),
+              );
+            },
+          ),
         ),
       ),
     );
@@ -473,28 +403,33 @@ class _ProfileMenuGroup extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
+      width: double.infinity,
       decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(18.r),
-        border: Border.all(color: const Color(0xFFE7EBE2)),
+        color: const Color(0xFFFAF9F4).withValues(alpha: 0.90),
+        borderRadius: BorderRadius.circular(22.r),
+        border: Border.all(
+          color: Colors.white.withValues(alpha: 0.92),
+          width: 1.1,
+        ),
       ),
       clipBehavior: Clip.antiAlias,
-      child: Column(children: children),
+      child: Material(
+        type: MaterialType.transparency,
+        child: Column(children: children),
+      ),
     );
   }
 }
 
-class _ProfileMenuTile extends StatelessWidget {
+class _ProfileMenuRow extends StatelessWidget {
   final IconData icon;
   final String title;
-  final String subtitle;
   final VoidCallback onTap;
   final bool showDivider;
 
-  const _ProfileMenuTile({
+  const _ProfileMenuRow({
     required this.icon,
     required this.title,
-    required this.subtitle,
     required this.onTap,
     this.showDivider = true,
   });
@@ -503,30 +438,44 @@ class _ProfileMenuTile extends StatelessWidget {
   Widget build(BuildContext context) {
     return Column(
       children: [
-        ListTile(
+        InkWell(
           onTap: onTap,
-          leading: Icon(icon, color: ZemyoraColors.forestGreen),
-          title: Text(
-            title,
-            style: TextStyle(
-              fontSize: 14.sp,
-              fontWeight: FontWeight.w600,
-              color: ZemyoraColors.headingDark,
+          child: Padding(
+            padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 15.h),
+            child: Row(
+              children: [
+                Icon(
+                  icon,
+                  size: 20.sp,
+                  color: ZemyoraColors.forestGreen,
+                ),
+                SizedBox(width: 14.w),
+                Expanded(
+                  child: Text(
+                    title,
+                    style: TextStyle(
+                      fontSize: 13.5.sp,
+                      fontWeight: FontWeight.w700,
+                      color: ZemyoraColors.headingDark,
+                    ),
+                  ),
+                ),
+                Icon(
+                  Icons.chevron_right_rounded,
+                  size: 19.sp,
+                  color: ZemyoraColors.mutedText,
+                ),
+              ],
             ),
-          ),
-          subtitle: Text(
-            subtitle,
-            style: TextStyle(
-              fontSize: 12.sp,
-              color: ZemyoraColors.mutedText,
-            ),
-          ),
-          trailing: const Icon(
-            Icons.chevron_right_rounded,
-            color: ZemyoraColors.mutedText,
           ),
         ),
-        if (showDivider) const Divider(height: 1, color: Color(0xFFEAECE6)),
+        if (showDivider)
+          Divider(
+            height: 1,
+            indent: 16.w,
+            endIndent: 16.w,
+            color: const Color(0xFFE7EBE2),
+          ),
       ],
     );
   }

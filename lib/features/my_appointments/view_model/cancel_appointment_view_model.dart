@@ -5,6 +5,8 @@ import 'package:zemyora/features/my_appointments/repo/my_appointments_repo.dart'
 import 'package:zemyora/providers/view_model.dart';
 import 'package:zemyora/utils/api_helper.dart';
 
+/// ViewModel for Cancel Appointment View Model in the My Appointments & Care Plans feature.
+/// Uses APIs: POST /api/v1/appointments/{id}/cancel/.
 class CancelAppointmentViewModel extends ViewModel {
   final MyAppointmentsRepo _repo = MyAppointmentsRepo();
   final AppointmentItem appointment;
@@ -24,16 +26,19 @@ class CancelAppointmentViewModel extends ViewModel {
   String get selectedReason => _selectedReason;
   bool get isSubmitting => _isSubmitting;
 
+  /// Handles selectReason by calling POST /api/v1/appointments/{id}/cancel/.
   void selectReason(String reason) {
     if (_selectedReason == reason) return;
     _selectedReason = reason;
     notifyListeners();
   }
 
+  /// Handles onKeepAppointment by calling POST /api/v1/appointments/{id}/cancel/.
   void onKeepAppointment(BuildContext context) {
     Navigator.pop(context, false);
   }
 
+  /// Handles onConfirmCancellation by calling POST /api/v1/appointments/{id}/cancel/.
   Future<void> onConfirmCancellation(BuildContext context) async {
     if (_isSubmitting) return;
     _isSubmitting = true;

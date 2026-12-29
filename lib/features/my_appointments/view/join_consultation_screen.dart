@@ -8,6 +8,7 @@ import 'package:zemyora/widgets/doctor_network_image.dart';
 import 'package:zemyora/widgets/zemyora_background.dart';
 import 'package:zemyora/widgets/zemyora_logo.dart';
 
+/// UI screen for Join Consultation Screen in the My Appointments & Care Plans feature.
 class JoinConsultationScreen extends StatefulWidget {
   static const routeName = '/JoinConsultationScreen';
 
@@ -57,7 +58,7 @@ class _JoinConsultationScreenState extends State<JoinConsultationScreen> {
                   top: false,
                   child: SingleChildScrollView(
                     physics: const BouncingScrollPhysics(),
-                    padding: EdgeInsets.fromLTRB(20.w, 25.h, 20.w, 28.h),
+                    padding: EdgeInsets.fromLTRB(20.w, 30.spMin, 20.w, 28.h),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [

@@ -4,6 +4,7 @@ import 'package:zemyora/widgets/zemyora_background.dart';
 import 'package:zemyora/widgets/zemyora_logo.dart';
 import 'package:zemyora/widgets/zemyora_ui_components.dart';
 
+/// UI screen for Follow Up Consultation Screen in the My Appointments & Care Plans feature.
 class FollowUpConsultationScreen extends StatefulWidget {
   static const String routeName = '/follow-up-consultation';
 

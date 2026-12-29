@@ -6,6 +6,7 @@ import 'package:zemyora/widgets/zemyora_background.dart';
 import 'package:zemyora/widgets/zemyora_logo.dart';
 import 'package:zemyora/widgets/zemyora_ui_components.dart';
 
+/// UI screen for Book Yoga Class Screen in the Yoga feature.
 class BookYogaClassScreen extends StatefulWidget {
   static const String routeName = '/book-yoga-class';
 

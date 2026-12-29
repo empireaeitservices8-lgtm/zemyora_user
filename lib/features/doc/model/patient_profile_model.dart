@@ -39,7 +39,7 @@ class PatientProfile {
       relationship: relFormatted,
       dob: json['date_of_birth']?.toString(),
       gender: json['gender']?.toString(),
-      mobile: json['phone_e164']?.toString(),
+      mobile: (json['phone_number'] ?? json['phone_e164'])?.toString(),
     );
   }
 }

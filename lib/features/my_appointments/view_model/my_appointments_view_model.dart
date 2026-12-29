@@ -10,6 +10,8 @@ import 'package:zemyora/utils/api_helper.dart';
 
 export 'package:zemyora/features/my_appointments/model/appointment_item_model.dart';
 
+/// ViewModel for My Appointments View Model in the My Appointments & Care Plans feature.
+/// Uses APIs: GET /api/v1/appointments/.
 class MyAppointmentsViewModel extends ViewModel {
   final MyAppointmentsRepo _repo = MyAppointmentsRepo();
   AppointmentStatus _selectedTab;
@@ -46,6 +48,7 @@ class MyAppointmentsViewModel extends ViewModel {
     }
   }
 
+  /// Handles loadAppointments by calling GET /api/v1/appointments/.
   Future<void> loadAppointments({AppointmentStatus? tab}) async {
     final target = tab ?? _selectedTab;
     _isLoading = true;
@@ -71,6 +74,7 @@ class MyAppointmentsViewModel extends ViewModel {
     loadAppointments(tab: tab);
   }
 
+  /// Handles user action: on reschedule.
   void onReschedule(BuildContext context, AppointmentItem item) {
     Navigator.pushNamed(
       context,
@@ -79,6 +83,7 @@ class MyAppointmentsViewModel extends ViewModel {
     );
   }
 
+  /// Handles user action: on book again.
   void onBookAgain(BuildContext context, AppointmentItem item) {
     Navigator.pushNamed(
       context,
@@ -87,6 +92,7 @@ class MyAppointmentsViewModel extends ViewModel {
     );
   }
 
+  /// Handles user action: on open cancel.
   Future<void> onOpenCancel(BuildContext context, AppointmentItem item) async {
     final cancelled = await Navigator.pushNamed(
       context,

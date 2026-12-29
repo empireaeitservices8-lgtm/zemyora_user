@@ -6,6 +6,7 @@ import 'package:zemyora/widgets/zemyora_background.dart';
 import 'package:zemyora/widgets/zemyora_logo.dart';
 import 'package:zemyora/widgets/zemyora_ui_components.dart';
 
+/// UI screen for Recorded Meditation Screen in the Meditation feature.
 class RecordedMeditationScreen extends StatefulWidget {
   static const String routeName = '/recorded-meditation';
 

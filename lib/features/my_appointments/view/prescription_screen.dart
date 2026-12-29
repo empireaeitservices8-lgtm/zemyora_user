@@ -6,16 +6,20 @@ import 'package:zemyora/features/my_appointments/view_model/my_appointments_view
 import 'package:zemyora/features/my_appointments/view_model/prescription_view_model.dart';
 import 'package:zemyora/widgets/doctor_network_image.dart';
 import 'package:zemyora/widgets/zemyora_background.dart';
+import 'package:zemyora/widgets/zemyora_loader.dart';
 import 'package:zemyora/widgets/zemyora_logo.dart';
 
+/// UI screen for Prescription Screen in the My Appointments & Care Plans feature.
 class PrescriptionScreen extends StatefulWidget {
   static const routeName = '/PrescriptionScreen';
 
   final AppointmentItem? appointment;
+  final String? prescriptionId;
 
   const PrescriptionScreen({
     super.key,
     this.appointment,
+    this.prescriptionId,
   });
 
   @override
@@ -28,7 +32,10 @@ class _PrescriptionScreenState extends State<PrescriptionScreen> {
   @override
   void initState() {
     super.initState();
-    _viewModel = PrescriptionViewModel(appointment: widget.appointment);
+    _viewModel = PrescriptionViewModel(
+      appointment: widget.appointment,
+      prescriptionId: widget.prescriptionId,
+    );
   }
 
   @override
@@ -50,15 +57,17 @@ class _PrescriptionScreenState extends State<PrescriptionScreen> {
         value: _viewModel,
         child: Scaffold(
           backgroundColor: Colors.transparent,
-          body: ZemyoraBackground(
-            child: Consumer<PrescriptionViewModel>(
-              builder: (context, vm, _) {
-                return Column(
+          body: Consumer<PrescriptionViewModel>(
+            builder: (context, vm, _) {
+              return ZemyoraLoadingOverlay(
+                isLoading: vm.isDownloading,
+                child: ZemyoraBackground(
+                  child: Column(
                   children: [
                     Expanded(
                       child: SingleChildScrollView(
                         physics: const BouncingScrollPhysics(),
-                        padding: EdgeInsets.fromLTRB(20.w, 25.h, 20.w, 20.h),
+                        padding: EdgeInsets.fromLTRB(20.w, 30.spMin, 20.w, 20.h),
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
@@ -649,9 +658,10 @@ class _PrescriptionScreenState extends State<PrescriptionScreen> {
                       ),
                     ),
                   ],
-                );
-              },
-            ),
+                ),
+                ),
+              );
+            },
           ),
         ),
       ),

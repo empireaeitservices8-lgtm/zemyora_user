@@ -8,6 +8,8 @@ import 'package:zemyora/utils/sp_keys.dart' as sp_keys;
 
 export 'package:zemyora/features/home/model/home_dashboard_model.dart';
 
+/// ViewModel for Home View Model in the Home Dashboard feature.
+/// Uses APIs: GET /api/v1/dashboard/, POST /api/v1/wellness/daily-routine/{id}/complete/, GET /api/v1/accounts/me/.
 class HomeViewModel extends ViewModel {
   final HomeRepo _repo = HomeRepo();
 
@@ -50,6 +52,7 @@ class HomeViewModel extends ViewModel {
 
   String get routineCountLabel => '$completedRoutineCount of $totalRoutineCount';
 
+  /// Handles loadDashboard by calling GET /api/v1/dashboard/, GET /api/v1/accounts/me/.
   Future<void> loadDashboard() async {
     _isLoadingDashboard = true;
     _errorMessage = null;
@@ -90,6 +93,7 @@ class HomeViewModel extends ViewModel {
     }
   }
 
+  /// Handles toggleRoutineItem by calling POST /api/v1/wellness/daily-routine/{id}/complete/.
   Future<void> toggleRoutineItem(int index) async {
     if (index < 0 || index >= _dailyRoutine.length) return;
     final item = _dailyRoutine[index];

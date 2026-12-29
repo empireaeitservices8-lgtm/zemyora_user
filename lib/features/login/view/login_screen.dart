@@ -7,6 +7,7 @@ import 'package:zemyora/widgets/app_custom_text_field.dart';
 import 'package:zemyora/widgets/zemyora_background.dart';
 import 'package:zemyora/widgets/zemyora_logo.dart';
 
+/// UI screen for Login Screen in the Login & Authentication feature.
 class LoginScreen extends StatefulWidget {
   static const routeName = '/LoginScreen';
 
@@ -61,7 +62,7 @@ class _LoginScreenState extends State<LoginScreen> {
                               return Column(
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
-                                  SizedBox(height: 25.h),
+                                  SizedBox(height: 30.spMin),
                                   _TopBar(
                                     onBack: () => Navigator.maybePop(context),
                                   ),

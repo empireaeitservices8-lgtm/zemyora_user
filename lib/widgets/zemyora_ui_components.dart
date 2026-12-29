@@ -20,7 +20,7 @@ class ZemyoraPageHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: EdgeInsets.symmetric(horizontal: 20.w, vertical: 10.h),
+      padding: EdgeInsets.fromLTRB(20.w, 30.spMin, 20.w, 10.h),
       child: Row(
         children: [
           _CircleIconButton(

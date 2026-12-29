@@ -9,6 +9,7 @@ import 'package:zemyora/widgets/doctor_network_image.dart';
 import 'package:zemyora/widgets/zemyora_background.dart';
 import 'package:zemyora/widgets/zemyora_logo.dart';
 
+/// UI screen for Live Audio Call Screen in the Audio Call feature.
 class LiveAudioCallScreen extends StatefulWidget {
   static const routeName = '/LiveAudioCallScreen';
 
@@ -191,7 +192,7 @@ class _LiveAudioCallScreenState extends State<LiveAudioCallScreen>
                     child: Padding(
                       padding: EdgeInsets.fromLTRB(
                         18.w,
-                        25.h,
+                        30.spMin,
                         18.w,
                         bottomInset > 0 ? 10.h : 18.h,
                       ),

@@ -6,16 +6,20 @@ import 'package:zemyora/features/my_appointments/view_model/my_appointments_view
 import 'package:zemyora/features/my_appointments/view_model/treatment_plan_view_model.dart';
 import 'package:zemyora/widgets/doctor_network_image.dart';
 import 'package:zemyora/widgets/zemyora_background.dart';
+import 'package:zemyora/widgets/zemyora_loader.dart';
 import 'package:zemyora/widgets/zemyora_logo.dart';
 
+/// UI screen for Treatment Plan Screen in the My Appointments & Care Plans feature.
 class TreatmentPlanScreen extends StatefulWidget {
   static const routeName = '/TreatmentPlanScreen';
 
   final AppointmentItem? appointment;
+  final String? treatmentPlanId;
 
   const TreatmentPlanScreen({
     super.key,
     this.appointment,
+    this.treatmentPlanId,
   });
 
   @override
@@ -28,7 +32,10 @@ class _TreatmentPlanScreenState extends State<TreatmentPlanScreen> {
   @override
   void initState() {
     super.initState();
-    _viewModel = TreatmentPlanViewModel(appointment: widget.appointment);
+    _viewModel = TreatmentPlanViewModel(
+      appointment: widget.appointment,
+      treatmentPlanId: widget.treatmentPlanId,
+    );
   }
 
   @override
@@ -48,14 +55,16 @@ class _TreatmentPlanScreenState extends State<TreatmentPlanScreen> {
         value: _viewModel,
         child: Scaffold(
           backgroundColor: Colors.transparent,
-          body: ZemyoraBackground(
-            child: Consumer<TreatmentPlanViewModel>(
-              builder: (context, vm, _) {
-                return SafeArea(
+          body: Consumer<TreatmentPlanViewModel>(
+            builder: (context, vm, _) {
+              return ZemyoraLoadingOverlay(
+                isLoading: vm.isDownloading,
+                child: ZemyoraBackground(
+                  child: SafeArea(
                   top: false,
                   child: SingleChildScrollView(
                     physics: const BouncingScrollPhysics(),
-                    padding: EdgeInsets.fromLTRB(20.w, 25.h, 20.w, 30.h),
+                    padding: EdgeInsets.fromLTRB(20.w, 30.spMin, 20.w, 30.h),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
@@ -115,11 +124,19 @@ class _TreatmentPlanScreenState extends State<TreatmentPlanScreen> {
                             children: [
                               ClipRRect(
                                 borderRadius: BorderRadius.circular(18.r),
-                                child: DoctorNetworkImage(
-                                  imageUrl: vm.doctorImageUrl,
-                                  width: 60.w,
-                                  height: 60.w,
-                                ),
+                                child: vm.doctorImageUrl.startsWith('assets/')
+                                    ? Image.asset(
+                                        vm.doctorImageUrl,
+                                        width: 60.w,
+                                        height: 60.w,
+                                        fit: BoxFit.cover,
+                                        alignment: Alignment.topCenter,
+                                      )
+                                    : DoctorNetworkImage(
+                                        imageUrl: vm.doctorImageUrl,
+                                        width: 60.w,
+                                        height: 60.w,
+                                      ),
                               ),
                               SizedBox(width: 14.w),
                               Expanded(
@@ -524,13 +541,54 @@ class _TreatmentPlanScreenState extends State<TreatmentPlanScreen> {
                             ),
                           ),
                         ],
+                        if (vm.canDownload) ...[
+                          SizedBox(height: 20.h),
+                          SizedBox(
+                            width: double.infinity,
+                            height: 52.h,
+                            child: Material(
+                              color: ZemyoraColors.forestGreen,
+                              borderRadius: BorderRadius.circular(26.r),
+                              child: InkWell(
+                                onTap: vm.isDownloading
+                                    ? null
+                                    : () => vm.onDownloadTreatmentPlan(context),
+                                borderRadius: BorderRadius.circular(26.r),
+                                child: Padding(
+                                  padding:
+                                      EdgeInsets.symmetric(horizontal: 22.w),
+                                  child: Row(
+                                    mainAxisAlignment: MainAxisAlignment.center,
+                                    children: [
+                                      Icon(
+                                        Icons.download_rounded,
+                                        color: Colors.white,
+                                        size: 19.sp,
+                                      ),
+                                      SizedBox(width: 8.w),
+                                      Text(
+                                        'Download treatment plan PDF',
+                                        style: TextStyle(
+                                          fontSize: 14.sp,
+                                          fontWeight: FontWeight.w700,
+                                          color: Colors.white,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ),
+                        ],
                         ],
                       ],
                     ),
                   ),
-                );
-              },
-            ),
+                ),
+                ),
+              );
+            },
           ),
         ),
       ),

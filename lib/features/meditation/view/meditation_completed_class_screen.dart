@@ -6,6 +6,7 @@ import 'package:zemyora/widgets/zemyora_background.dart';
 import 'package:zemyora/widgets/zemyora_logo.dart';
 import 'package:zemyora/widgets/zemyora_ui_components.dart';
 
+/// UI screen for Meditation Completed Class Screen in the Meditation feature.
 class MeditationCompletedClassScreen extends StatelessWidget {
   static const String routeName = '/meditation-completed-class';
 

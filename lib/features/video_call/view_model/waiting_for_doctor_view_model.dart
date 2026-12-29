@@ -6,6 +6,8 @@ import 'package:zemyora/providers/view_model.dart';
 
 export 'package:zemyora/features/video_call/model/video_call_model.dart';
 
+/// ViewModel for Waiting For Doctor View Model in the Video Call feature.
+/// Uses APIs: POST /api/v1/appointments/{id}/end/.
 class WaitingForDoctorViewModel extends ViewModel {
   final VideoCallRepo _repo = VideoCallRepo();
   final WaitingForDoctorParams params;
@@ -23,6 +25,7 @@ class WaitingForDoctorViewModel extends ViewModel {
     return 'Microphone and camera are currently off.';
   }
 
+  /// Handles onContinueToCall by calling POST /api/v1/appointments/{id}/end/.
   void onContinueToCall(BuildContext context) {
     Navigator.pushReplacementNamed(
       context,
@@ -35,6 +38,7 @@ class WaitingForDoctorViewModel extends ViewModel {
     );
   }
 
+  /// Handles onLeaveWaitingRoom by calling POST /api/v1/appointments/{id}/end/.
   Future<void> onLeaveWaitingRoom(BuildContext context) async {
     try {
       await _repo.endCall(

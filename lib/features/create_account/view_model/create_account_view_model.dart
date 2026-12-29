@@ -7,6 +7,8 @@ import 'package:zemyora/providers/view_model.dart';
 
 export 'package:zemyora/features/create_account/model/complete_profile_model.dart';
 
+/// ViewModel for Create Account View Model in the Account Registration feature.
+/// Uses APIs: POST /api/v1/auth/complete-profile/.
 class CreateAccountViewModel extends ViewModel {
   final CreateAccountRepo _repo = CreateAccountRepo();
   final GlobalKey<FormState> formKey = GlobalKey<FormState>();
@@ -106,6 +108,7 @@ class CreateAccountViewModel extends ViewModel {
     notifyListeners();
   }
 
+  /// Toggles UI/feature state (toggle accepted terms).
   void toggleAcceptedTerms() {
     _acceptedTerms = !_acceptedTerms;
     if (_acceptedTerms) {
@@ -144,6 +147,7 @@ class CreateAccountViewModel extends ViewModel {
     return null;
   }
 
+  /// Handles onCreateAccount by calling POST /api/v1/auth/complete-profile/.
   Future<void> onCreateAccount(BuildContext context) async {
     if (_isSubmitting) return;
 
@@ -196,6 +200,7 @@ class CreateAccountViewModel extends ViewModel {
     }
   }
 
+  /// Handles user action: on sign in.
   void onSignIn(BuildContext context) {
     Navigator.pushReplacementNamed(context, LoginScreen.routeName);
   }

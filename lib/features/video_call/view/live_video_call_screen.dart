@@ -7,6 +7,7 @@ import 'package:zemyora/widgets/doctor_network_image.dart';
 import 'package:zemyora/widgets/zemyora_background.dart';
 import 'package:zemyora/widgets/zemyora_logo.dart';
 
+/// UI screen for Live Video Call Screen in the Video Call feature.
 class LiveVideoCallScreen extends StatefulWidget {
   static const routeName = '/LiveVideoCallScreen';
 
@@ -182,7 +183,7 @@ class _LiveVideoCallScreenState extends State<LiveVideoCallScreen> {
                     child: Padding(
                       padding: EdgeInsets.fromLTRB(
                         16.w,
-                        25.h,
+                        30.spMin,
                         16.w,
                         bottomInset > 0 ? 10.h : 16.h,
                       ),

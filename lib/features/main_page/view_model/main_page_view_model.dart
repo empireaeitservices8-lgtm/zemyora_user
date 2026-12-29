@@ -1,5 +1,6 @@
 import 'package:zemyora/providers/view_model.dart';
 
+/// ViewModel for Main Page View Model in the Main Navigation Shell feature.
 class MainPageViewModel extends ViewModel {
   int _currentIndex = 0;
 

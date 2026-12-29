@@ -25,6 +25,8 @@ class BookAppointmentParams {
   });
 }
 
+/// ViewModel for Book Appointment View Model in the My Appointments & Care Plans feature.
+/// Uses APIs: GET /api/v1/doctors/{id}/slots/.
 class BookAppointmentViewModel extends ViewModel {
   final MyAppointmentsRepo _repo = MyAppointmentsRepo();
   final DoctorModel doctor;
@@ -90,6 +92,7 @@ class BookAppointmentViewModel extends ViewModel {
     return '$datePart · $selectedSlot IST';
   }
 
+  /// Handles fetchSlots by calling GET /api/v1/doctors/{id}/slots/.
   Future<void> fetchSlots(DateTime date) async {
     _isLoadingSlots = true;
     notifyListeners();
@@ -123,6 +126,7 @@ class BookAppointmentViewModel extends ViewModel {
     }
   }
 
+  /// Updates user selection (select date).
   void selectDate(DateTime date, {bool recenterStrip = false}) {
     final normalized = DateTime(date.year, date.month, date.day);
     if (isPastDate(normalized)) return;
@@ -134,18 +138,21 @@ class BookAppointmentViewModel extends ViewModel {
     fetchSlots(normalized);
   }
 
+  /// Updates user selection (select slot).
   void selectSlot(TimeSlotOption option) {
     if (!option.isAvailable) return;
     _selectedSlotOption = option;
     notifyListeners();
   }
 
+  /// Updates user selection (select consultation type).
   void selectConsultationType(ConsultationType type) {
     if (_consultationType == type) return;
     _consultationType = type;
     notifyListeners();
   }
 
+  /// Handles user action: on continue.
   void onContinue(BuildContext context) {
     if (_selectedSlotOption == null) {
       ScaffoldMessenger.of(context)

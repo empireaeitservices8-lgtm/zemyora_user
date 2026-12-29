@@ -5,6 +5,7 @@ import 'package:zemyora/widgets/zemyora_background.dart';
 import 'package:zemyora/widgets/zemyora_logo.dart';
 import 'package:zemyora/widgets/zemyora_ui_components.dart';
 
+/// UI screen for Personalised Diet Plan Screen in the Wellness & Prakriti feature.
 class PersonalisedDietPlanScreen extends StatelessWidget {
   static const String routeName = '/personalised-diet-plan';
 

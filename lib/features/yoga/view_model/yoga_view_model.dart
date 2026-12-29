@@ -3,6 +3,7 @@ import 'package:zemyora/providers/view_model.dart';
 
 export 'package:zemyora/features/yoga/model/yoga_session_model.dart';
 
+/// ViewModel for Yoga View Model in the Yoga feature.
 class YogaViewModel extends ViewModel {
   static const List<String> categories = [
     'All',
@@ -90,17 +91,20 @@ class YogaViewModel extends ViewModel {
     }).toList();
   }
 
+  /// Updates user selection (select category).
   void selectCategory(String category) {
     if (_selectedCategory == category) return;
     _selectedCategory = category;
     notifyListeners();
   }
 
+  /// Toggles UI/feature state (toggle only saved).
   void toggleOnlySaved() {
     _onlySaved = !_onlySaved;
     notifyListeners();
   }
 
+  /// Toggles UI/feature state (toggle saved).
   void toggleSaved(String id) {
     final index = _sessions.indexWhere((s) => s.id == id);
     if (index == -1) return;

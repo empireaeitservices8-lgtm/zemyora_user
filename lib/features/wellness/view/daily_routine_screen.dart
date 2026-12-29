@@ -1,10 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:zemyora/features/yoga/view/live_yoga_screen.dart';
+import 'package:zemyora/features/wellness/view/daily_practice_screen.dart';
 import 'package:zemyora/widgets/zemyora_background.dart';
 import 'package:zemyora/widgets/zemyora_logo.dart';
 import 'package:zemyora/widgets/zemyora_ui_components.dart';
 
+/// UI screen for Daily Routine Screen in the Wellness & Prakriti feature.
 class DailyRoutineScreen extends StatefulWidget {
   static const String routeName = '/daily-routine';
 
@@ -150,7 +151,8 @@ class _DailyRoutineScreenState extends State<DailyRoutineScreen> {
                 child: ZemyoraPrimaryButton(
                   label: 'View yoga schedule',
                   onPressed: () {
-                    Navigator.of(context).pushNamed(LiveYogaScreen.routeName);
+                    Navigator.of(context)
+                        .pushNamed(DailyPracticeScreen.routeName);
                   },
                 ),
               ),

@@ -4,9 +4,14 @@ import 'package:zemyora/services/firebase_service.dart';
 import 'package:zemyora/utils/api_helper.dart';
 import 'package:zemyora/utils/urls.dart';
 
+/// Repository handling new-user profile completion after OTP verification.
 class CreateAccountRepo {
   final Dio _dio = ApiHelper.dio;
 
+  /// POST /api/v1/auth/complete-profile/
+  /// Completes registration for a new user using `registration_token` along
+  /// with profile details, preferences, FCM token, and device metadata.
+  /// Saves the returned JWT access/refresh tokens to local storage.
   Future<CompleteProfileModel> completeProfile({
     required String registrationToken,
     required String fullName,

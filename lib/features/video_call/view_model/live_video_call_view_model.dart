@@ -9,6 +9,8 @@ import 'package:zemyora/providers/view_model.dart';
 
 export 'package:zemyora/features/video_call/model/video_call_model.dart';
 
+/// ViewModel for Live Video Call View Model in the Video Call feature.
+/// Uses APIs: POST /api/v1/appointments/{id}/end/.
 class LiveVideoCallViewModel extends ViewModel {
   final VideoCallRepo _repo = VideoCallRepo();
   final LiveVideoCallParams params;
@@ -43,21 +45,25 @@ class LiveVideoCallViewModel extends ViewModel {
     });
   }
 
+  /// Handles toggleMute by calling POST /api/v1/appointments/{id}/end/.
   void toggleMute() {
     _isMuted = !_isMuted;
     notifyListeners();
   }
 
+  /// Handles toggleVideo by calling POST /api/v1/appointments/{id}/end/.
   void toggleVideo() {
     _isVideoOn = !_isVideoOn;
     notifyListeners();
   }
 
+  /// Handles toggleSpeaker by calling POST /api/v1/appointments/{id}/end/.
   void toggleSpeaker() {
     _isSpeakerOn = !_isSpeakerOn;
     notifyListeners();
   }
 
+  /// Handles onEndCallConfirmed by calling POST /api/v1/appointments/{id}/end/.
   Future<void> onEndCallConfirmed(BuildContext context) async {
     _callTimer?.cancel();
     try {

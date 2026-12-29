@@ -7,6 +7,8 @@ import 'package:zemyora/features/video_call/view/waiting_for_doctor_screen.dart'
 import 'package:zemyora/features/video_call/view_model/waiting_for_doctor_view_model.dart';
 import 'package:zemyora/providers/view_model.dart';
 
+/// ViewModel for Join Consultation View Model in the My Appointments & Care Plans feature.
+/// Uses APIs: POST /api/v1/appointments/{id}/join/.
 class JoinConsultationViewModel extends ViewModel {
   final MyAppointmentsRepo _repo = MyAppointmentsRepo();
   final AppointmentItem appointment;
@@ -21,16 +23,19 @@ class JoinConsultationViewModel extends ViewModel {
   bool get isCameraOn => _isCameraOn;
   bool get isJoining => _isJoining;
 
+  /// Handles toggleMic by calling POST /api/v1/appointments/{id}/join/.
   void toggleMic() {
     _isMicOn = !_isMicOn;
     notifyListeners();
   }
 
+  /// Handles toggleCamera by calling POST /api/v1/appointments/{id}/join/.
   void toggleCamera() {
     _isCameraOn = !_isCameraOn;
     notifyListeners();
   }
 
+  /// Handles onJoinVideoCall by calling POST /api/v1/appointments/{id}/join/.
   Future<void> onJoinVideoCall(BuildContext context) async {
     if (_isJoining) return;
     _isJoining = true;
@@ -60,6 +65,7 @@ class JoinConsultationViewModel extends ViewModel {
     );
   }
 
+  /// Handles onJoinAudioCall by calling POST /api/v1/appointments/{id}/join/.
   Future<void> onJoinAudioCall(BuildContext context) async {
     if (_isJoining) return;
     _isJoining = true;

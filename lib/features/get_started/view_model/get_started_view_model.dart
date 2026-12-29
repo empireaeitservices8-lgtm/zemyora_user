@@ -18,6 +18,7 @@ class GetStartedSlide {
   });
 }
 
+/// ViewModel for Get Started View Model in the Get Started feature.
 class GetStartedViewModel extends ViewModel {
   final PageController pageController = PageController();
   Timer? _autoSlideTimer;
@@ -66,16 +67,19 @@ class GetStartedViewModel extends ViewModel {
     });
   }
 
+  /// Handles user action: on page changed.
   void onPageChanged(int index) {
     if (_currentIndex == index) return;
     _currentIndex = index;
     notifyListeners();
   }
 
+  /// Handles user action: on get started.
   void onGetStarted(BuildContext context) {
     Navigator.pushNamed(context, LoginScreen.routeName);
   }
 
+  /// Handles user action: on sign in.
   void onSignIn(BuildContext context) {
     Navigator.pushNamed(context, LoginScreen.routeName);
   }

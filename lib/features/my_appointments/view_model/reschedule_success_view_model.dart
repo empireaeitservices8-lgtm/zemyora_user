@@ -18,11 +18,13 @@ class RescheduleSuccessParams {
   });
 }
 
+/// ViewModel for Reschedule Success View Model in the My Appointments & Care Plans feature.
 class RescheduleSuccessViewModel extends ViewModel {
   final RescheduleSuccessParams params;
 
   RescheduleSuccessViewModel({required this.params});
 
+  /// Handles user action: on view my appointments.
   void onViewMyAppointments(BuildContext context) {
     Navigator.pushNamedAndRemoveUntil(
       context,
@@ -31,6 +33,7 @@ class RescheduleSuccessViewModel extends ViewModel {
     );
   }
 
+  /// Handles user action: on back to home.
   void onBackToHome(BuildContext context) {
     Navigator.pushNamedAndRemoveUntil(
       context,

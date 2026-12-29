@@ -6,6 +6,8 @@ import 'package:zemyora/features/my_appointments/model/appointment_item_model.da
 import 'package:zemyora/features/my_appointments/repo/my_appointments_repo.dart';
 import 'package:zemyora/providers/view_model.dart';
 
+/// ViewModel for Appointment Details View Model in the My Appointments & Care Plans feature.
+/// Uses APIs: GET /api/v1/appointments/{id}/.
 class AppointmentDetailsViewModel extends ViewModel {
   final MyAppointmentsRepo _repo = MyAppointmentsRepo();
   AppointmentItem _appointment;
@@ -66,6 +68,7 @@ class AppointmentDetailsViewModel extends ViewModel {
     return parts.length > 1 ? parts[1].trim() : '';
   }
 
+  /// Handles user action: on join consultation.
   void onJoinConsultation(BuildContext context) {
     Navigator.pushNamed(
       context,
@@ -74,6 +77,7 @@ class AppointmentDetailsViewModel extends ViewModel {
     );
   }
 
+  /// Handles user action: on reschedule.
   void onReschedule(BuildContext context) {
     Navigator.pushNamed(
       context,
@@ -82,6 +86,7 @@ class AppointmentDetailsViewModel extends ViewModel {
     );
   }
 
+  /// Handles user action: on cancel booking.
   Future<void> onCancelBooking(BuildContext context) async {
     final cancelled = await Navigator.pushNamed(
       context,

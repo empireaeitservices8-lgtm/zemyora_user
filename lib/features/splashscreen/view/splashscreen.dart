@@ -9,6 +9,7 @@ import 'package:zemyora/providers/theme_provider.dart';
 import 'package:zemyora/widgets/zemyora_background.dart';
 import 'package:zemyora/widgets/zemyora_logo.dart';
 
+/// UI screen for Splash Screen in the Splash & Session Bootstrap feature.
 class SplashScreen extends StatefulWidget {
   static const routeName = '/SplashScreen';
 

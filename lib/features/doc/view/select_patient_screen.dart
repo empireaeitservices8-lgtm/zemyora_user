@@ -7,6 +7,7 @@ import 'package:zemyora/widgets/app_custom_text_field.dart';
 import 'package:zemyora/widgets/zemyora_background.dart';
 import 'package:zemyora/widgets/zemyora_logo.dart';
 
+/// UI screen for Select Patient Screen in the Doctor Consultation & Booking feature.
 class SelectPatientScreen extends StatefulWidget {
   static const routeName = '/SelectPatientScreen';
 
@@ -57,7 +58,7 @@ class _SelectPatientScreenState extends State<SelectPatientScreen> {
                     Expanded(
                       child: SingleChildScrollView(
                         physics: const BouncingScrollPhysics(),
-                        padding: EdgeInsets.fromLTRB(20.w, 25.h, 20.w, 24.h),
+                        padding: EdgeInsets.fromLTRB(20.w, 30.spMin, 20.w, 24.h),
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [

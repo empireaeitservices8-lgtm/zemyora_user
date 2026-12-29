@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:zemyora/features/meditation/model/meditation_models.dart';
 import 'package:zemyora/features/meditation/view/live_meditation_screen.dart';
@@ -9,8 +10,8 @@ import 'package:zemyora/features/meditation/view/my_meditation_sessions_screen.d
 import 'package:zemyora/features/meditation/view/recorded_meditation_screen.dart';
 import 'package:zemyora/widgets/zemyora_background.dart';
 import 'package:zemyora/widgets/zemyora_logo.dart';
-import 'package:zemyora/widgets/zemyora_ui_components.dart';
 
+/// UI screen for Meditation Home Screen in the Meditation feature.
 class MeditationHomeScreen extends StatelessWidget {
   static const String routeName = '/meditation-home';
 
@@ -20,286 +21,509 @@ class MeditationHomeScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final nextSession = MeditationLiveSessionItem.defaults.first;
     final recommended = MeditationRecordedItem.defaults.first;
+    final compactDate = nextSession.dateLabel.replaceFirst(
+      RegExp(r'\s+\d{4}$'),
+      '',
+    );
 
-    return Scaffold(
-      body: ZemyoraBackground(
-        child: SafeArea(
-          child: Column(
-            children: [
-              const ZemyoraPageHeader(title: 'Meditation'),
-              Expanded(
-                child: ListView(
-                  padding: EdgeInsets.fromLTRB(20.w, 8.h, 20.w, 24.h),
-                  children: [
-                    Container(
-                      height: 175.h,
-                      padding: EdgeInsets.all(18.w),
-                      decoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(22.r),
-                        gradient: const LinearGradient(
-                          colors: [Color(0xFF3E5F4A), Color(0xFF6B8E76)],
-                          begin: Alignment.topLeft,
-                          end: Alignment.bottomRight,
-                        ),
-                      ),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        mainAxisAlignment: MainAxisAlignment.end,
-                        children: [
-                          Text(
-                            'Find a moment of calm.',
-                            style: TextStyle(
-                              fontSize: 20.sp,
-                              fontWeight: FontWeight.w800,
-                              color: Colors.white,
-                            ),
-                          ),
-                          SizedBox(height: 4.h),
-                          Text(
-                            'Live and recorded guided meditation',
-                            style: TextStyle(
-                              fontSize: 12.sp,
-                              color: Colors.white70,
-                            ),
-                          ),
-                          SizedBox(height: 10.h),
-                          ElevatedButton(
-                            onPressed: () {
-                              Navigator.of(context).pushNamed(
-                                MyMeditationSessionsScreen.routeName,
-                              );
-                            },
-                            style: ElevatedButton.styleFrom(
-                              backgroundColor: Colors.white,
-                              foregroundColor: ZemyoraColors.headingDark,
-                              elevation: 0,
-                              shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(20.r),
-                              ),
-                            ),
-                            child: Text(
-                              'My meditation',
-                              style: TextStyle(
-                                fontSize: 12.sp,
-                                fontWeight: FontWeight.w700,
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                    SizedBox(height: 18.h),
-                    const ZemyoraSectionTitle(title: 'Choose your practice'),
-                    SizedBox(height: 10.h),
-                    Row(
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      value: SystemUiOverlayStyle.dark.copyWith(
+        statusBarColor: Colors.transparent,
+        systemNavigationBarColor: Colors.transparent,
+      ),
+      child: Scaffold(
+        backgroundColor: Colors.transparent,
+        body: ZemyoraBackground(
+          child: SafeArea(
+            top: false,
+            child: SingleChildScrollView(
+              physics: const BouncingScrollPhysics(),
+              padding: EdgeInsets.fromLTRB(20.w, 30.spMin, 20.w, 28.h),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  // Top header bar
+                  SizedBox(
+                    height: 42.h,
+                    child: Stack(
+                      alignment: Alignment.center,
                       children: [
-                        Expanded(
-                          child: ZemyoraCard(
-                            onTap: () {
-                              Navigator.of(context)
-                                  .pushNamed(LiveMeditationScreen.routeName);
-                            },
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Icon(
-                                  Icons.videocam_outlined,
-                                  color: ZemyoraColors.forestGreen,
-                                  size: 24.sp,
+                        Align(
+                          alignment: Alignment.centerLeft,
+                          child: Material(
+                            color: Colors.white.withValues(alpha: 0.94),
+                            shape: const CircleBorder(),
+                            child: InkWell(
+                              onTap: () => Navigator.maybePop(context),
+                              customBorder: const CircleBorder(),
+                              child: SizedBox(
+                                width: 40.w,
+                                height: 40.w,
+                                child: Icon(
+                                  Icons.arrow_back_rounded,
+                                  size: 20.sp,
+                                  color: ZemyoraColors.headingDark,
                                 ),
-                                SizedBox(height: 8.h),
-                                Text(
-                                  'Live meditation',
-                                  style: TextStyle(
-                                    fontSize: 14.sp,
-                                    fontWeight: FontWeight.w700,
-                                    color: ZemyoraColors.headingDark,
-                                  ),
-                                ),
-                                Text(
-                                  'Guided sessions',
-                                  style: TextStyle(
-                                    fontSize: 11.5.sp,
-                                    color: ZemyoraColors.mutedText,
-                                  ),
-                                ),
-                              ],
+                              ),
                             ),
                           ),
                         ),
-                        SizedBox(width: 12.w),
-                        Expanded(
-                          child: ZemyoraCard(
-                            onTap: () {
-                              Navigator.of(context).pushNamed(
-                                RecordedMeditationScreen.routeName,
-                              );
-                            },
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Icon(
-                                  Icons.play_circle_outline_rounded,
-                                  color: ZemyoraColors.forestGreen,
-                                  size: 24.sp,
-                                ),
-                                SizedBox(height: 8.h),
-                                Text(
-                                  'Recorded sessions',
-                                  style: TextStyle(
-                                    fontSize: 14.sp,
-                                    fontWeight: FontWeight.w700,
-                                    color: ZemyoraColors.headingDark,
-                                  ),
-                                ),
-                                Text(
-                                  'Anytime meditation',
-                                  style: TextStyle(
-                                    fontSize: 11.5.sp,
-                                    color: ZemyoraColors.mutedText,
-                                  ),
-                                ),
-                              ],
-                            ),
+                        Text(
+                          'Meditation',
+                          style: TextStyle(
+                            fontSize: 17.sp,
+                            fontWeight: FontWeight.w700,
+                            color: ZemyoraColors.headingDark,
                           ),
                         ),
                       ],
                     ),
-                    SizedBox(height: 18.h),
-                    ZemyoraSectionTitle(
-                      title: 'Your next session',
-                      trailing: TextButton(
-                        onPressed: () {
+                  ),
+                  SizedBox(height: 18.h),
+
+                  // Hero banner with floating dark green caption card
+                  ClipRRect(
+                    borderRadius: BorderRadius.circular(24.r),
+                    child: SizedBox(
+                      width: double.infinity,
+                      height: 228.h,
+                      child: Stack(
+                        fit: StackFit.expand,
+                        children: [
+                          Image.asset(
+                            'assets/images/get_started_hero.jpg',
+                            fit: BoxFit.cover,
+                            alignment: const Alignment(0, -0.35),
+                          ),
+                          Positioned(
+                            left: 10.w,
+                            right: 10.w,
+                            bottom: 10.h,
+                            child: Container(
+                              padding: EdgeInsets.fromLTRB(
+                                14.w,
+                                12.h,
+                                12.w,
+                                12.h,
+                              ),
+                              decoration: BoxDecoration(
+                                color: const Color(0xFF284132)
+                                    .withValues(alpha: 0.94),
+                                borderRadius: BorderRadius.circular(18.r),
+                              ),
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  Text(
+                                    'Find a moment of calm.',
+                                    style: TextStyle(
+                                      fontSize: 18.sp,
+                                      fontWeight: FontWeight.w800,
+                                      color: Colors.white,
+                                      letterSpacing: -0.3,
+                                    ),
+                                  ),
+                                  SizedBox(height: 8.h),
+                                  Row(
+                                    children: [
+                                      Expanded(
+                                        child: Text(
+                                          'Live and recorded guided meditation',
+                                          style: TextStyle(
+                                            fontSize: 11.sp,
+                                            fontWeight: FontWeight.w400,
+                                            color: Colors.white
+                                                .withValues(alpha: 0.84),
+                                          ),
+                                        ),
+                                      ),
+                                      SizedBox(width: 8.w),
+                                      Material(
+                                        color: const Color(0xFFEEF3DF),
+                                        borderRadius:
+                                            BorderRadius.circular(20.r),
+                                        child: InkWell(
+                                          onTap: () {
+                                            Navigator.of(context).pushNamed(
+                                              MyMeditationSessionsScreen
+                                                  .routeName,
+                                            );
+                                          },
+                                          borderRadius:
+                                              BorderRadius.circular(20.r),
+                                          child: Padding(
+                                            padding: EdgeInsets.symmetric(
+                                              horizontal: 14.w,
+                                              vertical: 6.h,
+                                            ),
+                                            child: Text(
+                                              'My Meditation',
+                                              style: TextStyle(
+                                                fontSize: 11.sp,
+                                                fontWeight: FontWeight.w700,
+                                                color:
+                                                    ZemyoraColors.headingDark,
+                                              ),
+                                            ),
+                                          ),
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                  SizedBox(height: 22.h),
+
+                  // Choose your practice
+                  Text(
+                    'Choose your practice',
+                    style: TextStyle(
+                      fontSize: 16.sp,
+                      fontWeight: FontWeight.w800,
+                      color: ZemyoraColors.headingDark,
+                    ),
+                  ),
+                  SizedBox(height: 12.h),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: _PracticeOptionCard(
+                          icon: Icons.calendar_today_outlined,
+                          title: 'Live meditation',
+                          subtitle: 'Guided sessions',
+                          onTap: () {
+                            Navigator.of(context)
+                                .pushNamed(LiveMeditationScreen.routeName);
+                          },
+                        ),
+                      ),
+                      SizedBox(width: 12.w),
+                      Expanded(
+                        child: _PracticeOptionCard(
+                          icon: Icons.play_arrow_outlined,
+                          title: 'Recorded sessions',
+                          subtitle: 'Anytime meditation',
+                          onTap: () {
+                            Navigator.of(context)
+                                .pushNamed(RecordedMeditationScreen.routeName);
+                          },
+                        ),
+                      ),
+                    ],
+                  ),
+                  SizedBox(height: 22.h),
+
+                  // Your next session
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Text(
+                        'Your next session',
+                        style: TextStyle(
+                          fontSize: 16.sp,
+                          fontWeight: FontWeight.w800,
+                          color: ZemyoraColors.headingDark,
+                        ),
+                      ),
+                      GestureDetector(
+                        onTap: () {
                           Navigator.of(context)
                               .pushNamed(MyMeditationSessionsScreen.routeName);
                         },
-                        child: const Text('My sessions'),
+                        behavior: HitTestBehavior.opaque,
+                        child: Padding(
+                          padding: EdgeInsets.symmetric(vertical: 4.h),
+                          child: Text(
+                            'My sessions',
+                            style: TextStyle(
+                              fontSize: 12.sp,
+                              fontWeight: FontWeight.w700,
+                              color: ZemyoraColors.forestGreen,
+                            ),
+                          ),
+                        ),
                       ),
+                    ],
+                  ),
+                  SizedBox(height: 12.h),
+                  _FrostedMeditationCard(
+                    onTap: () {
+                      Navigator.of(context).pushNamed(
+                        MeditationSessionDetailsScreen.routeName,
+                        arguments: nextSession,
+                      );
+                    },
+                    child: Row(
+                      children: [
+                        ClipRRect(
+                          borderRadius: BorderRadius.circular(16.r),
+                          child: Image.asset(
+                            'assets/images/yoga_lotus_seated.jpg',
+                            width: 86.w,
+                            height: 86.w,
+                            fit: BoxFit.cover,
+                          ),
+                        ),
+                        SizedBox(width: 14.w),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                nextSession.title,
+                                style: TextStyle(
+                                  fontSize: 15.sp,
+                                  fontWeight: FontWeight.w700,
+                                  color: ZemyoraColors.headingDark,
+                                ),
+                              ),
+                              SizedBox(height: 4.h),
+                              Text(
+                                '${nextSession.instructor} · ${nextSession.durationLabel}',
+                                style: TextStyle(
+                                  fontSize: 12.sp,
+                                  color: ZemyoraColors.mutedText,
+                                ),
+                              ),
+                              SizedBox(height: 6.h),
+                              Text(
+                                '$compactDate · ${nextSession.timeLabel}',
+                                style: TextStyle(
+                                  fontSize: 12.sp,
+                                  fontWeight: FontWeight.w700,
+                                  color: ZemyoraColors.headingDark,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ],
                     ),
-                    ZemyoraCard(
+                  ),
+                  SizedBox(height: 22.h),
+
+                  // Recommended for you
+                  Text(
+                    'Recommended for you',
+                    style: TextStyle(
+                      fontSize: 16.sp,
+                      fontWeight: FontWeight.w800,
+                      color: ZemyoraColors.headingDark,
+                    ),
+                  ),
+                  SizedBox(height: 12.h),
+                  _FrostedMeditationCard(
+                    onTap: () {
+                      Navigator.of(context).pushNamed(
+                        MeditationRecordingDetailsScreen.routeName,
+                        arguments: recommended,
+                      );
+                    },
+                    child: Row(
+                      children: [
+                        ClipRRect(
+                          borderRadius: BorderRadius.circular(14.r),
+                          child: Image.asset(
+                            'assets/images/yoga_lotus_seated.jpg',
+                            width: 78.w,
+                            height: 62.h,
+                            fit: BoxFit.cover,
+                          ),
+                        ),
+                        SizedBox(width: 14.w),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                recommended.title,
+                                style: TextStyle(
+                                  fontSize: 14.5.sp,
+                                  fontWeight: FontWeight.w700,
+                                  color: ZemyoraColors.headingDark,
+                                ),
+                              ),
+                              SizedBox(height: 4.h),
+                              Text(
+                                '${recommended.durationLabel} · Recorded meditation',
+                                style: TextStyle(
+                                  fontSize: 11.5.sp,
+                                  color: ZemyoraColors.mutedText,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                        SizedBox(width: 8.w),
+                        Container(
+                          width: 38.w,
+                          height: 38.w,
+                          decoration: BoxDecoration(
+                            shape: BoxShape.circle,
+                            color: Colors.white.withValues(alpha: 0.94),
+                            border: Border.all(
+                              color: const Color(0xFFE6EBE0),
+                              width: 1,
+                            ),
+                          ),
+                          alignment: Alignment.center,
+                          child: Icon(
+                            Icons.play_arrow_outlined,
+                            size: 20.sp,
+                            color: ZemyoraColors.headingDark,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  SizedBox(height: 22.h),
+
+                  // Viewing history link
+                  Center(
+                    child: GestureDetector(
                       onTap: () {
                         Navigator.of(context).pushNamed(
-                          MeditationSessionDetailsScreen.routeName,
-                          arguments: nextSession,
+                          MeditationViewingHistoryScreen.routeName,
                         );
                       },
-                      child: Row(
-                        children: [
-                          Container(
-                            width: 48.w,
-                            height: 48.w,
-                            decoration: BoxDecoration(
-                              color: const Color(0xFFE9EEDF),
-                              borderRadius: BorderRadius.circular(12.r),
-                            ),
-                            child: Icon(
-                              Icons.spa_rounded,
-                              color: ZemyoraColors.forestGreen,
-                              size: 24.sp,
-                            ),
-                          ),
-                          SizedBox(width: 12.w),
-                          Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(
-                                  nextSession.title,
-                                  style: TextStyle(
-                                    fontSize: 14.5.sp,
-                                    fontWeight: FontWeight.w700,
-                                    color: ZemyoraColors.headingDark,
-                                  ),
-                                ),
-                                Text(
-                                  '${nextSession.instructor} • ${nextSession.dateLabel}',
-                                  style: TextStyle(
-                                    fontSize: 12.sp,
-                                    color: ZemyoraColors.mutedText,
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                          const Icon(Icons.chevron_right_rounded),
-                        ],
-                      ),
-                    ),
-                    SizedBox(height: 18.h),
-                    const ZemyoraSectionTitle(title: 'Recommended for you'),
-                    SizedBox(height: 8.h),
-                    ZemyoraCard(
-                      onTap: () {
-                        Navigator.of(context).pushNamed(
-                          MeditationRecordingDetailsScreen.routeName,
-                          arguments: recommended,
-                        );
-                      },
-                      child: Row(
-                        children: [
-                          Container(
-                            width: 48.w,
-                            height: 48.w,
-                            decoration: BoxDecoration(
-                              color: const Color(0xFFE9EEDF),
-                              borderRadius: BorderRadius.circular(12.r),
-                            ),
-                            child: Icon(
-                              Icons.play_arrow_rounded,
-                              color: ZemyoraColors.forestGreen,
-                              size: 26.sp,
-                            ),
-                          ),
-                          SizedBox(width: 12.w),
-                          Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(
-                                  recommended.title,
-                                  style: TextStyle(
-                                    fontSize: 14.5.sp,
-                                    fontWeight: FontWeight.w700,
-                                    color: ZemyoraColors.headingDark,
-                                  ),
-                                ),
-                                Text(
-                                  '${recommended.durationLabel} • ${recommended.category}',
-                                  style: TextStyle(
-                                    fontSize: 12.sp,
-                                    color: ZemyoraColors.mutedText,
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                          const Icon(Icons.play_circle_outline_rounded),
-                        ],
-                      ),
-                    ),
-                    SizedBox(height: 12.h),
-                    Center(
-                      child: TextButton(
-                        onPressed: () {
-                          Navigator.of(context).pushNamed(
-                            MeditationViewingHistoryScreen.routeName,
-                          );
-                        },
+                      behavior: HitTestBehavior.opaque,
+                      child: Padding(
+                        padding: EdgeInsets.symmetric(
+                          horizontal: 14.w,
+                          vertical: 6.h,
+                        ),
                         child: Text(
                           'Viewing history',
                           style: TextStyle(
-                            fontSize: 13.sp,
+                            fontSize: 12.5.sp,
                             fontWeight: FontWeight.w700,
                             color: ZemyoraColors.forestGreen,
                           ),
                         ),
                       ),
                     ),
-                  ],
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _PracticeOptionCard extends StatelessWidget {
+  final IconData icon;
+  final String title;
+  final String subtitle;
+  final VoidCallback onTap;
+
+  const _PracticeOptionCard({
+    required this.icon,
+    required this.title,
+    required this.subtitle,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Material(
+      color: const Color(0xFFFAF9F4).withValues(alpha: 0.90),
+      borderRadius: BorderRadius.circular(20.r),
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(20.r),
+        child: Container(
+          padding: EdgeInsets.all(15.w),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(20.r),
+            border: Border.all(
+              color: Colors.white.withValues(alpha: 0.92),
+              width: 1.1,
+            ),
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Container(
+                width: 36.w,
+                height: 36.w,
+                decoration: const BoxDecoration(
+                  shape: BoxShape.circle,
+                  color: Color(0xFFE2ECD6),
+                ),
+                alignment: Alignment.center,
+                child: Icon(
+                  icon,
+                  color: ZemyoraColors.forestGreen,
+                  size: 18.sp,
+                ),
+              ),
+              SizedBox(height: 14.h),
+              Text(
+                title,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                  fontSize: 13.5.sp,
+                  fontWeight: FontWeight.w700,
+                  color: ZemyoraColors.headingDark,
+                ),
+              ),
+              SizedBox(height: 3.h),
+              Text(
+                subtitle,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                  fontSize: 11.5.sp,
+                  color: ZemyoraColors.mutedText,
                 ),
               ),
             ],
           ),
+        ),
+      ),
+    );
+  }
+}
+
+class _FrostedMeditationCard extends StatelessWidget {
+  final Widget child;
+  final VoidCallback onTap;
+
+  const _FrostedMeditationCard({
+    required this.child,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Material(
+      color: const Color(0xFFFAF9F4).withValues(alpha: 0.90),
+      borderRadius: BorderRadius.circular(22.r),
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(22.r),
+        child: Container(
+          width: double.infinity,
+          padding: EdgeInsets.all(14.w),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(22.r),
+            border: Border.all(
+              color: Colors.white.withValues(alpha: 0.92),
+              width: 1.1,
+            ),
+          ),
+          child: child,
         ),
       ),
     );

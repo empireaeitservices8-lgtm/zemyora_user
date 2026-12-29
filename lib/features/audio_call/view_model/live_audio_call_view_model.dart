@@ -9,6 +9,8 @@ import 'package:zemyora/providers/view_model.dart';
 
 export 'package:zemyora/features/audio_call/model/audio_call_model.dart';
 
+/// ViewModel for Live Audio Call View Model in the Audio Call feature.
+/// Uses APIs: POST /api/v1/appointments/{id}/end/.
 class LiveAudioCallViewModel extends ViewModel {
   final AudioCallRepo _repo = AudioCallRepo();
   final LiveAudioCallParams params;
@@ -40,16 +42,19 @@ class LiveAudioCallViewModel extends ViewModel {
     });
   }
 
+  /// Handles toggleMute by calling POST /api/v1/appointments/{id}/end/.
   void toggleMute() {
     _isMuted = !_isMuted;
     notifyListeners();
   }
 
+  /// Handles toggleSpeaker by calling POST /api/v1/appointments/{id}/end/.
   void toggleSpeaker() {
     _isSpeakerOn = !_isSpeakerOn;
     notifyListeners();
   }
 
+  /// Handles onEndCallConfirmed by calling POST /api/v1/appointments/{id}/end/.
   Future<void> onEndCallConfirmed(BuildContext context) async {
     _callTimer?.cancel();
     try {

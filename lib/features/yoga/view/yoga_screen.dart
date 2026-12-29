@@ -7,6 +7,7 @@ import 'package:zemyora/features/yoga/view_model/yoga_view_model.dart';
 import 'package:zemyora/widgets/zemyora_background.dart';
 import 'package:zemyora/widgets/zemyora_logo.dart';
 
+/// UI screen for Yoga Screen in the Yoga feature.
 class YogaScreen extends StatefulWidget {
   const YogaScreen({super.key});
 
@@ -29,6 +30,7 @@ class _YogaScreenState extends State<YogaScreen> {
     super.dispose();
   }
 
+  /// Performs open session details action.
   void _openSessionDetails(BuildContext context, YogaSessionItem session) {
     showModalBottomSheet<void>(
       context: context,

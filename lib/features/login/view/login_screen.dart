@@ -65,7 +65,8 @@ class _LoginScreenState extends State<LoginScreen> {
                                   _TopBar(
                                     onBack: () => Navigator.maybePop(context),
                                   ),
-                                  SizedBox(height: 28.h),
+                                  const Spacer(),
+                                  SizedBox(height: 16.h),
                                   Text(
                                     'Welcome back.',
                                     style: TextStyle(

@@ -24,6 +24,7 @@ class HomeViewModel extends ViewModel {
 
   String get greeting => _greeting;
   String get userName => _userName;
+  int get unreadNotificationsCount => _unreadNotifications;
   bool get hasUnreadNotifications => _unreadNotifications > 0;
   bool get isLoadingDashboard => _isLoadingDashboard;
   String? get errorMessage => _errorMessage;

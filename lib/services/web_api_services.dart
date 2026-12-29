@@ -21,13 +21,13 @@ class WebAPIService with WebAPIMixin, MixinAPIProvider {
   static final WebAPIService _instance = WebAPIService._initialise();
 
   WebAPIService._initialise()
-    : _dio = Dio(
-        BaseOptions(
-          baseUrl: UrlHelpers.baseURL,
-          // connectTimeout: 5000, receiveTimeout: 3000,
-          headers: {"accept": "application/json"},
-        ),
-      ) {
+      : _dio = Dio(
+          BaseOptions(
+            baseUrl: UrlHelpers.baseURL,
+            // connectTimeout: 5000, receiveTimeout: 3000,
+            headers: {"accept": "application/json"},
+          ),
+        ) {
     _dio.interceptors.add(_AuthTokenInterceptor(_dio));
     if (kDebugMode) {
       dio.interceptors.add(_ApiDeveloperLogInterceptor());
@@ -114,23 +114,21 @@ class WebAPIService with WebAPIMixin, MixinAPIProvider {
         .then(validateResStatusData)
         .then(converter)
         .then((value) {
-          onSuccess?.call(value);
-          return value;
-        })
-        .catchError((ex) {
-          onDioError(
-            ex,
-            'setRegistrationVerifyOTP',
-            apiFunction: functionToRefresh,
-          );
-          throw ex;
-        }, test: (ex) => ex is DioException)
-        .handleAPIException(
-          handleAPIException: handleAPIException,
-          onShowError: (msg) {
-            onError?.call(msg);
-          },
-        );
+      onSuccess?.call(value);
+      return value;
+    }).catchError((ex) {
+      onDioError(
+        ex,
+        'setRegistrationVerifyOTP',
+        apiFunction: functionToRefresh,
+      );
+      throw ex;
+    }, test: (ex) => ex is DioException).handleAPIException(
+      handleAPIException: handleAPIException,
+      onShowError: (msg) {
+        onError?.call(msg);
+      },
+    );
   }
 }
 

@@ -62,7 +62,7 @@ dependencies:
   internet_connection_checker: ^3.0.1
   responsive_framework: ^1.5.1
   flutter_screenutil: ^5.9.3
-  adaptive_theme: ^3.7.2
+  adaptive_theme: 3.7.2
 
 dev_dependencies:
   flutter_test:

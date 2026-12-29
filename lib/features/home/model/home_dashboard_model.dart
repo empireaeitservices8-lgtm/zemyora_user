@@ -75,7 +75,9 @@ class HomeDashboardModel {
     final unread = data['unread_notifications_count'] ??
         data['unread_notifications'] ??
         0;
-    final unreadCount = unread is num ? unread.toInt() : 0;
+    final unreadCount = unread is num
+        ? unread.toInt()
+        : int.tryParse(unread.toString()) ?? 0;
 
     final routineRaw = data['daily_routine'] ??
         data['today_routine'] ??

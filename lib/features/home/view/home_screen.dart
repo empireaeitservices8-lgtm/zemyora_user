@@ -6,6 +6,7 @@ import 'package:zemyora/features/my_appointments/view/my_appointments_screen.dar
 import 'package:zemyora/features/my_appointments/view/prescription_screen.dart';
 import 'package:zemyora/features/my_appointments/view_model/my_appointments_view_model.dart';
 import 'package:zemyora/features/home/view_model/home_view_model.dart';
+import 'package:zemyora/features/profile/view/notifications_screen.dart';
 import 'package:zemyora/widgets/zemyora_background.dart';
 import 'package:zemyora/widgets/zemyora_logo.dart';
 
@@ -60,8 +61,14 @@ class _HomeScreenState extends State<HomeScreen> {
                       // Header row: Logo + Bell + Avatar
                       _HomeTopHeader(
                         initials: vm.userInitials,
-                        hasUnread: vm.hasUnreadNotifications,
-                        onNotificationTap: vm.clearNotificationBadge,
+                        unreadCount: vm.unreadNotificationsCount,
+                        onNotificationTap: () {
+                          vm.clearNotificationBadge();
+                          Navigator.pushNamed(
+                            context,
+                            NotificationsScreen.routeName,
+                          );
+                        },
                         onProfileTap: () => widget.onSwitchTab?.call(4),
                       ),
                       SizedBox(height: 18.h),
@@ -270,13 +277,13 @@ class _HomeScreenState extends State<HomeScreen> {
 
 class _HomeTopHeader extends StatelessWidget {
   final String initials;
-  final bool hasUnread;
+  final int unreadCount;
   final VoidCallback onNotificationTap;
   final VoidCallback onProfileTap;
 
   const _HomeTopHeader({
     required this.initials,
-    required this.hasUnread,
+    required this.unreadCount,
     required this.onNotificationTap,
     required this.onProfileTap,
   });
@@ -323,16 +330,32 @@ class _HomeTopHeader extends StatelessWidget {
                   color: ZemyoraColors.headingDark,
                 ),
               ),
-              if (hasUnread)
+              if (unreadCount > 0)
                 Positioned(
-                  top: 6.h,
-                  right: 7.w,
+                  top: -2.h,
+                  right: -2.w,
                   child: Container(
-                    width: 8.w,
-                    height: 8.w,
+                    padding: EdgeInsets.symmetric(
+                      horizontal: 5.w,
+                      vertical: 1.h,
+                    ),
+                    constraints: BoxConstraints(
+                      minWidth: 16.w,
+                      minHeight: 16.w,
+                    ),
                     decoration: const BoxDecoration(
-                      shape: BoxShape.circle,
+                      shape: BoxShape.rectangle,
+                      borderRadius: BorderRadius.all(Radius.circular(10)),
                       color: Color(0xFFD9822B),
+                    ),
+                    alignment: Alignment.center,
+                    child: Text(
+                      unreadCount > 99 ? '99+' : '$unreadCount',
+                      style: TextStyle(
+                        fontSize: 9.5.sp,
+                        fontWeight: FontWeight.w800,
+                        color: Colors.white,
+                      ),
                     ),
                   ),
                 ),

@@ -6,7 +6,9 @@ import 'package:provider/provider.dart';
 import 'package:zemyora/features/doc/view/doc_screen.dart';
 import 'package:zemyora/features/home/view/home_screen.dart';
 import 'package:zemyora/features/main_page/view_model/main_page_view_model.dart';
-import 'package:zemyora/widgets/zemyora_background.dart';
+import 'package:zemyora/features/profile/view/profile_screen.dart';
+import 'package:zemyora/features/wellness/view/wellness_screen.dart';
+import 'package:zemyora/features/yoga/view/yoga_dashboard_screen.dart';
 import 'package:zemyora/widgets/zemyora_logo.dart';
 
 class MainPageScreen extends StatefulWidget {
@@ -55,21 +57,9 @@ class _MainPageScreenState extends State<MainPageScreen> {
                     onSwitchTab: vm.setTab,
                     isActive: vm.currentIndex == 1,
                   ),
-                  const _PlaceholderTab(
-                    title: 'Yoga',
-                    subtitle: 'Live & recorded mindful movement classes',
-                    icon: Icons.self_improvement_rounded,
-                  ),
-                  const _PlaceholderTab(
-                    title: 'Wellness',
-                    subtitle: 'Your personalised daily Ayurveda rituals',
-                    icon: Icons.favorite_border_rounded,
-                  ),
-                  const _PlaceholderTab(
-                    title: 'Profile',
-                    subtitle: 'Manage your health records & preferences',
-                    icon: Icons.person_outline_rounded,
-                  ),
+                  const YogaDashboardScreen(),
+                  const WellnessScreen(),
+                  ProfileScreen(onSwitchTab: vm.setTab),
                 ],
               ),
               bottomNavigationBar: _ZemyoraBottomNavBar(
@@ -229,94 +219,4 @@ class _NavItemData {
     this.activeIcon,
     this.svgAsset,
   });
-}
-
-class _PlaceholderTab extends StatelessWidget {
-  final String title;
-  final String subtitle;
-  final IconData? icon;
-  final String? svgAsset;
-
-  const _PlaceholderTab({
-    required this.title,
-    required this.subtitle,
-    this.icon,
-    this.svgAsset,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return ZemyoraBackground(
-      child: SafeArea(
-        top: false,
-        child: Padding(
-          padding: EdgeInsets.symmetric(horizontal: 24.w),
-          child: Column(
-            children: [
-              SizedBox(height: 25.h),
-              Row(
-                children: [
-                  ZemyoraLogoMark(size: 28.w),
-                  SizedBox(width: 8.w),
-                  Text(
-                    'Zemyora',
-                    style: TextStyle(
-                      fontSize: 19.sp,
-                      fontWeight: FontWeight.w700,
-                      color: ZemyoraColors.forestGreen,
-                    ),
-                  ),
-                ],
-              ),
-              const Spacer(),
-              Container(
-                width: 72.w,
-                height: 72.w,
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  color: ZemyoraColors.sageRing.withValues(alpha: 0.7),
-                ),
-                alignment: Alignment.center,
-                child: svgAsset != null
-                    ? SvgPicture.asset(
-                        svgAsset!,
-                        width: 32.sp,
-                        height: 32.sp,
-                        colorFilter: const ColorFilter.mode(
-                          ZemyoraColors.forestGreen,
-                          BlendMode.srcIn,
-                        ),
-                      )
-                    : Icon(
-                        icon,
-                        size: 32.sp,
-                        color: ZemyoraColors.forestGreen,
-                      ),
-              ),
-              SizedBox(height: 16.h),
-              Text(
-                title,
-                style: TextStyle(
-                  fontSize: 22.sp,
-                  fontWeight: FontWeight.w800,
-                  color: ZemyoraColors.headingDark,
-                ),
-              ),
-              SizedBox(height: 6.h),
-              Text(
-                subtitle,
-                textAlign: TextAlign.center,
-                style: TextStyle(
-                  fontSize: 13.5.sp,
-                  color: ZemyoraColors.mutedText,
-                ),
-              ),
-              const Spacer(),
-              SizedBox(height: 80.h),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
 }

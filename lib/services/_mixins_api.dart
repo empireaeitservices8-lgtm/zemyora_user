@@ -123,6 +123,7 @@ mixin WebAPIMixin {
         break;
 
       case DioExceptionType.badCertificate:
+      case DioExceptionType.transformTimeout:
         break;
     }
     throw APIException(

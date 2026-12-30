@@ -34,6 +34,7 @@ class WaitingForDoctorViewModel extends ViewModel {
         appointment: params.appointment,
         initialMicOn: params.initialMicOn,
         initialCameraOn: params.initialCameraOn,
+        agoraSession: params.agoraSession,
       ),
     );
   }

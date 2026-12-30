@@ -2,10 +2,12 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:zemyora/features/doc/view/doc_screen.dart';
+import 'package:zemyora/features/wellness/model/prakriti_model.dart';
 import 'package:zemyora/widgets/zemyora_background.dart';
 import 'package:zemyora/widgets/zemyora_logo.dart';
 
 /// UI screen for Prakriti Assessment Result Screen in the Wellness & Prakriti feature.
+/// Displays the computed Prakriti result returned by POST /api/v1/health-records/prakriti/assessments/.
 class PrakritiAssessmentResultScreen extends StatelessWidget {
   static const String routeName = '/prakriti-assessment-result';
 
@@ -14,6 +16,12 @@ class PrakritiAssessmentResultScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final bottomInset = MediaQuery.of(context).padding.bottom;
+    final arg = ModalRoute.of(context)?.settings.arguments;
+    final result = arg is PrakritiAssessmentResultModel ? arg : null;
+    final prakritiLabel = result?.displayPrakriti ?? 'Vata–Pitta';
+    final summaryText = (result != null && result.summary.isNotEmpty)
+        ? result.summary
+        : 'Discuss the result with your Ayurveda doctor.';
 
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: SystemUiOverlayStyle.dark.copyWith(
@@ -147,7 +155,7 @@ class PrakritiAssessmentResultScreen extends StatelessWidget {
                         ),
                         SizedBox(height: 8.h),
                         Text(
-                          'Vata–Pitta',
+                          prakritiLabel,
                           style: TextStyle(
                             fontSize: 25.sp,
                             fontWeight: FontWeight.w800,
@@ -165,7 +173,7 @@ class PrakritiAssessmentResultScreen extends StatelessWidget {
                         ),
                         SizedBox(height: 16.h),
                         Text(
-                          'Discuss the result with your Ayurveda doctor.',
+                          summaryText,
                           textAlign: TextAlign.center,
                           style: TextStyle(
                             fontSize: 11.sp,

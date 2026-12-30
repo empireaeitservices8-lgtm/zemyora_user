@@ -1,19 +1,93 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:zemyora/features/wellness/model/daily_practice_model.dart';
+import 'package:zemyora/features/wellness/model/weekly_report_model.dart';
+import 'package:zemyora/features/wellness/repo/wellness_repo.dart';
 import 'package:zemyora/features/wellness/view/programme_progress_screen.dart';
+import 'package:zemyora/utils/api_helper.dart';
 import 'package:zemyora/widgets/zemyora_background.dart';
+import 'package:zemyora/widgets/zemyora_loader.dart';
 import 'package:zemyora/widgets/zemyora_logo.dart';
 
 /// UI screen for Weekly Wellness Report Screen in the Wellness & Prakriti feature.
-class WeeklyWellnessReportScreen extends StatelessWidget {
+/// Uses APIs: GET /api/v1/wellness/weekly-reports/, GET /api/v1/wellness/daily-practice/, GET /api/v1/wellness/progress-logs/.
+class WeeklyWellnessReportScreen extends StatefulWidget {
   static const String routeName = '/weekly-wellness-report';
 
   const WeeklyWellnessReportScreen({super.key});
 
   @override
+  State<WeeklyWellnessReportScreen> createState() =>
+      _WeeklyWellnessReportScreenState();
+}
+
+class _WeeklyWellnessReportScreenState
+    extends State<WeeklyWellnessReportScreen> {
+  final WellnessRepo _repo = WellnessRepo();
+  WeeklyWellnessReportModel? _report;
+  DailyPracticeResponseModel? _practiceData;
+  int _weightEntriesCount = 0;
+  bool _isLoading = true;
+  String? _errorMessage;
+
+  @override
+  void initState() {
+    super.initState();
+    _loadReport();
+  }
+
+  /// Loads weekly wellness report from GET /api/v1/wellness/weekly-reports/ along with supporting stats.
+  Future<void> _loadReport() async {
+    setState(() {
+      _isLoading = true;
+      _errorMessage = null;
+    });
+    try {
+      List<WeeklyWellnessReportModel> reports = [];
+      DailyPracticeResponseModel? practice;
+      int weightCount = 0;
+
+      await Future.wait([
+        _repo.getWeeklyReports().then((v) => reports = v),
+        _repo
+            .getDailyPractice()
+            .then((v) => practice = v)
+            .catchError((_) {}),
+        _repo.getProgressLogs().then((logs) {
+          weightCount = logs.where((l) => l.weightKg != null).length;
+        }).catchError((_) {}),
+      ]);
+
+      if (!mounted) return;
+      setState(() {
+        _report = reports.isNotEmpty ? reports.first : null;
+        _practiceData = practice;
+        _weightEntriesCount = weightCount;
+      });
+    } catch (e) {
+      if (!mounted) return;
+      setState(() {
+        _errorMessage = ApiHelper.extractError(
+          e,
+          fallback: 'Unable to load weekly wellness report.',
+        );
+      });
+    } finally {
+      if (mounted) setState(() => _isLoading = false);
+    }
+  }
+
+  @override
   Widget build(BuildContext context) {
     final bottomInset = MediaQuery.of(context).padding.bottom;
+    final report = _report;
+    final progress = _practiceData?.progress;
+    final completionPct =
+        report?.routineCompletionPercent ?? progress?.progressPercent ?? 0;
+    final completedDays = progress?.completedDays ?? 0;
+    final totalDays = progress?.totalDays ?? 7;
+    final practiceMinutes = progress?.totalPracticeMinutes ?? 0;
 
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: SystemUiOverlayStyle.dark.copyWith(
@@ -22,18 +96,26 @@ class WeeklyWellnessReportScreen extends StatelessWidget {
       ),
       child: Scaffold(
         backgroundColor: Colors.transparent,
-        body: ZemyoraBackground(
-          child: SafeArea(
-            top: false,
-            child: Column(
-              children: [
-                Expanded(
-                  child: SingleChildScrollView(
-                    physics: const BouncingScrollPhysics(),
-                    padding: EdgeInsets.fromLTRB(20.w, 30.spMin, 20.w, 20.h),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
+        body: ZemyoraLoadingOverlay(
+          isLoading: _isLoading,
+          child: ZemyoraBackground(
+            child: SafeArea(
+              top: false,
+              child: Column(
+                children: [
+                  Expanded(
+                    child: RefreshIndicator(
+                      color: ZemyoraColors.forestGreen,
+                      onRefresh: _loadReport,
+                      child: SingleChildScrollView(
+                        physics: const AlwaysScrollableScrollPhysics(
+                          parent: BouncingScrollPhysics(),
+                        ),
+                        padding:
+                            EdgeInsets.fromLTRB(20.w, 30.spMin, 20.w, 20.h),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
                         // Top bar
                         SizedBox(
                           height: 42.h,
@@ -84,13 +166,53 @@ class WeeklyWellnessReportScreen extends StatelessWidget {
                         ),
                         SizedBox(height: 4.h),
                         Text(
-                          '20 – 26 December 2026',
+                          report?.formattedDateRange ?? 'This week',
                           style: TextStyle(
                             fontSize: 11.5.sp,
                             color: ZemyoraColors.mutedText,
                           ),
                         ),
                         SizedBox(height: 18.h),
+
+                        if (_errorMessage != null && report == null) ...[
+                          Container(
+                            width: double.infinity,
+                            padding: EdgeInsets.all(18.w),
+                            decoration: BoxDecoration(
+                              color: const Color(0xFFFAF9F4)
+                                  .withValues(alpha: 0.90),
+                              borderRadius: BorderRadius.circular(22.r),
+                              border: Border.all(
+                                color: Colors.white.withValues(alpha: 0.92),
+                                width: 1.1,
+                              ),
+                            ),
+                            child: Column(
+                              children: [
+                                Text(
+                                  _errorMessage!,
+                                  textAlign: TextAlign.center,
+                                  style: TextStyle(
+                                    fontSize: 13.sp,
+                                    color: ZemyoraColors.headingDark,
+                                  ),
+                                ),
+                                SizedBox(height: 8.h),
+                                TextButton(
+                                  onPressed: _loadReport,
+                                  child: const Text(
+                                    'Retry',
+                                    style: TextStyle(
+                                      color: ZemyoraColors.forestGreen,
+                                      fontWeight: FontWeight.w700,
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                          SizedBox(height: 16.h),
+                        ],
 
                         // Programme activity card
                         Container(
@@ -108,13 +230,27 @@ class WeeklyWellnessReportScreen extends StatelessWidget {
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              Text(
-                                'Programme activity',
-                                style: TextStyle(
-                                  fontSize: 13.sp,
-                                  fontWeight: FontWeight.w700,
-                                  color: ZemyoraColors.headingDark,
-                                ),
+                              Row(
+                                mainAxisAlignment:
+                                    MainAxisAlignment.spaceBetween,
+                                children: [
+                                  Text(
+                                    'Programme activity',
+                                    style: TextStyle(
+                                      fontSize: 13.sp,
+                                      fontWeight: FontWeight.w700,
+                                      color: ZemyoraColors.headingDark,
+                                    ),
+                                  ),
+                                  Text(
+                                    '$completionPct%',
+                                    style: TextStyle(
+                                      fontSize: 13.sp,
+                                      fontWeight: FontWeight.w800,
+                                      color: ZemyoraColors.forestGreen,
+                                    ),
+                                  ),
+                                ],
                               ),
                               SizedBox(height: 12.h),
                               Row(
@@ -122,14 +258,14 @@ class WeeklyWellnessReportScreen extends StatelessWidget {
                                 textBaseline: TextBaseline.alphabetic,
                                 children: [
                                   Text(
-                                    '2 / 7',
+                                    '$completedDays / $totalDays',
                                     style: TextStyle(
                                       fontSize: 23.sp,
                                       fontWeight: FontWeight.w800,
                                       color: ZemyoraColors.forestGreen,
                                     ),
                                   ),
-                                  SizedBox(width: 44.w),
+                                  SizedBox(width: 24.w),
                                   Text(
                                     'days completed',
                                     style: TextStyle(
@@ -143,7 +279,7 @@ class WeeklyWellnessReportScreen extends StatelessWidget {
                               ClipRRect(
                                 borderRadius: BorderRadius.circular(4.r),
                                 child: LinearProgressIndicator(
-                                  value: 2 / 7,
+                                  value: (completionPct / 100.0).clamp(0.0, 1.0),
                                   minHeight: 5.5.h,
                                   backgroundColor: const Color(0xFFDDE3D7),
                                   color: ZemyoraColors.forestGreen,
@@ -164,38 +300,44 @@ class WeeklyWellnessReportScreen extends StatelessWidget {
                           ),
                         ),
                         SizedBox(height: 12.h),
-                        const _PracticeSummaryTile(
+                        _PracticeSummaryTile(
+                          icon: Icons.monitor_weight_outlined,
+                          title: 'Average weight',
+                          value: report?.avgWeightKg != null
+                              ? '${report!.avgWeightKg!.toStringAsFixed(1)} kg'
+                              : '—',
+                        ),
+                        SizedBox(height: 10.h),
+                        _PracticeSummaryTile(
                           icon: Icons.self_improvement_rounded,
-                          title: 'Yoga',
-                          value: '2 sessions',
+                          title: 'Routine completion',
+                          value: '$completionPct%',
                         ),
-                        SizedBox(height: 10.h),
-                        const _PracticeSummaryTile(
-                          icon: Icons.favorite_border_rounded,
-                          title: 'Meditation',
-                          value: '2 sessions',
-                        ),
-                        SizedBox(height: 10.h),
-                        const _PracticeSummaryTile(
-                          icon: Icons.eco_outlined,
-                          title: 'Breathing',
-                          value: '2 exercises',
-                        ),
+                        if (report?.avgSleepHours != null) ...[
+                          SizedBox(height: 10.h),
+                          _PracticeSummaryTile(
+                            icon: Icons.bedtime_outlined,
+                            title: 'Average sleep',
+                            value:
+                                '${report!.avgSleepHours!.toStringAsFixed(1)} hrs',
+                          ),
+                        ],
                         SizedBox(height: 14.h),
 
                         // Two bottom stat cards
                         Row(
-                          children: const [
+                          children: [
                             Expanded(
                               child: _ReportStatCard(
-                                value: '116 min',
+                                value: '$practiceMinutes min',
                                 label: 'Practice time',
                               ),
                             ),
-                            SizedBox(width: 12),
+                            SizedBox(width: 12.w),
                             Expanded(
                               child: _ReportStatCard(
-                                value: '3 entries',
+                                value:
+                                    '$_weightEntriesCount ${_weightEntriesCount == 1 ? 'entry' : 'entries'}',
                                 label: 'Weight recorded',
                               ),
                             ),
@@ -214,6 +356,7 @@ class WeeklyWellnessReportScreen extends StatelessWidget {
                     ),
                   ),
                 ),
+                ),
 
                 // View programme progress CTA
                 Padding(
@@ -231,8 +374,10 @@ class WeeklyWellnessReportScreen extends StatelessWidget {
                       borderRadius: BorderRadius.circular(28.r),
                       child: InkWell(
                         onTap: () {
-                          Navigator.of(context)
-                              .pushNamed(ProgrammeProgressScreen.routeName);
+                          Navigator.of(context).pushNamed(
+                            ProgrammeProgressScreen.routeName,
+                            arguments: _practiceData,
+                          );
                         },
                         borderRadius: BorderRadius.circular(28.r),
                         child: Padding(
@@ -266,6 +411,7 @@ class WeeklyWellnessReportScreen extends StatelessWidget {
               ],
             ),
           ),
+        ),
         ),
       ),
     );

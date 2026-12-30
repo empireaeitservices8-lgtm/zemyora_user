@@ -3,9 +3,8 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:zemyora/features/meditation/model/meditation_models.dart';
 import 'package:zemyora/features/meditation/view/meditation_player_screen.dart';
 import 'package:zemyora/features/meditation/view/recorded_meditation_screen.dart';
-import 'package:zemyora/widgets/zemyora_background.dart';
 import 'package:zemyora/widgets/zemyora_logo.dart';
-import 'package:zemyora/widgets/zemyora_ui_components.dart';
+import 'package:zemyora/widgets/zemyora_premium_success_layout.dart';
 
 /// UI screen for Meditation Practice Completed Screen in the Meditation feature.
 class MeditationPracticeCompletedScreen extends StatelessWidget {
@@ -20,89 +19,115 @@ class MeditationPracticeCompletedScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      body: ZemyoraBackground(
-        child: SafeArea(
-          child: Column(
+    return ZemyoraPremiumSuccessLayout(
+      headerTitle: 'Meditation completed',
+      title: 'Practice completed!',
+      subtitle: 'You finished your guided meditation.',
+      summaryCard: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
             children: [
-              const ZemyoraPageHeader(title: 'Meditation completed'),
+              Container(
+                width: 44.w,
+                height: 44.w,
+                decoration: BoxDecoration(
+                  color: const Color(0xFFE4ECD8),
+                  borderRadius: BorderRadius.circular(14.r),
+                ),
+                alignment: Alignment.center,
+                child: Icon(
+                  Icons.spa_rounded,
+                  size: 24.sp,
+                  color: ZemyoraColors.forestGreen,
+                ),
+              ),
+              SizedBox(width: 12.w),
               Expanded(
-                child: Padding(
-                  padding: EdgeInsets.fromLTRB(20.w, 16.h, 20.w, 20.h),
-                  child: Column(
-                    children: [
-                      const Spacer(),
-                      const ZemyoraSuccessIconBadge(),
-                      SizedBox(height: 18.h),
-                      Text(
-                        'Practice completed!',
-                        style: TextStyle(
-                          fontSize: 22.sp,
-                          fontWeight: FontWeight.w800,
-                          color: ZemyoraColors.headingDark,
-                        ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      recording.title,
+                      style: TextStyle(
+                        fontSize: 15.sp,
+                        fontWeight: FontWeight.w800,
+                        color: ZemyoraColors.headingDark,
                       ),
-                      SizedBox(height: 6.h),
-                      Text(
-                        'You finished your guided meditation.',
-                        style: TextStyle(
-                          fontSize: 13.5.sp,
-                          color: ZemyoraColors.mutedText,
-                        ),
+                    ),
+                    Text(
+                      '${recording.instructor} • ${recording.durationLabel}',
+                      style: TextStyle(
+                        fontSize: 12.sp,
+                        color: ZemyoraColors.mutedText,
                       ),
-                      SizedBox(height: 22.h),
-                      ZemyoraCard(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              recording.title,
-                              style: TextStyle(
-                                fontSize: 15.sp,
-                                fontWeight: FontWeight.w800,
-                                color: ZemyoraColors.headingDark,
-                              ),
-                            ),
-                            Text(
-                              '${recording.instructor} • ${recording.durationLabel}',
-                              style: TextStyle(
-                                fontSize: 12.sp,
-                                color: ZemyoraColors.mutedText,
-                              ),
-                            ),
-                            SizedBox(height: 10.h),
-                            const ZemyoraStatusPill(label: 'Completed'),
-                          ],
-                        ),
-                      ),
-                      const Spacer(),
-                      ZemyoraPrimaryButton(
-                        label: 'Explore recordings',
-                        onPressed: () {
-                          Navigator.of(context).pushNamedAndRemoveUntil(
-                            RecordedMeditationScreen.routeName,
-                            (route) => route.isFirst,
-                          );
-                        },
-                      ),
-                      SizedBox(height: 10.h),
-                      ZemyoraOutlinedButton(
-                        label: 'Watch again',
-                        onPressed: () {
-                          Navigator.of(context).pushReplacementNamed(
-                            MeditationPlayerScreen.routeName,
-                            arguments: recording,
-                          );
-                        },
-                      ),
-                    ],
-                  ),
+                    ),
+                  ],
                 ),
               ),
             ],
           ),
-        ),
+          Divider(
+            color: const Color(0xFFE3E8DC),
+            height: 20.h,
+          ),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Text(
+                'Session status',
+                style: TextStyle(
+                  fontSize: 12.sp,
+                  color: ZemyoraColors.mutedText,
+                ),
+              ),
+              Container(
+                padding: EdgeInsets.symmetric(
+                  horizontal: 12.w,
+                  vertical: 5.h,
+                ),
+                decoration: BoxDecoration(
+                  color: const Color(0xFFDFEAD4),
+                  borderRadius: BorderRadius.circular(14.r),
+                ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Icon(
+                      Icons.check_circle_rounded,
+                      size: 13.sp,
+                      color: ZemyoraColors.forestGreen,
+                    ),
+                    SizedBox(width: 5.w),
+                    Text(
+                      'Completed',
+                      style: TextStyle(
+                        fontSize: 11.5.sp,
+                        fontWeight: FontWeight.w700,
+                        color: ZemyoraColors.forestGreen,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ],
       ),
+      primaryButtonLabel: 'Explore recordings',
+      onPrimaryPressed: () {
+        Navigator.of(context).pushNamedAndRemoveUntil(
+          RecordedMeditationScreen.routeName,
+          (route) => route.isFirst,
+        );
+      },
+      secondaryButtonLabel: 'Watch again',
+      onSecondaryPressed: () {
+        Navigator.of(context).pushReplacementNamed(
+          MeditationPlayerScreen.routeName,
+          arguments: recording,
+        );
+      },
     );
   }
 }

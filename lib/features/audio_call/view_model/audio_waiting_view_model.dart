@@ -22,6 +22,7 @@ class AudioWaitingViewModel extends ViewModel {
       arguments: LiveAudioCallParams(
         appointment: params.appointment,
         initialMicOn: params.initialMicOn,
+        agoraSession: params.agoraSession,
       ),
     );
   }

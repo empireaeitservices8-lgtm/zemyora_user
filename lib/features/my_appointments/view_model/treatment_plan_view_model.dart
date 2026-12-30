@@ -196,21 +196,27 @@ class TreatmentPlanViewModel extends ViewModel {
     if (statusRaw.isNotEmpty) {
       _badgeLabel =
           '${statusRaw[0].toUpperCase()}${statusRaw.substring(1).toLowerCase()}';
+    } else if (data['is_active'] == true) {
+      _badgeLabel = 'Active';
     }
 
     final durationDays = data['duration_days'] ?? data['duration'];
+    final durationWeeks = data['duration_weeks'];
     final startRaw = data['start_date']?.toString() ?? '';
     final endRaw = data['end_date']?.toString() ?? '';
     if (data['duration_label'] != null) {
       _planDurationLabel = data['duration_label'].toString();
-    } else if (durationDays != null) {
+    } else if (durationDays != null || durationWeeks != null) {
+      final durText = durationDays != null
+          ? '$durationDays days'
+          : '$durationWeeks ${durationWeeks.toString() == '1' ? 'week' : 'weeks'}';
       final startDt = DateTime.tryParse(startRaw);
       final endDt = DateTime.tryParse(endRaw);
       if (startDt != null && endDt != null) {
         _planDurationLabel =
-            '$durationDays days · ${DateFormat('d MMM').format(startDt)}–${DateFormat('d MMM').format(endDt)}';
+            '$durText · ${DateFormat('d MMM').format(startDt)}–${DateFormat('d MMM').format(endDt)}';
       } else {
-        _planDurationLabel = '$durationDays days';
+        _planDurationLabel = durText;
       }
     }
 
@@ -227,6 +233,31 @@ class TreatmentPlanViewModel extends ViewModel {
           .whereType<Map>()
           .map((m) => DietMealItem.fromJson(Map<String, dynamic>.from(m)))
           .toList();
+    } else if (data['diet_guidance'] is String &&
+        (data['diet_guidance'] as String).trim().isNotEmpty) {
+      final guidance = (data['diet_guidance'] as String).trim();
+      final matches = RegExp(
+        r'([A-Za-z][A-Za-z\s]*?)\s*\(([^)]+)\)\s*:\s*([^.]+)',
+      ).allMatches(guidance);
+      if (matches.isNotEmpty) {
+        _dietPlan = matches
+            .map(
+              (m) => DietMealItem(
+                title: (m.group(1) ?? '').trim(),
+                time: (m.group(2) ?? '').trim(),
+                description: (m.group(3) ?? '').trim(),
+              ),
+            )
+            .toList();
+      } else {
+        _dietPlan = [
+          DietMealItem(
+            title: 'Diet guidance',
+            description: guidance,
+            time: '',
+          ),
+        ];
+      }
     }
 
     final routineRaw =
@@ -241,9 +272,39 @@ class TreatmentPlanViewModel extends ViewModel {
           })
           .where((s) => s.trim().isNotEmpty)
           .toList();
+    } else if (data['lifestyle_guidance'] is String &&
+        (data['lifestyle_guidance'] as String).trim().isNotEmpty) {
+      final lifestyle = (data['lifestyle_guidance'] as String).trim();
+      final sentences = lifestyle
+          .split(RegExp(r'\.\s*'))
+          .map((s) => s.trim())
+          .where((s) => s.isNotEmpty)
+          .toList();
+      final routines = <String>[];
+      for (final s in sentences) {
+        final followMatch =
+            RegExp(r'follow-?up(?:\s+review)?\s+on\s+(.+)', caseSensitive: false)
+                .firstMatch(s);
+        if (followMatch != null && _followUpDateLabel.isEmpty) {
+          _followUpDateLabel = (followMatch.group(1) ?? '').trim();
+        } else {
+          routines.add(s);
+        }
+      }
+      if (routines.isNotEmpty) {
+        _dailyRoutines = routines;
+      }
     }
 
-    _footerNote = (data['notes'] ?? data['disclaimer'] ?? '').toString();
+    final noteParts = <String>[
+      if ((data['diagnosis_summary'] ?? '').toString().trim().isNotEmpty)
+        data['diagnosis_summary'].toString().trim(),
+      if ((data['notes'] ?? '').toString().trim().isNotEmpty)
+        data['notes'].toString().trim(),
+      if ((data['disclaimer'] ?? '').toString().trim().isNotEmpty)
+        data['disclaimer'].toString().trim(),
+    ];
+    _footerNote = noteParts.join(' · ');
   }
 
   String get _effectivePlanId {

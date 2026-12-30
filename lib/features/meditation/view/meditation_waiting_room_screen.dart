@@ -1,13 +1,15 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:zemyora/features/meditation/model/meditation_models.dart';
+import 'package:zemyora/features/meditation/repo/meditation_repo.dart';
 import 'package:zemyora/features/meditation/view/live_meditation_session_screen.dart';
-import 'package:zemyora/widgets/zemyora_background.dart';
-import 'package:zemyora/widgets/zemyora_logo.dart';
-import 'package:zemyora/widgets/zemyora_ui_components.dart';
+import 'package:zemyora/features/yoga/model/yoga_video_stream_model.dart';
+import 'package:zemyora/widgets/zemyora_animated_waiting_room.dart';
 
 /// UI screen for Meditation Waiting Room Screen in the Meditation feature.
-class MeditationWaitingRoomScreen extends StatelessWidget {
+/// Uses APIs: POST /api/v1/yoga/bookings/{id}/waiting-room/, GET /api/v1/yoga/bookings/{id}/waiting-room/.
+class MeditationWaitingRoomScreen extends StatefulWidget {
   static const String routeName = '/meditation-waiting-room';
 
   final MeditationBookingItem booking;
@@ -18,85 +20,122 @@ class MeditationWaitingRoomScreen extends StatelessWidget {
   });
 
   @override
+  State<MeditationWaitingRoomScreen> createState() =>
+      _MeditationWaitingRoomScreenState();
+}
+
+class _MeditationWaitingRoomScreenState
+    extends State<MeditationWaitingRoomScreen> {
+  final MeditationRepo _repo = MeditationRepo();
+
+  YogaWaitingRoomModel? _room;
+  bool _isInitialLoading = true;
+  Timer? _pollTimer;
+
+  String get _bookingApiId => widget.booking.apiId.isNotEmpty
+      ? widget.booking.apiId
+      : widget.booking.bookingId;
+
+  @override
+  void initState() {
+    super.initState();
+    _joinAndPoll(initial: true);
+  }
+
+  @override
+  void dispose() {
+    _pollTimer?.cancel();
+    super.dispose();
+  }
+
+  /// Calls POST /api/v1/yoga/bookings/{id}/waiting-room/ once with action: JOIN,
+  /// then polls GET /api/v1/yoga/bookings/{id}/waiting-room/ every 5s until coach joins.
+  Future<void> _joinAndPoll({bool initial = false}) async {
+    if (int.tryParse(_bookingApiId) == null) {
+      if (mounted) setState(() => _isInitialLoading = false);
+      return;
+    }
+
+    if (initial) setState(() => _isInitialLoading = true);
+    try {
+      final res = initial
+          ? await _repo.waitingRoomAction(
+              bookingId: _bookingApiId,
+              action: 'JOIN',
+            )
+          : await _repo.getWaitingRoomStatus(_bookingApiId);
+      if (!mounted) return;
+      setState(() => _room = res);
+
+      if (res.canStart && res.agora != null && res.agora!.roomId.isNotEmpty) {
+        _pollTimer?.cancel();
+      } else if (_pollTimer == null) {
+        _pollTimer = Timer.periodic(
+          const Duration(seconds: 5),
+          (_) => _joinAndPoll(),
+        );
+      }
+    } catch (_) {
+      // Keep waiting state if a poll fails transiently.
+    } finally {
+      if (initial && mounted) setState(() => _isInitialLoading = false);
+    }
+  }
+
+  Future<void> _leaveWaitingRoom() async {
+    _pollTimer?.cancel();
+    if (int.tryParse(_bookingApiId) != null) {
+      setState(() => _isInitialLoading = true);
+      try {
+        final res = await _repo.waitingRoomAction(
+          bookingId: _bookingApiId,
+          action: 'LEAVE',
+        );
+        if (mounted) setState(() => _room = res);
+      } catch (_) {
+        // Still allow leaving the screen if network fails.
+      } finally {
+        if (mounted) setState(() => _isInitialLoading = false);
+      }
+    }
+    if (mounted) Navigator.of(context).pop();
+  }
+
+  void _enterLiveSession() {
+    _pollTimer?.cancel();
+    if (!mounted) return;
+    final b = widget.booking;
+    final withAgora = MeditationBookingItem(
+      apiId: b.apiId,
+      bookingId: b.bookingId,
+      session: b.session,
+      sessionType: b.sessionType,
+      participant: b.participant,
+      patientProfileId: b.patientProfileId,
+      status: b.status,
+      amountPaidInr: b.amountPaidInr,
+      formattedAmountPaid: b.formattedAmountPaid,
+      paymentStatusLabel: b.paymentStatusLabel,
+      agoraSession: _room?.agora ?? b.agoraSession,
+    );
+    Navigator.of(context).pushReplacementNamed(
+      LiveMeditationSessionScreen.routeName,
+      arguments: withAgora,
+    );
+  }
+
+  @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      body: ZemyoraBackground(
-        child: SafeArea(
-          child: Column(
-            children: [
-              const ZemyoraPageHeader(title: 'Waiting room'),
-              Expanded(
-                child: Padding(
-                  padding: EdgeInsets.fromLTRB(20.w, 16.h, 20.w, 20.h),
-                  child: Column(
-                    children: [
-                      const Spacer(),
-                      const ZemyoraSuccessIconBadge(
-                        icon: Icons.event_available_rounded,
-                      ),
-                      SizedBox(height: 18.h),
-                      Text(
-                        'Waiting for instructor',
-                        style: TextStyle(
-                          fontSize: 22.sp,
-                          fontWeight: FontWeight.w800,
-                          color: ZemyoraColors.headingDark,
-                        ),
-                      ),
-                      SizedBox(height: 6.h),
-                      Text(
-                        'You will join when the session starts.',
-                        style: TextStyle(
-                          fontSize: 13.sp,
-                          color: ZemyoraColors.mutedText,
-                        ),
-                      ),
-                      SizedBox(height: 22.h),
-                      ZemyoraCard(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              booking.session.title,
-                              style: TextStyle(
-                                fontSize: 15.sp,
-                                fontWeight: FontWeight.w700,
-                                color: ZemyoraColors.headingDark,
-                              ),
-                            ),
-                            Text(
-                              '${booking.session.instructor} • ${booking.session.timeLabel}',
-                              style: TextStyle(
-                                fontSize: 12.sp,
-                                color: ZemyoraColors.mutedText,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                      const Spacer(),
-                      ZemyoraPrimaryButton(
-                        label: 'Join now',
-                        onPressed: () {
-                          Navigator.of(context).pushReplacementNamed(
-                            LiveMeditationSessionScreen.routeName,
-                            arguments: booking,
-                          );
-                        },
-                      ),
-                      SizedBox(height: 10.h),
-                      ZemyoraOutlinedButton(
-                        label: 'Leave waiting room',
-                        onPressed: () => Navigator.of(context).pop(),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
+    return ZemyoraAnimatedWaitingRoom(
+      sessionTitle: widget.booking.session.title,
+      instructorFallback: widget.booking.session.instructor,
+      patientFallback: widget.booking.participant,
+      timeLabel: widget.booking.session.timeLabel,
+      isInitialLoading: _isInitialLoading,
+      room: _room,
+      requireAgoraPayload: true,
+      onEnterLiveSession: _enterLiveSession,
+      onLeaveWaitingRoom: _leaveWaitingRoom,
     );
   }
 }

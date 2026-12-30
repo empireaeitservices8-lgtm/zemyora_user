@@ -1,14 +1,18 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:zemyora/features/yoga/model/yoga_booking_models.dart';
+import 'package:zemyora/features/yoga/repo/yoga_repo.dart';
 import 'package:zemyora/features/yoga/view/join_live_yoga_screen.dart';
 import 'package:zemyora/features/yoga/view/yoga_booking_cancelled_screen.dart';
+import 'package:zemyora/utils/api_helper.dart';
 import 'package:zemyora/widgets/zemyora_background.dart';
+import 'package:zemyora/widgets/zemyora_loader.dart';
 import 'package:zemyora/widgets/zemyora_logo.dart';
 import 'package:zemyora/widgets/zemyora_ui_components.dart';
 
 /// UI screen for Yoga Booking Details Screen in the Yoga feature.
-class YogaBookingDetailsScreen extends StatelessWidget {
+/// Uses APIs: GET /api/v1/yoga/bookings/{id}/, POST /api/v1/yoga/bookings/{id}/cancel/.
+class YogaBookingDetailsScreen extends StatefulWidget {
   static const String routeName = '/yoga-booking-details';
 
   final YogaBookingItem booking;
@@ -17,6 +21,94 @@ class YogaBookingDetailsScreen extends StatelessWidget {
     super.key,
     required this.booking,
   });
+
+  @override
+  State<YogaBookingDetailsScreen> createState() =>
+      _YogaBookingDetailsScreenState();
+}
+
+class _YogaBookingDetailsScreenState extends State<YogaBookingDetailsScreen> {
+  final YogaRepo _repo = YogaRepo();
+  late YogaBookingItem _booking;
+  bool _isLoading = false;
+  bool _isCancelling = false;
+
+  YogaBookingItem get booking => _booking;
+
+  @override
+  void initState() {
+    super.initState();
+    _booking = widget.booking;
+    _loadBookingDetail();
+  }
+
+  /// Fetches the latest booking details via GET /api/v1/yoga/bookings/{id}/.
+  Future<void> _loadBookingDetail() async {
+    final id = _booking.apiId.isNotEmpty ? _booking.apiId : _booking.bookingId;
+    if (int.tryParse(id) == null) return;
+
+    setState(() => _isLoading = true);
+    try {
+      final fresh = await _repo.getYogaBookingDetail(id);
+      if (!mounted) return;
+      setState(() => _booking = fresh);
+    } catch (_) {
+      // Keep the passed booking item if the refresh fails.
+    } finally {
+      if (mounted) setState(() => _isLoading = false);
+    }
+  }
+
+  /// Cancels the booking via POST /api/v1/yoga/bookings/{id}/cancel/.
+  Future<void> _confirmCancel() async {
+    if (_isCancelling) return;
+    final id = booking.apiId.isNotEmpty ? booking.apiId : booking.bookingId;
+
+    setState(() => _isCancelling = true);
+    try {
+      await _repo.cancelYogaBooking(id);
+      if (!mounted) return;
+      Navigator.of(context).pushReplacementNamed(
+        YogaBookingCancelledScreen.routeName,
+        arguments: booking,
+      );
+    } catch (e) {
+      if (!mounted) return;
+      final msg = ApiHelper.extractError(
+        e,
+        fallback: 'Unable to cancel booking.',
+      );
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(
+          SnackBar(
+            backgroundColor: const Color(0xFF9E2A2B),
+            duration: const Duration(seconds: 3),
+            content: Row(
+              children: [
+                const Icon(
+                  Icons.error_outline_rounded,
+                  color: Colors.white,
+                  size: 20,
+                ),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Text(
+                    msg,
+                    style: const TextStyle(
+                      color: Colors.white,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        );
+    } finally {
+      if (mounted) setState(() => _isCancelling = false);
+    }
+  }
 
   void _showCancelSheet(BuildContext context) {
     showModalBottomSheet<void>(
@@ -63,10 +155,7 @@ class YogaBookingDetailsScreen extends StatelessWidget {
                 label: 'Confirm cancellation',
                 onPressed: () {
                   Navigator.pop(sheetContext);
-                  Navigator.of(context).pushReplacementNamed(
-                    YogaBookingCancelledScreen.routeName,
-                    arguments: booking,
-                  );
+                  _confirmCancel();
                 },
               ),
               SizedBox(height: 10.h),
@@ -83,8 +172,16 @@ class YogaBookingDetailsScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final statusLabel = switch (booking.status) {
+      YogaBookingStatus.upcoming => 'Confirmed',
+      YogaBookingStatus.completed => 'Completed',
+      YogaBookingStatus.cancelled => 'Cancelled',
+    };
+
     return Scaffold(
-      body: ZemyoraBackground(
+      body: ZemyoraLoadingOverlay(
+        isLoading: _isLoading || _isCancelling,
+        child: ZemyoraBackground(
         child: SafeArea(
           child: Column(
             children: [
@@ -130,7 +227,7 @@ class YogaBookingDetailsScreen extends StatelessWidget {
                                   ),
                                 ),
                                 SizedBox(height: 4.h),
-                                const ZemyoraStatusPill(label: 'Confirmed'),
+                                ZemyoraStatusPill(label: statusLabel),
                               ],
                             ),
                           ),
@@ -208,6 +305,7 @@ class YogaBookingDetailsScreen extends StatelessWidget {
             ],
           ),
         ),
+      ),
       ),
     );
   }

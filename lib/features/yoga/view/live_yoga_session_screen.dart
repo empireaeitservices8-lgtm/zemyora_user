@@ -1,12 +1,16 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:zemyora/features/yoga/model/yoga_booking_models.dart';
+import 'package:zemyora/features/yoga/repo/yoga_repo.dart';
 import 'package:zemyora/features/yoga/view/yoga_class_completed_screen.dart';
+import 'package:zemyora/services/agora_service.dart';
 import 'package:zemyora/widgets/zemyora_background.dart';
+import 'package:zemyora/widgets/zemyora_loader.dart';
 import 'package:zemyora/widgets/zemyora_logo.dart';
 import 'package:zemyora/widgets/zemyora_ui_components.dart';
 
 /// UI screen for Live Yoga Session Screen in the Yoga feature.
+/// Uses APIs: POST /api/v1/yoga/bookings/{id}/join/ + Agora RTC.
 class LiveYogaSessionScreen extends StatefulWidget {
   static const String routeName = '/live-yoga-session';
 
@@ -22,8 +26,70 @@ class LiveYogaSessionScreen extends StatefulWidget {
 }
 
 class _LiveYogaSessionScreenState extends State<LiveYogaSessionScreen> {
+  final YogaRepo _repo = YogaRepo();
+  final AgoraCallService _agora = AgoraCallService();
+
   bool _micMuted = true;
   bool _camOff = true;
+  bool _isConnecting = true;
+
+  @override
+  void initState() {
+    super.initState();
+    _agora.addListener(_onAgoraUpdate);
+    _connectAgora();
+  }
+
+  @override
+  void dispose() {
+    _agora.removeListener(_onAgoraUpdate);
+    _agora.dispose();
+    super.dispose();
+  }
+
+  void _onAgoraUpdate() {
+    if (mounted) setState(() {});
+  }
+
+  /// Joins Agora using the pre-fetched room credentials (avoiding a duplicate POST /join/ call).
+  Future<void> _connectAgora() async {
+    try {
+      final preset = widget.booking.agoraSession;
+      final join = (preset != null && preset.roomId.isNotEmpty)
+          ? preset
+          : await _repo.joinYogaBooking(
+              bookingId: widget.booking.apiId.isNotEmpty
+                  ? widget.booking.apiId
+                  : widget.booking.bookingId,
+              recordingConsent: true,
+            );
+      if (join.roomId.isNotEmpty) {
+        await _agora.joinChannel(
+          appId: join.appId,
+          channelId: join.roomId,
+          token: join.token,
+          uid: join.uid,
+          isVideo: true,
+          startMuted: _micMuted,
+          startCameraOff: _camOff,
+        );
+      }
+    } catch (_) {
+      // Keep UI usable if Agora token fetch fails.
+    } finally {
+      if (mounted) setState(() => _isConnecting = false);
+    }
+  }
+
+  Future<void> _toggleMic() async {
+    setState(() => _micMuted = !_micMuted);
+    await _agora.toggleMute();
+  }
+
+  Future<void> _toggleCam() async {
+    setState(() => _camOff = !_camOff);
+    await _agora.toggleCamera();
+  }
 
   void _showLeaveSheet() {
     showModalBottomSheet<void>(
@@ -68,8 +134,10 @@ class _LiveYogaSessionScreenState extends State<LiveYogaSessionScreen> {
               SizedBox(height: 18.h),
               ZemyoraDestructiveButton(
                 label: 'Leave class',
-                onPressed: () {
+                onPressed: () async {
                   Navigator.pop(sheetContext);
+                  await _agora.leaveAndDispose();
+                  if (!mounted) return;
                   Navigator.of(context).pushReplacementNamed(
                     YogaClassCompletedScreen.routeName,
                     arguments: widget.booking,
@@ -90,148 +158,190 @@ class _LiveYogaSessionScreenState extends State<LiveYogaSessionScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final remoteUid = _agora.primaryRemoteUid;
+    final remoteVideo =
+        remoteUid != null ? _agora.buildRemoteVideoView(remoteUid) : null;
+    final localVideo = !_camOff ? _agora.buildLocalVideoView() : null;
+
     return Scaffold(
-      body: ZemyoraBackground(
-        child: SafeArea(
-          child: Column(
-            children: [
-              ZemyoraPageHeader(
-                title: 'Live yoga session',
-                trailing: const ZemyoraStatusPill(
-                  label: 'LIVE',
-                  backgroundColor: Color(0xFF9E3B3B),
-                  textColor: Colors.white,
+      body: ZemyoraLoadingOverlay(
+        isLoading: _isConnecting,
+        child: ZemyoraBackground(
+          child: SafeArea(
+            child: Column(
+              children: [
+                ZemyoraPageHeader(
+                  title: 'Live yoga session',
+                  trailing: const ZemyoraStatusPill(
+                    label: 'LIVE',
+                    backgroundColor: Color(0xFF9E3B3B),
+                    textColor: Colors.white,
+                  ),
                 ),
-              ),
-              Expanded(
-                child: Padding(
-                  padding: EdgeInsets.fromLTRB(20.w, 6.h, 20.w, 20.h),
-                  child: Column(
-                    children: [
-                      Expanded(
-                        child: Container(
-                          width: double.infinity,
-                          decoration: BoxDecoration(
+                Expanded(
+                  child: Padding(
+                    padding: EdgeInsets.fromLTRB(20.w, 6.h, 20.w, 20.h),
+                    child: Column(
+                      children: [
+                        Expanded(
+                          child: ClipRRect(
                             borderRadius: BorderRadius.circular(24.r),
-                            gradient: const LinearGradient(
-                              colors: [Color(0xFF425E4A), Color(0xFF7B9A82)],
-                              begin: Alignment.topCenter,
-                              end: Alignment.bottomCenter,
-                            ),
-                          ),
-                          padding: EdgeInsets.all(16.w),
-                          child: Stack(
-                            children: [
-                              Center(
-                                child: Icon(
-                                  Icons.self_improvement_rounded,
-                                  size: 92.sp,
-                                  color: Colors.white.withValues(alpha: 0.9),
+                            child: Container(
+                              width: double.infinity,
+                              decoration: const BoxDecoration(
+                                gradient: LinearGradient(
+                                  colors: [
+                                    Color(0xFF425E4A),
+                                    Color(0xFF7B9A82),
+                                  ],
+                                  begin: Alignment.topCenter,
+                                  end: Alignment.bottomCenter,
                                 ),
                               ),
-                              Positioned(
-                                left: 0,
-                                bottom: 0,
-                                child: Container(
-                                  padding: EdgeInsets.symmetric(
-                                    horizontal: 12.w,
-                                    vertical: 6.h,
-                                  ),
-                                  decoration: BoxDecoration(
-                                    color: Colors.black.withValues(alpha: 0.45),
-                                    borderRadius: BorderRadius.circular(16.r),
-                                  ),
-                                  child: Text(
-                                    '${widget.booking.yogaClass.instructor} • Instructor',
-                                    style: TextStyle(
-                                      fontSize: 12.sp,
-                                      fontWeight: FontWeight.w600,
-                                      color: Colors.white,
+                              child: Stack(
+                                fit: StackFit.expand,
+                                children: [
+                                  if (remoteVideo != null)
+                                    remoteVideo
+                                  else
+                                    Center(
+                                      child: Icon(
+                                        Icons.self_improvement_rounded,
+                                        size: 92.sp,
+                                        color:
+                                            Colors.white.withValues(alpha: 0.9),
+                                      ),
+                                    ),
+                                  if (localVideo != null)
+                                    Positioned(
+                                      right: 12.w,
+                                      bottom: 12.h,
+                                      child: ClipRRect(
+                                        borderRadius:
+                                            BorderRadius.circular(14.r),
+                                        child: Container(
+                                          width: 88.w,
+                                          height: 118.h,
+                                          decoration: BoxDecoration(
+                                            border: Border.all(
+                                              color: Colors.white,
+                                              width: 1.5,
+                                            ),
+                                            borderRadius:
+                                                BorderRadius.circular(14.r),
+                                          ),
+                                          child: localVideo,
+                                        ),
+                                      ),
+                                    ),
+                                  Positioned(
+                                    left: 16.w,
+                                    bottom: 16.h,
+                                    child: Container(
+                                      padding: EdgeInsets.symmetric(
+                                        horizontal: 12.w,
+                                        vertical: 6.h,
+                                      ),
+                                      decoration: BoxDecoration(
+                                        color:
+                                            Colors.black.withValues(alpha: 0.45),
+                                        borderRadius:
+                                            BorderRadius.circular(16.r),
+                                      ),
+                                      child: Text(
+                                        '${widget.booking.yogaClass.instructor} • Instructor',
+                                        style: TextStyle(
+                                          fontSize: 12.sp,
+                                          fontWeight: FontWeight.w600,
+                                          color: Colors.white,
+                                        ),
+                                      ),
                                     ),
                                   ),
+                                ],
+                              ),
+                            ),
+                          ),
+                        ),
+                        SizedBox(height: 12.h),
+                        ZemyoraCard(
+                          child: Row(
+                            children: [
+                              CircleAvatar(
+                                radius: 18.r,
+                                backgroundColor: ZemyoraColors.forestGreen,
+                                child: const Icon(
+                                  Icons.person_rounded,
+                                  color: Colors.white,
+                                  size: 18,
+                                ),
+                              ),
+                              SizedBox(width: 10.w),
+                              Expanded(
+                                child: Text(
+                                  widget.booking.participant,
+                                  style: TextStyle(
+                                    fontSize: 14.sp,
+                                    fontWeight: FontWeight.w700,
+                                    color: ZemyoraColors.headingDark,
+                                  ),
+                                ),
+                              ),
+                              Text(
+                                widget.booking.sessionType,
+                                style: TextStyle(
+                                  fontSize: 12.sp,
+                                  color: ZemyoraColors.mutedText,
                                 ),
                               ),
                             ],
                           ),
                         ),
-                      ),
-                      SizedBox(height: 12.h),
-                      ZemyoraCard(
-                        child: Row(
-                          children: [
-                            CircleAvatar(
-                              radius: 18.r,
-                              backgroundColor: ZemyoraColors.forestGreen,
-                              child: const Icon(
-                                Icons.person_rounded,
-                                color: Colors.white,
-                                size: 18,
+                        SizedBox(height: 12.h),
+                        ZemyoraCard(
+                          child: Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceAround,
+                            children: [
+                              _ControlIcon(
+                                icon: _micMuted
+                                    ? Icons.mic_off_rounded
+                                    : Icons.mic_rounded,
+                                label: _micMuted ? 'Mic off' : 'Mic on',
+                                onTap: _toggleMic,
                               ),
-                            ),
-                            SizedBox(width: 10.w),
-                            Expanded(
-                              child: Text(
-                                widget.booking.participant,
-                                style: TextStyle(
-                                  fontSize: 14.sp,
-                                  fontWeight: FontWeight.w700,
-                                  color: ZemyoraColors.headingDark,
-                                ),
+                              _ControlIcon(
+                                icon: _camOff
+                                    ? Icons.videocam_off_rounded
+                                    : Icons.videocam_rounded,
+                                label: _camOff ? 'Cam off' : 'Cam on',
+                                onTap: _toggleCam,
                               ),
-                            ),
-                            Text(
-                              widget.booking.sessionType,
-                              style: TextStyle(
-                                fontSize: 12.sp,
-                                color: ZemyoraColors.mutedText,
+                              _ControlIcon(
+                                icon: Icons.cameraswitch_outlined,
+                                label: 'Flip',
+                                onTap: _agora.switchCamera,
                               ),
-                            ),
-                          ],
+                              _ControlIcon(
+                                icon: _agora.isSpeakerOn
+                                    ? Icons.volume_up_outlined
+                                    : Icons.volume_off_outlined,
+                                label: 'Speaker',
+                                onTap: _agora.toggleSpeaker,
+                              ),
+                            ],
+                          ),
                         ),
-                      ),
-                      SizedBox(height: 12.h),
-                      ZemyoraCard(
-                        child: Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceAround,
-                          children: [
-                            _ControlIcon(
-                              icon: _micMuted
-                                  ? Icons.mic_off_rounded
-                                  : Icons.mic_rounded,
-                              label: _micMuted ? 'Mic off' : 'Mic on',
-                              onTap: () =>
-                                  setState(() => _micMuted = !_micMuted),
-                            ),
-                            _ControlIcon(
-                              icon: _camOff
-                                  ? Icons.videocam_off_rounded
-                                  : Icons.videocam_rounded,
-                              label: _camOff ? 'Cam off' : 'Cam on',
-                              onTap: () => setState(() => _camOff = !_camOff),
-                            ),
-                            _ControlIcon(
-                              icon: Icons.chat_bubble_outline_rounded,
-                              label: 'Chat',
-                              onTap: () {},
-                            ),
-                            _ControlIcon(
-                              icon: Icons.group_outlined,
-                              label: 'People',
-                              onTap: () {},
-                            ),
-                          ],
+                        SizedBox(height: 12.h),
+                        ZemyoraDestructiveButton(
+                          label: 'Leave class',
+                          onPressed: _showLeaveSheet,
                         ),
-                      ),
-                      SizedBox(height: 12.h),
-                      ZemyoraDestructiveButton(
-                        label: 'Leave class',
-                        onPressed: _showLeaveSheet,
-                      ),
-                    ],
+                      ],
+                    ),
                   ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       ),

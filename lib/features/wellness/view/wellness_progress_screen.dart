@@ -1,10 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:zemyora/features/wellness/model/daily_practice_model.dart';
+import 'package:zemyora/features/wellness/model/wellness_progress_log_model.dart';
+import 'package:zemyora/features/wellness/repo/wellness_repo.dart';
 import 'package:zemyora/features/wellness/view/log_weight_screen.dart';
 import 'package:zemyora/features/wellness/view/programme_progress_screen.dart';
 import 'package:zemyora/features/wellness/view/weekly_wellness_report_screen.dart';
+import 'package:zemyora/utils/api_helper.dart';
 import 'package:zemyora/widgets/zemyora_background.dart';
+import 'package:zemyora/widgets/zemyora_loader.dart';
 import 'package:zemyora/widgets/zemyora_logo.dart';
 
 class _WeightEntry {
@@ -18,6 +23,7 @@ class _WeightEntry {
 }
 
 /// UI screen for Wellness Progress Screen in the Wellness & Prakriti feature.
+/// Uses APIs: GET /api/v1/wellness/progress-logs/, GET /api/v1/wellness/daily-practice/.
 class WellnessProgressScreen extends StatefulWidget {
   static const String routeName = '/wellness-progress';
 
@@ -28,18 +34,80 @@ class WellnessProgressScreen extends StatefulWidget {
 }
 
 class _WellnessProgressScreenState extends State<WellnessProgressScreen> {
-  final List<_WeightEntry> _entries = [
-    const _WeightEntry(dateLabel: '20 Dec', weightKg: 62.0),
-    const _WeightEntry(dateLabel: '22 Dec', weightKg: 62.2),
-    const _WeightEntry(dateLabel: '24 Dec', weightKg: 62.0),
-  ];
+  final WellnessRepo _repo = WellnessRepo();
+  List<_WeightEntry> _entries = [];
+  DailyPracticeResponseModel? _practiceData;
+  bool _isLoading = true;
+  String? _errorMessage;
 
-  double get _currentWeight => _entries.last.weightKg;
-  String get _latestDateLabel => _entries.last.dateLabel;
+  @override
+  void initState() {
+    super.initState();
+    _loadProgress();
+  }
+
+  /// Loads weight history from GET /api/v1/wellness/progress-logs/ and programme progress.
+  Future<void> _loadProgress() async {
+    setState(() {
+      _isLoading = true;
+      _errorMessage = null;
+    });
+    try {
+      List<WellnessProgressLogModel> logs = [];
+      DailyPracticeResponseModel? practice;
+
+      await Future.wait([
+        _repo.getProgressLogs().then((v) => logs = v),
+        _repo
+            .getDailyPractice()
+            .then((v) => practice = v)
+            .catchError((_) {}),
+      ]);
+
+      final weightLogs = logs.where((l) => l.weightKg != null).toList();
+      weightLogs.sort((a, b) {
+        final da = a.parsedDate ?? DateTime(1970);
+        final db = b.parsedDate ?? DateTime(1970);
+        return da.compareTo(db);
+      });
+      final recent = weightLogs.length > 6
+          ? weightLogs.sublist(weightLogs.length - 6)
+          : weightLogs;
+
+      if (!mounted) return;
+      setState(() {
+        _entries = recent
+            .map(
+              (l) => _WeightEntry(
+                dateLabel: l.shortDateLabel,
+                weightKg: l.weightKg!,
+              ),
+            )
+            .toList();
+        _practiceData = practice;
+      });
+    } catch (e) {
+      if (!mounted) return;
+      setState(() {
+        _errorMessage = ApiHelper.extractError(
+          e,
+          fallback: 'Unable to load wellness progress.',
+        );
+      });
+    } finally {
+      if (mounted) setState(() => _isLoading = false);
+    }
+  }
+
+  double? get _currentWeight =>
+      _entries.isNotEmpty ? _entries.last.weightKg : null;
+  String get _latestDateLabel =>
+      _entries.isNotEmpty ? _entries.last.dateLabel : 'No entries';
 
   @override
   Widget build(BuildContext context) {
     final bottomInset = MediaQuery.of(context).padding.bottom;
+    final progress = _practiceData?.progress;
 
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: SystemUiOverlayStyle.dark.copyWith(
@@ -48,18 +116,26 @@ class _WellnessProgressScreenState extends State<WellnessProgressScreen> {
       ),
       child: Scaffold(
         backgroundColor: Colors.transparent,
-        body: ZemyoraBackground(
-          child: SafeArea(
-            top: false,
-            child: Column(
-              children: [
-                Expanded(
-                  child: SingleChildScrollView(
-                    physics: const BouncingScrollPhysics(),
-                    padding: EdgeInsets.fromLTRB(20.w, 30.spMin, 20.w, 20.h),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
+        body: ZemyoraLoadingOverlay(
+          isLoading: _isLoading,
+          child: ZemyoraBackground(
+            child: SafeArea(
+              top: false,
+              child: Column(
+                children: [
+                  Expanded(
+                    child: RefreshIndicator(
+                      color: ZemyoraColors.forestGreen,
+                      onRefresh: _loadProgress,
+                      child: SingleChildScrollView(
+                        physics: const AlwaysScrollableScrollPhysics(
+                          parent: BouncingScrollPhysics(),
+                        ),
+                        padding:
+                            EdgeInsets.fromLTRB(20.w, 30.spMin, 20.w, 20.h),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
                         // Top bar
                         SizedBox(
                           height: 42.h,
@@ -124,16 +200,19 @@ class _WellnessProgressScreenState extends State<WellnessProgressScreen> {
                             Expanded(
                               child: _MetricCard(
                                 label: 'Current weight',
-                                value: '${_currentWeight.toStringAsFixed(1)} kg',
+                                value: _currentWeight != null
+                                    ? '${_currentWeight!.toStringAsFixed(1)} kg'
+                                    : '—',
                                 footer: _latestDateLabel,
                               ),
                             ),
                             SizedBox(width: 12.w),
-                            const Expanded(
+                            Expanded(
                               child: _MetricCard(
                                 label: 'Programme progress',
-                                value: '29%',
-                                footer: '2 of 7 days',
+                                value: '${progress?.progressPercent ?? 0}%',
+                                footer:
+                                    '${progress?.completedDays ?? 0} of ${progress?.totalDays ?? 7} days',
                               ),
                             ),
                           ],
@@ -174,11 +253,50 @@ class _WellnessProgressScreenState extends State<WellnessProgressScreen> {
                                 ),
                               ),
                               SizedBox(height: 18.h),
-                              SizedBox(
-                                width: double.infinity,
-                                height: 128.h,
-                                child: _WeightLineChart(entries: _entries),
-                              ),
+                              if (_errorMessage != null && _entries.isEmpty)
+                                Center(
+                                  child: Column(
+                                    children: [
+                                      Text(
+                                        _errorMessage!,
+                                        textAlign: TextAlign.center,
+                                        style: TextStyle(
+                                          fontSize: 12.5.sp,
+                                          color: ZemyoraColors.headingDark,
+                                        ),
+                                      ),
+                                      TextButton(
+                                        onPressed: _loadProgress,
+                                        child: const Text(
+                                          'Retry',
+                                          style: TextStyle(
+                                            color: ZemyoraColors.forestGreen,
+                                            fontWeight: FontWeight.w700,
+                                          ),
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                )
+                              else if (_entries.isEmpty)
+                                Padding(
+                                  padding: EdgeInsets.symmetric(vertical: 28.h),
+                                  child: Center(
+                                    child: Text(
+                                      'No weight entries logged yet.',
+                                      style: TextStyle(
+                                        fontSize: 12.5.sp,
+                                        color: ZemyoraColors.mutedText,
+                                      ),
+                                    ),
+                                  ),
+                                )
+                              else
+                                SizedBox(
+                                  width: double.infinity,
+                                  height: 128.h,
+                                  child: _WeightLineChart(entries: _entries),
+                                ),
                               SizedBox(height: 14.h),
                               Text(
                                 'Recorded values only · no target weight set',
@@ -211,15 +329,10 @@ class _WellnessProgressScreenState extends State<WellnessProgressScreen> {
                           title: 'Log weight',
                           subtitle: 'Add a new entry',
                           onTap: () async {
-                            final updated = await Navigator.of(context)
+                            await Navigator.of(context)
                                 .pushNamed(LogWeightScreen.routeName);
-                            if (updated is double && mounted) {
-                              setState(() {
-                                _entries[_entries.length - 1] = _WeightEntry(
-                                  dateLabel: 'Today',
-                                  weightKg: updated,
-                                );
-                              });
+                            if (mounted) {
+                              _loadProgress();
                             }
                           },
                         ),
@@ -239,13 +352,16 @@ class _WellnessProgressScreenState extends State<WellnessProgressScreen> {
                           title: 'Programme progress',
                           subtitle: 'See completed days and activities',
                           onTap: () {
-                            Navigator.of(context)
-                                .pushNamed(ProgrammeProgressScreen.routeName);
+                            Navigator.of(context).pushNamed(
+                              ProgrammeProgressScreen.routeName,
+                              arguments: _practiceData,
+                            );
                           },
                         ),
                       ],
                     ),
                   ),
+                ),
                 ),
 
                 // View weekly report CTA
@@ -300,6 +416,7 @@ class _WellnessProgressScreenState extends State<WellnessProgressScreen> {
               ],
             ),
           ),
+        ),
         ),
       ),
     );

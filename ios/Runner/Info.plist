@@ -47,5 +47,9 @@
 	<true/>
 	<key>UIApplicationSupportsIndirectInputEvents</key>
 	<true/>
+	<key>NSCameraUsageDescription</key>
+	<string>Zemyora needs camera access for live video consultations, yoga, and meditation classes.</string>
+	<key>NSMicrophoneUsageDescription</key>
+	<string>Zemyora needs microphone access for live audio/video consultations, yoga, and meditation classes.</string>
 </dict>
 </plist>

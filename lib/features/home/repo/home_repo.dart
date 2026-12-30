@@ -1,5 +1,6 @@
 import 'package:dio/dio.dart';
 import 'package:zemyora/features/home/model/home_dashboard_model.dart';
+import 'package:zemyora/features/wellness/repo/wellness_repo.dart';
 import 'package:zemyora/helpers/sp_helper.dart';
 import 'package:zemyora/utils/api_helper.dart';
 import 'package:zemyora/utils/sp_keys.dart' as sp_keys;
@@ -8,6 +9,7 @@ import 'package:zemyora/utils/urls.dart';
 /// Repository handling Home dashboard, greeting profile, and daily routine APIs.
 class HomeRepo {
   final Dio _dio = ApiHelper.dio;
+  final WellnessRepo _wellnessRepo = WellnessRepo();
 
   /// GET /api/v1/dashboard/
   /// Fetches Home screen summary data (greeting, unread notifications, daily routine).
@@ -44,11 +46,19 @@ class HomeRepo {
   }
 
   /// POST /api/v1/wellness/daily-routine/{taskId}/complete/
-  /// Marks a daily wellness routine task on the Home screen as completed or incomplete.
+  /// Delegates to [WellnessRepo.toggleDailyRoutineTask] to avoid duplicating the routine API.
   Future<void> toggleDailyRoutineTask({
     required String taskId,
     required bool isCompleted,
   }) async {
+    final parsedId = int.tryParse(taskId);
+    if (parsedId != null) {
+      await _wellnessRepo.toggleDailyRoutineTask(
+        taskId: parsedId,
+        isCompleted: isCompleted,
+      );
+      return;
+    }
     await ApiHelper.ensureAuthHeader();
     await _dio.post<dynamic>(
       '$urlDailyRoutine$taskId/complete/',

@@ -106,7 +106,15 @@ class MeditationCompletedClassScreen extends StatelessWidget {
                   onPressed: () {
                     Navigator.of(context).pushNamed(
                       MeditationPlayerScreen.routeName,
-                      arguments: MeditationRecordedItem.defaults[0],
+                      arguments: MeditationRecordedItem(
+                        id: booking.session.id,
+                        title: booking.session.title,
+                        instructor: booking.session.instructor,
+                        durationLabel: booking.session.durationLabel,
+                        category: 'Meditation',
+                        progress: 1.0,
+                        description: booking.session.description,
+                      ),
                     );
                   },
                 ),

@@ -2,12 +2,16 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:zemyora/features/breathing/model/breathing_model.dart';
+import 'package:zemyora/features/breathing/repo/breathing_repo.dart';
 import 'package:zemyora/features/breathing/view/breathing_exercise_completed_screen.dart';
+import 'package:zemyora/features/wellness/repo/wellness_repo.dart';
 import 'package:zemyora/widgets/zemyora_background.dart';
+import 'package:zemyora/widgets/zemyora_loader.dart';
 import 'package:zemyora/widgets/zemyora_logo.dart';
 import 'package:zemyora/widgets/zemyora_ui_components.dart';
 
 /// UI screen for Guided Breathing Screen in the Breathing Exercises feature.
+/// Uses APIs: POST /api/v1/yoga/videos/{id}/progress/, POST /api/v1/wellness/daily-routine/{id}/complete/.
 class GuidedBreathingScreen extends StatefulWidget {
   static const String routeName = '/guided-breathing';
 
@@ -23,9 +27,12 @@ class GuidedBreathingScreen extends StatefulWidget {
 }
 
 class _GuidedBreathingScreenState extends State<GuidedBreathingScreen> {
+  final BreathingRepo _breathingRepo = BreathingRepo();
+  final WellnessRepo _wellnessRepo = WellnessRepo();
   Timer? _timer;
   late int _remainingSeconds;
   bool _isPaused = false;
+  bool _isCompleting = false;
   int _phaseTick = 0;
 
   @override
@@ -39,19 +46,72 @@ class _GuidedBreathingScreenState extends State<GuidedBreathingScreen> {
     _timer?.cancel();
     _timer = Timer.periodic(const Duration(seconds: 1), (_) {
       if (!mounted || _isPaused) return;
-      setState(() {
-        if (_remainingSeconds > 0) {
+      if (_remainingSeconds > 0) {
+        setState(() {
           _remainingSeconds--;
           _phaseTick++;
-        } else {
-          _timer?.cancel();
-          Navigator.of(context).pushReplacementNamed(
-            BreathingExerciseCompletedScreen.routeName,
-            arguments: widget.exercise,
+        });
+      } else {
+        _timer?.cancel();
+        _completeAndFinish();
+      }
+    });
+  }
+
+  /// Marks the breathing exercise completed via POST /api/v1/yoga/videos/{id}/progress/
+  /// (and syncs daily routine completion when opened from Wellness Daily Practice).
+  Future<void> _completeAndFinish() async {
+    if (_isCompleting) return;
+    _timer?.cancel();
+    setState(() => _isCompleting = true);
+
+    try {
+      if (int.tryParse(widget.exercise.id) != null) {
+        await _breathingRepo.completeBreathingExercise(
+          videoId: widget.exercise.id,
+          watchedSeconds: widget.exercise.durationSeconds,
+          completed: true,
+        );
+      }
+
+      if (widget.exercise.routineTaskId != null) {
+        await _wellnessRepo.toggleDailyRoutineTask(
+          taskId: widget.exercise.routineTaskId!,
+          isCompleted: true,
+        );
+      } else if (int.tryParse(widget.exercise.id) == null) {
+        final routine = await _wellnessRepo.getDailyRoutine();
+        final titleLower = widget.exercise.title.trim().toLowerCase();
+        int? taskId;
+        for (final t in routine.tasks) {
+          if (t.title.trim().toLowerCase() == titleLower ||
+              t.title.trim().toLowerCase().contains('breath')) {
+            taskId = t.id;
+            break;
+          }
+        }
+        taskId ??= routine.tasks
+            .where((t) => t.category.toUpperCase() == 'YOGA')
+            .map((t) => t.id)
+            .firstOrNull;
+        if (taskId != null) {
+          await _wellnessRepo.toggleDailyRoutineTask(
+            taskId: taskId,
+            isCompleted: true,
           );
         }
-      });
-    });
+      }
+    } catch (_) {
+      // Proceed to completion screen even if sync fails.
+    } finally {
+      if (mounted) {
+        setState(() => _isCompleting = false);
+        Navigator.of(context).pushReplacementNamed(
+          BreathingExerciseCompletedScreen.routeName,
+          arguments: widget.exercise,
+        );
+      }
+    }
   }
 
   @override
@@ -111,10 +171,7 @@ class _GuidedBreathingScreenState extends State<GuidedBreathingScreen> {
                 label: 'End exercise',
                 onPressed: () {
                   Navigator.pop(sheetContext);
-                  Navigator.of(context).pushReplacementNamed(
-                    BreathingExerciseCompletedScreen.routeName,
-                    arguments: widget.exercise,
-                  );
+                  _completeAndFinish();
                 },
               ),
               SizedBox(height: 10.h),
@@ -141,7 +198,9 @@ class _GuidedBreathingScreenState extends State<GuidedBreathingScreen> {
         : (isInhale ? 'Breathe in' : 'Breathe out');
 
     return Scaffold(
-      body: ZemyoraBackground(
+      body: ZemyoraLoadingOverlay(
+        isLoading: _isCompleting,
+        child: ZemyoraBackground(
         child: SafeArea(
           child: Column(
             children: [
@@ -275,6 +334,7 @@ class _GuidedBreathingScreenState extends State<GuidedBreathingScreen> {
             ],
           ),
         ),
+      ),
       ),
     );
   }

@@ -20,7 +20,7 @@ class ProfileRepo {
   /// Fetches the authenticated user's account and patient profile and caches key fields locally.
   Future<UserProfileModel> getProfile() async {
     await ApiHelper.ensureAuthHeader();
-    final res = await _dio.get<dynamic>(urlGetProfile);
+    final res = await _dio.get<dynamic>(urlAccountsMe);
     return _parseAndCache(res.data);
   }
 
@@ -29,7 +29,7 @@ class ProfileRepo {
   Future<UserProfileModel> updateProfile(Map<String, dynamic> payload) async {
     await ApiHelper.ensureAuthHeader();
     final res = await _dio.patch<dynamic>(
-      urlGetProfile,
+      urlAccountsMe,
       data: payload,
     );
     return _parseAndCache(res.data);

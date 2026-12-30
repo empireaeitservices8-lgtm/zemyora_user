@@ -3,8 +3,8 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:zemyora/features/meditation/model/meditation_models.dart';
 import 'package:zemyora/features/meditation/view/meditation_home_screen.dart';
 import 'package:zemyora/features/meditation/view/my_meditation_sessions_screen.dart';
-import 'package:zemyora/widgets/zemyora_background.dart';
 import 'package:zemyora/widgets/zemyora_logo.dart';
+import 'package:zemyora/widgets/zemyora_premium_success_layout.dart';
 import 'package:zemyora/widgets/zemyora_ui_components.dart';
 
 /// UI screen for Meditation Session Completed Screen in the Meditation feature.
@@ -20,96 +20,92 @@ class MeditationSessionCompletedScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      body: ZemyoraBackground(
-        child: SafeArea(
-          child: Column(
+    final firstName = booking.participant.trim().split(' ').first;
+    final greeting =
+        firstName.isNotEmpty && firstName.toLowerCase() != 'myself'
+            ? 'Well done, $firstName!'
+            : 'Well done!';
+
+    return ZemyoraPremiumSuccessLayout(
+      headerTitle: 'Session completed',
+      title: greeting,
+      subtitle: 'Your live meditation session has ended.',
+      summaryCard: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
             children: [
-              const ZemyoraPageHeader(title: 'Session completed'),
+              Container(
+                width: 44.w,
+                height: 44.w,
+                decoration: BoxDecoration(
+                  color: const Color(0xFFE4ECD8),
+                  borderRadius: BorderRadius.circular(14.r),
+                ),
+                alignment: Alignment.center,
+                child: Icon(
+                  Icons.spa_rounded,
+                  size: 24.sp,
+                  color: ZemyoraColors.forestGreen,
+                ),
+              ),
+              SizedBox(width: 12.w),
               Expanded(
-                child: Padding(
-                  padding: EdgeInsets.fromLTRB(20.w, 16.h, 20.w, 20.h),
-                  child: Column(
-                    children: [
-                      const Spacer(),
-                      const ZemyoraSuccessIconBadge(),
-                      SizedBox(height: 18.h),
-                      Text(
-                        'Well done, Anaya!',
-                        style: TextStyle(
-                          fontSize: 22.sp,
-                          fontWeight: FontWeight.w800,
-                          color: ZemyoraColors.headingDark,
-                        ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      booking.session.title,
+                      style: TextStyle(
+                        fontSize: 15.sp,
+                        fontWeight: FontWeight.w800,
+                        color: ZemyoraColors.headingDark,
                       ),
-                      SizedBox(height: 6.h),
-                      Text(
-                        'Your live meditation session has ended.',
-                        style: TextStyle(
-                          fontSize: 13.5.sp,
-                          color: ZemyoraColors.mutedText,
-                        ),
+                    ),
+                    Text(
+                      booking.session.instructor,
+                      style: TextStyle(
+                        fontSize: 12.sp,
+                        color: ZemyoraColors.mutedText,
                       ),
-                      SizedBox(height: 22.h),
-                      ZemyoraCard(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              booking.session.title,
-                              style: TextStyle(
-                                fontSize: 15.sp,
-                                fontWeight: FontWeight.w800,
-                                color: ZemyoraColors.headingDark,
-                              ),
-                            ),
-                            Text(
-                              booking.session.instructor,
-                              style: TextStyle(
-                                fontSize: 12.sp,
-                                color: ZemyoraColors.mutedText,
-                              ),
-                            ),
-                            const Divider(color: Color(0xFFE3E8DC)),
-                            ZemyoraInfoRow(
-                              label: 'Session length',
-                              value: booking.session.durationLabel,
-                            ),
-                            ZemyoraInfoRow(
-                              label: 'Your attendance',
-                              value: booking.session.durationLabel,
-                            ),
-                          ],
-                        ),
-                      ),
-                      const Spacer(),
-                      ZemyoraPrimaryButton(
-                        label: 'My meditation sessions',
-                        onPressed: () {
-                          Navigator.of(context).pushNamedAndRemoveUntil(
-                            MyMeditationSessionsScreen.routeName,
-                            (route) => route.isFirst,
-                          );
-                        },
-                      ),
-                      SizedBox(height: 10.h),
-                      ZemyoraOutlinedButton(
-                        label: 'Back to meditation',
-                        onPressed: () {
-                          Navigator.of(context).pushNamedAndRemoveUntil(
-                            MeditationHomeScreen.routeName,
-                            (route) => route.isFirst,
-                          );
-                        },
-                      ),
-                    ],
-                  ),
+                    ),
+                  ],
                 ),
               ),
             ],
           ),
-        ),
+          Divider(
+            color: const Color(0xFFE3E8DC),
+            height: 20.h,
+          ),
+          ZemyoraInfoRow(
+            label: 'Session length',
+            value: booking.sessionLengthMinutes != null
+                ? '${booking.sessionLengthMinutes} min'
+                : booking.session.durationLabel,
+          ),
+          ZemyoraInfoRow(
+            label: 'Your attendance',
+            value: booking.attendanceMinutes != null
+                ? '${booking.attendanceMinutes} min'
+                : booking.session.durationLabel,
+          ),
+        ],
       ),
+      primaryButtonLabel: 'My meditation sessions',
+      onPrimaryPressed: () {
+        Navigator.of(context).pushNamedAndRemoveUntil(
+          MyMeditationSessionsScreen.routeName,
+          (route) => route.isFirst,
+        );
+      },
+      secondaryButtonLabel: 'Back to meditation',
+      onSecondaryPressed: () {
+        Navigator.of(context).pushNamedAndRemoveUntil(
+          MeditationHomeScreen.routeName,
+          (route) => route.isFirst,
+        );
+      },
     );
   }
 }

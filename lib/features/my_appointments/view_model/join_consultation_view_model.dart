@@ -5,6 +5,7 @@ import 'package:zemyora/features/my_appointments/model/appointment_item_model.da
 import 'package:zemyora/features/my_appointments/repo/my_appointments_repo.dart';
 import 'package:zemyora/features/video_call/view/waiting_for_doctor_screen.dart';
 import 'package:zemyora/features/video_call/view_model/waiting_for_doctor_view_model.dart';
+import 'package:zemyora/features/yoga/model/yoga_video_stream_model.dart';
 import 'package:zemyora/providers/view_model.dart';
 
 /// ViewModel for Join Consultation View Model in the My Appointments & Care Plans feature.
@@ -40,8 +41,9 @@ class JoinConsultationViewModel extends ViewModel {
     if (_isJoining) return;
     _isJoining = true;
     notifyListeners();
+    YogaJoinRoomModel? joinRoom;
     try {
-      await _repo.joinAppointment(
+      joinRoom = await _repo.joinAppointment(
         appointmentId: appointment.id,
         micReady: _isMicOn,
         cameraReady: _isCameraOn,
@@ -61,6 +63,7 @@ class JoinConsultationViewModel extends ViewModel {
         appointment: appointment,
         initialMicOn: _isMicOn,
         initialCameraOn: _isCameraOn,
+        agoraSession: joinRoom,
       ),
     );
   }
@@ -70,8 +73,9 @@ class JoinConsultationViewModel extends ViewModel {
     if (_isJoining) return;
     _isJoining = true;
     notifyListeners();
+    YogaJoinRoomModel? joinRoom;
     try {
-      await _repo.joinAppointment(
+      joinRoom = await _repo.joinAppointment(
         appointmentId: appointment.id,
         micReady: _isMicOn,
         cameraReady: false,
@@ -90,6 +94,7 @@ class JoinConsultationViewModel extends ViewModel {
       arguments: AudioWaitingParams(
         appointment: appointment,
         initialMicOn: _isMicOn,
+        agoraSession: joinRoom,
       ),
     );
   }

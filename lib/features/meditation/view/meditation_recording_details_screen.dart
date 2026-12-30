@@ -1,13 +1,16 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:zemyora/features/meditation/model/meditation_models.dart';
+import 'package:zemyora/features/meditation/repo/meditation_repo.dart';
 import 'package:zemyora/features/meditation/view/meditation_player_screen.dart';
 import 'package:zemyora/widgets/zemyora_background.dart';
+import 'package:zemyora/widgets/zemyora_loader.dart';
 import 'package:zemyora/widgets/zemyora_logo.dart';
 import 'package:zemyora/widgets/zemyora_ui_components.dart';
 
 /// UI screen for Meditation Recording Details Screen in the Meditation feature.
-class MeditationRecordingDetailsScreen extends StatelessWidget {
+/// Uses APIs: GET /api/v1/yoga/videos/{id}/.
+class MeditationRecordingDetailsScreen extends StatefulWidget {
   static const String routeName = '/meditation-recording-details';
 
   final MeditationRecordedItem recording;
@@ -18,129 +21,202 @@ class MeditationRecordingDetailsScreen extends StatelessWidget {
   });
 
   @override
+  State<MeditationRecordingDetailsScreen> createState() =>
+      _MeditationRecordingDetailsScreenState();
+}
+
+class _MeditationRecordingDetailsScreenState
+    extends State<MeditationRecordingDetailsScreen> {
+  final MeditationRepo _repo = MeditationRepo();
+  late MeditationRecordedItem _recording;
+  bool _isLoading = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _recording = widget.recording;
+    _loadDetail();
+  }
+
+  /// Fetches full recording details & progress via GET /api/v1/yoga/videos/{id}/.
+  Future<void> _loadDetail() async {
+    if (int.tryParse(_recording.id) == null) return;
+    setState(() => _isLoading = true);
+    try {
+      final fresh = await _repo.getRecordedMeditationDetail(_recording.id);
+      if (!mounted) return;
+      setState(() => _recording = fresh);
+    } catch (_) {
+      // Keep the passed recording data if refresh fails.
+    } finally {
+      if (mounted) setState(() => _isLoading = false);
+    }
+  }
+
+  Future<void> _openPlayer() async {
+    await Navigator.of(context).pushNamed(
+      MeditationPlayerScreen.routeName,
+      arguments: _recording,
+    );
+    if (mounted) _loadDetail();
+  }
+
+  @override
   Widget build(BuildContext context) {
+    final recording = _recording;
+
     return Scaffold(
-      body: ZemyoraBackground(
-        child: SafeArea(
-          child: Column(
-            children: [
-              const ZemyoraPageHeader(title: 'Recording details'),
-              Expanded(
-                child: ListView(
-                  padding: EdgeInsets.fromLTRB(20.w, 8.h, 20.w, 24.h),
-                  children: [
-                    Container(
-                      height: 185.h,
-                      decoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(22.r),
-                        gradient: const LinearGradient(
-                          colors: [Color(0xFF4B6D56), Color(0xFF83A486)],
-                        ),
-                      ),
-                      child: Center(
-                        child: Icon(
-                          Icons.play_circle_fill_rounded,
-                          size: 64.sp,
-                          color: Colors.white,
-                        ),
-                      ),
-                    ),
-                    SizedBox(height: 16.h),
-                    Text(
-                      recording.title,
-                      style: TextStyle(
-                        fontSize: 22.sp,
-                        fontWeight: FontWeight.w800,
-                        color: ZemyoraColors.headingDark,
-                      ),
-                    ),
-                    Text(
-                      '${recording.durationLabel} • ${recording.category}',
-                      style: TextStyle(
-                        fontSize: 13.sp,
-                        color: ZemyoraColors.mutedText,
-                      ),
-                    ),
-                    SizedBox(height: 14.h),
-                    ZemyoraCard(
-                      child: Row(
-                        children: [
-                          const CircleAvatar(
-                            backgroundColor: Color(0xFFE9EEDF),
-                            child: Icon(
-                              Icons.person_rounded,
-                              color: ZemyoraColors.forestGreen,
-                            ),
-                          ),
-                          SizedBox(width: 12.w),
-                          Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
+      body: ZemyoraLoadingOverlay(
+        isLoading: _isLoading,
+        child: ZemyoraBackground(
+          child: SafeArea(
+            child: Column(
+              children: [
+                const ZemyoraPageHeader(title: 'Recording details'),
+                Expanded(
+                  child: ListView(
+                    padding: EdgeInsets.fromLTRB(20.w, 8.h, 20.w, 24.h),
+                    children: [
+                      GestureDetector(
+                        onTap: _openPlayer,
+                        child: ClipRRect(
+                          borderRadius: BorderRadius.circular(22.r),
+                          child: SizedBox(
+                            height: 185.h,
+                            width: double.infinity,
+                            child: Stack(
+                              fit: StackFit.expand,
                               children: [
-                                Text(
-                                  recording.instructor,
-                                  style: TextStyle(
-                                    fontSize: 14.5.sp,
-                                    fontWeight: FontWeight.w700,
+                                Container(
+                                  decoration: const BoxDecoration(
+                                    gradient: LinearGradient(
+                                      colors: [
+                                        Color(0xFF4B6D56),
+                                        Color(0xFF83A486),
+                                      ],
+                                    ),
                                   ),
                                 ),
-                                Text(
-                                  'Meditation instructor',
-                                  style: TextStyle(
-                                    fontSize: 12.sp,
-                                    color: ZemyoraColors.mutedText,
+                                if (recording.thumbnailUrl.isNotEmpty)
+                                  Image.network(
+                                    recording.thumbnailUrl,
+                                    fit: BoxFit.cover,
+                                    errorBuilder: (_, __, ___) =>
+                                        const SizedBox.shrink(),
+                                  ),
+                                Center(
+                                  child: Icon(
+                                    Icons.play_circle_fill_rounded,
+                                    size: 64.sp,
+                                    color: Colors.white,
                                   ),
                                 ),
                               ],
                             ),
                           ),
-                        ],
+                        ),
                       ),
-                    ),
-                    SizedBox(height: 16.h),
-                    const ZemyoraSectionTitle(title: 'About this practice'),
-                    SizedBox(height: 8.h),
-                    Text(
-                      recording.description,
-                      style: TextStyle(
-                        fontSize: 13.5.sp,
-                        height: 1.45,
-                        color: ZemyoraColors.bodyDark,
+                      SizedBox(height: 16.h),
+                      Text(
+                        recording.title,
+                        style: TextStyle(
+                          fontSize: 22.sp,
+                          fontWeight: FontWeight.w800,
+                          color: ZemyoraColors.headingDark,
+                        ),
                       ),
-                    ),
-                    SizedBox(height: 14.h),
-                    const ZemyoraCard(
-                      child: Row(
-                        children: [
-                          Icon(
-                            Icons.spa_outlined,
-                            color: ZemyoraColors.forestGreen,
-                          ),
-                          SizedBox(width: 10),
-                          Expanded(
-                            child: Text(
-                              'Before you begin: find a comfortable, quiet space.',
+                      SizedBox(height: 2.h),
+                      Text(
+                        '${recording.durationLabel} • ${recording.category}',
+                        style: TextStyle(
+                          fontSize: 13.sp,
+                          color: ZemyoraColors.mutedText,
+                        ),
+                      ),
+                      SizedBox(height: 14.h),
+                      ZemyoraCard(
+                        child: Row(
+                          children: [
+                            const CircleAvatar(
+                              backgroundColor: Color(0xFFE9EEDF),
+                              child: Icon(
+                                Icons.person_rounded,
+                                color: ZemyoraColors.forestGreen,
+                              ),
                             ),
-                          ),
-                        ],
+                            SizedBox(width: 12.w),
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    recording.instructor,
+                                    style: TextStyle(
+                                      fontSize: 14.5.sp,
+                                      fontWeight: FontWeight.w700,
+                                      color: ZemyoraColors.headingDark,
+                                    ),
+                                  ),
+                                  Text(
+                                    'Meditation instructor',
+                                    style: TextStyle(
+                                      fontSize: 12.sp,
+                                      color: ZemyoraColors.mutedText,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ],
+                        ),
                       ),
-                    ),
-                  ],
+                      SizedBox(height: 16.h),
+                      const ZemyoraSectionTitle(title: 'About this practice'),
+                      SizedBox(height: 8.h),
+                      Text(
+                        recording.description,
+                        style: TextStyle(
+                          fontSize: 13.5.sp,
+                          height: 1.45,
+                          color: ZemyoraColors.bodyDark,
+                        ),
+                      ),
+                      SizedBox(height: 14.h),
+                      ZemyoraCard(
+                        child: Row(
+                          children: [
+                            const Icon(
+                              Icons.spa_outlined,
+                              color: ZemyoraColors.forestGreen,
+                            ),
+                            SizedBox(width: 10.w),
+                            Expanded(
+                              child: Text(
+                                'Before you begin: find a comfortable, quiet space.',
+                                style: TextStyle(
+                                  fontSize: 13.sp,
+                                  fontWeight: FontWeight.w500,
+                                  color: ZemyoraColors.bodyDark,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
-              ),
-              Padding(
-                padding: EdgeInsets.fromLTRB(20.w, 8.h, 20.w, 20.h),
-                child: ZemyoraPrimaryButton(
-                  label: 'Start meditation',
-                  onPressed: () {
-                    Navigator.of(context).pushNamed(
-                      MeditationPlayerScreen.routeName,
-                      arguments: recording,
-                    );
-                  },
+                Padding(
+                  padding: EdgeInsets.fromLTRB(20.w, 8.h, 20.w, 20.h),
+                  child: ZemyoraPrimaryButton(
+                    label: recording.progress > 0 && recording.progress < 1
+                        ? 'Resume meditation'
+                        : 'Start meditation',
+                    onPressed: _openPlayer,
+                  ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       ),

@@ -2,11 +2,15 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:intl/intl.dart';
+import 'package:zemyora/features/wellness/repo/wellness_repo.dart';
+import 'package:zemyora/utils/api_helper.dart';
 import 'package:zemyora/widgets/app_custom_text_field.dart';
 import 'package:zemyora/widgets/zemyora_background.dart';
+import 'package:zemyora/widgets/zemyora_loader.dart';
 import 'package:zemyora/widgets/zemyora_logo.dart';
 
 /// UI screen for Log Weight Screen in the Wellness & Prakriti feature.
+/// Uses APIs: POST /api/v1/wellness/progress-logs/.
 class LogWeightScreen extends StatefulWidget {
   static const String routeName = '/log-weight';
 
@@ -17,10 +21,12 @@ class LogWeightScreen extends StatefulWidget {
 }
 
 class _LogWeightScreenState extends State<LogWeightScreen> {
+  final WellnessRepo _repo = WellnessRepo();
   final GlobalKey<FormState> _formKey = GlobalKey<FormState>();
   final TextEditingController _weightController =
       TextEditingController(text: '62.1');
   DateTime _selectedDate = DateTime.now();
+  bool _isSaving = false;
 
   String get _dateLabel => DateFormat('d MMMM yyyy').format(_selectedDate);
 
@@ -51,11 +57,86 @@ class _LogWeightScreenState extends State<LogWeightScreen> {
     }
   }
 
-  /// Handles user action: on save.
-  void _onSave() {
+  /// Handles onSave by calling POST /api/v1/wellness/progress-logs/.
+  Future<void> _onSave() async {
+    if (_isSaving) return;
     if (!(_formKey.currentState?.validate() ?? false)) return;
-    final parsed = double.tryParse(_weightController.text.trim()) ?? 62.1;
-    Navigator.of(context).pop(parsed);
+    final parsed = double.tryParse(_weightController.text.trim());
+    if (parsed == null) return;
+
+    FocusScope.of(context).unfocus();
+    setState(() => _isSaving = true);
+    try {
+      final loggedDate = DateFormat('yyyy-MM-dd').format(_selectedDate);
+      final saved = await _repo.logWeight(
+        weightKg: parsed,
+        loggedDate: loggedDate,
+      );
+      if (!mounted) return;
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(
+          const SnackBar(
+            backgroundColor: Color(0xFF233B2C),
+            duration: Duration(seconds: 3),
+            content: Row(
+              children: [
+                Icon(
+                  Icons.check_circle_rounded,
+                  color: Color(0xFFB7E4C7),
+                  size: 20,
+                ),
+                SizedBox(width: 10),
+                Expanded(
+                  child: Text(
+                    'Weight entry saved',
+                    style: TextStyle(
+                      color: Colors.white,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        );
+      Navigator.of(context).pop(saved);
+    } catch (e) {
+      if (!mounted) return;
+      final msg = ApiHelper.extractError(
+        e,
+        fallback: 'Unable to save weight entry.',
+      );
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(
+          SnackBar(
+            backgroundColor: const Color(0xFF9E2A2B),
+            duration: const Duration(seconds: 3),
+            content: Row(
+              children: [
+                const Icon(
+                  Icons.error_outline_rounded,
+                  color: Colors.white,
+                  size: 20,
+                ),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Text(
+                    msg,
+                    style: const TextStyle(
+                      color: Colors.white,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        );
+    } finally {
+      if (mounted) setState(() => _isSaving = false);
+    }
   }
 
   @override
@@ -75,7 +156,9 @@ class _LogWeightScreenState extends State<LogWeightScreen> {
       ),
       child: Scaffold(
         backgroundColor: Colors.transparent,
-        body: ZemyoraBackground(
+        body: ZemyoraLoadingOverlay(
+          isLoading: _isSaving,
+          child: ZemyoraBackground(
           child: SafeArea(
             top: false,
             child: Column(
@@ -363,7 +446,7 @@ class _LogWeightScreenState extends State<LogWeightScreen> {
                       color: ZemyoraColors.forestGreen,
                       borderRadius: BorderRadius.circular(28.r),
                       child: InkWell(
-                        onTap: _onSave,
+                        onTap: _isSaving ? null : _onSave,
                         borderRadius: BorderRadius.circular(28.r),
                         child: Padding(
                           padding: EdgeInsets.symmetric(horizontal: 24.w),
@@ -371,7 +454,7 @@ class _LogWeightScreenState extends State<LogWeightScreen> {
                             alignment: Alignment.center,
                             children: [
                               Text(
-                                'Save entry',
+                                _isSaving ? 'Saving...' : 'Save entry',
                                 style: TextStyle(
                                   fontSize: 14.5.sp,
                                   fontWeight: FontWeight.w700,
@@ -396,6 +479,7 @@ class _LogWeightScreenState extends State<LogWeightScreen> {
               ],
             ),
           ),
+        ),
         ),
       ),
     );

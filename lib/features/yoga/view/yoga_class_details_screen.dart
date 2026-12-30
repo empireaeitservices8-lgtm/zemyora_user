@@ -1,14 +1,18 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:zemyora/features/yoga/model/yoga_booking_models.dart';
+import 'package:zemyora/features/yoga/repo/yoga_repo.dart';
 import 'package:zemyora/features/yoga/view/book_yoga_class_screen.dart';
 import 'package:zemyora/features/yoga/view/instructor_profile_screen.dart';
+import 'package:zemyora/utils/api_helper.dart';
 import 'package:zemyora/widgets/zemyora_background.dart';
+import 'package:zemyora/widgets/zemyora_loader.dart';
 import 'package:zemyora/widgets/zemyora_logo.dart';
 import 'package:zemyora/widgets/zemyora_ui_components.dart';
 
 /// UI screen for Yoga Class Details Screen in the Yoga feature.
-class YogaClassDetailsScreen extends StatelessWidget {
+/// Uses APIs: GET /api/v1/yoga/live-sessions/{id}/.
+class YogaClassDetailsScreen extends StatefulWidget {
   static const String routeName = '/yoga-class-details';
 
   final YogaLiveClassItem yogaClass;
@@ -19,16 +23,77 @@ class YogaClassDetailsScreen extends StatelessWidget {
   });
 
   @override
+  State<YogaClassDetailsScreen> createState() => _YogaClassDetailsScreenState();
+}
+
+class _YogaClassDetailsScreenState extends State<YogaClassDetailsScreen> {
+  final YogaRepo _repo = YogaRepo();
+  late YogaLiveClassItem _yogaClass;
+  bool _isLoading = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _yogaClass = widget.yogaClass;
+    if (int.tryParse(_yogaClass.id) != null) {
+      _loadDetail();
+    }
+  }
+
+  /// Loads live yoga class details from GET /api/v1/yoga/live-sessions/{id}/.
+  Future<void> _loadDetail() async {
+    if (int.tryParse(_yogaClass.id) == null) return;
+    setState(() => _isLoading = true);
+    try {
+      final fetched = await _repo.getLiveSessionDetail(_yogaClass.id);
+      if (!mounted) return;
+      setState(() => _yogaClass = fetched);
+    } catch (e) {
+      if (!mounted) return;
+      final msg = ApiHelper.extractError(
+        e,
+        fallback: 'Unable to load class details.',
+      );
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(
+          SnackBar(
+            backgroundColor: const Color(0xFF9E2A2B),
+            content: Text(
+              msg,
+              style: const TextStyle(
+                color: Colors.white,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+          ),
+        );
+    } finally {
+      if (mounted) setState(() => _isLoading = false);
+    }
+  }
+
+  @override
   Widget build(BuildContext context) {
+    final yogaClass = _yogaClass;
+
     return Scaffold(
-      body: ZemyoraBackground(
-        child: SafeArea(
-          child: Column(
-            children: [
-              const ZemyoraPageHeader(title: 'Class details'),
-              Expanded(
-                child: ListView(
-                  padding: EdgeInsets.fromLTRB(20.w, 8.h, 20.w, 24.h),
+      body: ZemyoraLoadingOverlay(
+        isLoading: _isLoading,
+        child: ZemyoraBackground(
+          child: SafeArea(
+            child: Column(
+              children: [
+                const ZemyoraPageHeader(title: 'Class details'),
+                Expanded(
+                  child: RefreshIndicator(
+                    color: ZemyoraColors.forestGreen,
+                    onRefresh: _loadDetail,
+                    child: ListView(
+                      physics: const AlwaysScrollableScrollPhysics(
+                        parent: BouncingScrollPhysics(),
+                      ),
+                      padding: EdgeInsets.fromLTRB(20.w, 8.h, 20.w, 24.h),
                   children: [
                     Container(
                       height: 185.h,
@@ -151,6 +216,7 @@ class YogaClassDetailsScreen extends StatelessWidget {
                     ),
                   ],
                 ),
+                ),
               ),
               Padding(
                 padding: EdgeInsets.fromLTRB(20.w, 8.h, 20.w, 20.h),
@@ -167,6 +233,7 @@ class YogaClassDetailsScreen extends StatelessWidget {
             ],
           ),
         ),
+      ),
       ),
     );
   }

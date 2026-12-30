@@ -1,3 +1,6 @@
+import 'package:intl/intl.dart';
+import 'package:zemyora/features/yoga/model/yoga_video_stream_model.dart';
+
 class YogaLiveClassItem {
   final String id;
   final String title;
@@ -22,6 +25,43 @@ class YogaLiveClassItem {
     required this.description,
     this.isBooked = false,
   });
+
+  static String _titleCase(String raw, {String fallback = 'Beginner'}) {
+    final v = raw.trim();
+    if (v.isEmpty) return fallback;
+    return '${v[0].toUpperCase()}${v.substring(1).toLowerCase()}';
+  }
+
+  factory YogaLiveClassItem.fromJson(
+    Map<String, dynamic> json, {
+    bool isBooked = false,
+  }) {
+    final startRaw = (json['scheduled_start_at'] ?? '').toString();
+    final startDt = DateTime.tryParse(startRaw)?.toLocal();
+    final dateLabel = startDt != null
+        ? DateFormat('EEE, d MMM yyyy').format(startDt)
+        : '-';
+    final timeLabel = startDt != null
+        ? '${DateFormat('h:mm a').format(startDt)} IST'
+        : '-';
+    final durMin = int.tryParse('${json['duration_minutes'] ?? 0}') ?? 0;
+    final priceDouble =
+        double.tryParse('${json['display_price'] ?? json['price_inr'] ?? 0}') ??
+            0;
+
+    return YogaLiveClassItem(
+      id: (json['id'] ?? '').toString(),
+      title: (json['title'] ?? 'Yoga class').toString().trim(),
+      instructor: (json['instructor_name'] ?? 'Instructor').toString().trim(),
+      dateLabel: dateLabel,
+      timeLabel: timeLabel,
+      durationLabel: durMin > 0 ? '$durMin min' : '30 min',
+      level: _titleCase((json['level'] ?? '').toString()),
+      feeInr: priceDouble.round(),
+      description: (json['description'] ?? '').toString().trim(),
+      isBooked: isBooked,
+    );
+  }
 
   static const List<YogaLiveClassItem> defaults = [
     YogaLiveClassItem(
@@ -67,23 +107,74 @@ class YogaLiveClassItem {
 enum YogaBookingStatus { upcoming, completed, cancelled }
 
 class YogaBookingItem {
+  final String apiId;
   final String bookingId;
   final YogaLiveClassItem yogaClass;
   final String sessionType;
   final String participant;
+  final int? patientProfileId;
   final YogaBookingStatus status;
   final bool isReadyToJoin;
   final bool hasRecording;
+  final YogaJoinRoomModel? agoraSession;
 
   const YogaBookingItem({
+    this.apiId = '',
     required this.bookingId,
     required this.yogaClass,
     required this.sessionType,
     required this.participant,
+    this.patientProfileId,
     required this.status,
     this.isReadyToJoin = false,
     this.hasRecording = false,
+    this.agoraSession,
   });
+
+  static YogaBookingStatus _parseStatus(
+    String bookingStatus,
+    String sessionStatus,
+  ) {
+    final b = bookingStatus.trim().toUpperCase();
+    final s = sessionStatus.trim().toUpperCase();
+    if (b == 'CANCELLED' || b == 'CANCELED' || b == 'REFUNDED') {
+      return YogaBookingStatus.cancelled;
+    }
+    if (b == 'COMPLETED' || b == 'ATTENDED' || s == 'COMPLETED') {
+      return YogaBookingStatus.completed;
+    }
+    return YogaBookingStatus.upcoming;
+  }
+
+  factory YogaBookingItem.fromJson(Map<String, dynamic> json) {
+    final sessionRaw = json['session'];
+    final sessionMap = sessionRaw is Map
+        ? Map<String, dynamic>.from(sessionRaw)
+        : <String, dynamic>{};
+    final bookingStatus = (json['status'] ?? 'CONFIRMED').toString();
+    final sessionStatus = (sessionMap['status'] ?? 'SCHEDULED').toString();
+    final parsedStatus = _parseStatus(bookingStatus, sessionStatus);
+    final formatRaw =
+        (sessionMap['session_format'] ?? 'GROUP').toString().toUpperCase();
+    final sessionType =
+        formatRaw == 'GROUP' ? 'Group class' : '1-on-1 class';
+
+    return YogaBookingItem(
+      apiId: (json['id'] ?? '').toString(),
+      bookingId: (json['booking_code'] ?? json['id'] ?? '').toString(),
+      yogaClass: YogaLiveClassItem.fromJson(
+        sessionMap,
+        isBooked: parsedStatus == YogaBookingStatus.upcoming,
+      ),
+      sessionType: sessionType,
+      participant: (json['patient_name'] ?? 'Myself').toString().trim(),
+      patientProfileId: int.tryParse('${json['patient_profile'] ?? ''}'),
+      status: parsedStatus,
+      isReadyToJoin: sessionStatus.toUpperCase() == 'LIVE' ||
+          bookingStatus.toUpperCase() == 'READY_TO_JOIN',
+      hasRecording: sessionMap['is_recorded'] == true,
+    );
+  }
 
   static List<YogaBookingItem> get defaults => [
         YogaBookingItem(
@@ -127,6 +218,11 @@ class YogaRecordedClassItem {
   final String level;
   final double progress;
   final String description;
+  final String thumbnailUrl;
+  final String videoUrl;
+  final int durationSeconds;
+  final int watchedSeconds;
+  final bool isCompleted;
 
   const YogaRecordedClassItem({
     required this.id,
@@ -136,7 +232,44 @@ class YogaRecordedClassItem {
     required this.level,
     required this.progress,
     required this.description,
+    this.thumbnailUrl = '',
+    this.videoUrl = '',
+    this.durationSeconds = 0,
+    this.watchedSeconds = 0,
+    this.isCompleted = false,
   });
+
+  static String _titleCase(String raw, {String fallback = 'Beginner'}) {
+    final v = raw.trim();
+    if (v.isEmpty) return fallback;
+    return '${v[0].toUpperCase()}${v.substring(1).toLowerCase()}';
+  }
+
+  factory YogaRecordedClassItem.fromJson(Map<String, dynamic> json) {
+    final durSec = int.tryParse('${json['duration_seconds'] ?? 0}') ?? 0;
+    final durMin = durSec > 0 ? (durSec / 60).round() : 30;
+    final progressPct =
+        double.tryParse('${json['progress_percent'] ?? 0}') ?? 0;
+    final isCompleted = json['is_completed'] == true;
+    final progress = isCompleted
+        ? 1.0
+        : (progressPct / 100.0).clamp(0.0, 1.0);
+
+    return YogaRecordedClassItem(
+      id: (json['id'] ?? '').toString(),
+      title: (json['title'] ?? 'Yoga recording').toString().trim(),
+      instructor: (json['instructor_name'] ?? 'Instructor').toString().trim(),
+      durationLabel: '$durMin min',
+      level: _titleCase((json['level'] ?? '').toString()),
+      progress: progress,
+      description: (json['description'] ?? '').toString().trim(),
+      thumbnailUrl: (json['thumbnail_url'] ?? '').toString().trim(),
+      videoUrl: (json['video_url'] ?? '').toString().trim(),
+      durationSeconds: durSec,
+      watchedSeconds: int.tryParse('${json['watched_seconds'] ?? 0}') ?? 0,
+      isCompleted: isCompleted,
+    );
+  }
 
   static const List<YogaRecordedClassItem> defaults = [
     YogaRecordedClassItem(

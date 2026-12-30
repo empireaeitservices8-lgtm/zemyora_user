@@ -75,6 +75,10 @@ class MeditationBookingCancelledScreen extends StatelessWidget {
                               value: 'Cancelled',
                               valueColor: Color(0xFF9E3B3B),
                             ),
+                            ZemyoraInfoRow(
+                              label: 'Payment status',
+                              value: booking.paymentStatusLabel,
+                            ),
                           ],
                         ),
                       ),

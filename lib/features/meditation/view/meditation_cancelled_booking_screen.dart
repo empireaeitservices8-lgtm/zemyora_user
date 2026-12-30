@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:zemyora/features/meditation/model/meditation_models.dart';
-import 'package:zemyora/features/meditation/view/live_meditation_screen.dart';
+import 'package:zemyora/features/meditation/view/book_meditation_screen.dart';
 import 'package:zemyora/widgets/zemyora_background.dart';
 import 'package:zemyora/widgets/zemyora_logo.dart';
 import 'package:zemyora/widgets/zemyora_ui_components.dart';
@@ -104,8 +104,10 @@ class MeditationCancelledBookingScreen extends StatelessWidget {
                 child: ZemyoraPrimaryButton(
                   label: 'Book again',
                   onPressed: () {
-                    Navigator.of(context)
-                        .pushNamed(LiveMeditationScreen.routeName);
+                    Navigator.of(context).pushNamed(
+                      BookMeditationScreen.routeName,
+                      arguments: booking.session,
+                    );
                   },
                 ),
               ),

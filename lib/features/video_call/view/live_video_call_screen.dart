@@ -225,12 +225,13 @@ class _LiveVideoCallScreenState extends State<LiveVideoCallScreen> {
                               child: Stack(
                                 fit: StackFit.expand,
                                 children: [
-                                  DoctorNetworkImage(
-                                    imageUrl: item.doctor.imageUrl,
-                                    fit: BoxFit.cover,
-                                    alignment: Alignment.topCenter,
-                                    iconSize: 72.sp,
-                                  ),
+                                  vm.remoteVideoWidget ??
+                                      DoctorNetworkImage(
+                                        imageUrl: item.doctor.imageUrl,
+                                        fit: BoxFit.cover,
+                                        alignment: Alignment.topCenter,
+                                        iconSize: 72.sp,
+                                      ),
 
                                   // Subtle bottom gradient for doctor name
                                   Positioned(
@@ -356,60 +357,70 @@ class _LiveVideoCallScreenState extends State<LiveVideoCallScreen> {
                                   Positioned(
                                     right: 12.w,
                                     bottom: 12.h,
-                                    child: Container(
-                                      width: 96.w,
-                                      height: 126.h,
-                                      decoration: BoxDecoration(
-                                        color: const Color(0xFF2B4635),
-                                        borderRadius:
-                                            BorderRadius.circular(16.r),
-                                        border: Border.all(
-                                          color: Colors.white
-                                              .withValues(alpha: 0.6),
-                                          width: 1.2,
+                                    child: ClipRRect(
+                                      borderRadius:
+                                          BorderRadius.circular(16.r),
+                                      child: Container(
+                                        width: 96.w,
+                                        height: 126.h,
+                                        decoration: BoxDecoration(
+                                          color: const Color(0xFF2B4635),
+                                          borderRadius:
+                                              BorderRadius.circular(16.r),
+                                          border: Border.all(
+                                            color: Colors.white
+                                                .withValues(alpha: 0.6),
+                                            width: 1.2,
+                                          ),
                                         ),
-                                      ),
-                                      child: Column(
-                                        mainAxisAlignment:
-                                            MainAxisAlignment.center,
-                                        children: [
-                                          Container(
-                                            width: 42.w,
-                                            height: 42.w,
-                                            decoration: const BoxDecoration(
-                                              shape: BoxShape.circle,
-                                              color: Color(0xFFDCE6CE),
+                                        child: vm.localVideoWidget ??
+                                            Column(
+                                              mainAxisAlignment:
+                                                  MainAxisAlignment.center,
+                                              children: [
+                                                Container(
+                                                  width: 42.w,
+                                                  height: 42.w,
+                                                  decoration:
+                                                      const BoxDecoration(
+                                                    shape: BoxShape.circle,
+                                                    color: Color(0xFFDCE6CE),
+                                                  ),
+                                                  alignment: Alignment.center,
+                                                  child: Icon(
+                                                    vm.isVideoOn
+                                                        ? Icons
+                                                            .person_outline_rounded
+                                                        : Icons
+                                                            .videocam_off_outlined,
+                                                    size: 22.sp,
+                                                    color: ZemyoraColors
+                                                        .forestGreen,
+                                                  ),
+                                                ),
+                                                SizedBox(height: 8.h),
+                                                Text(
+                                                  'You',
+                                                  style: TextStyle(
+                                                    fontSize: 12.sp,
+                                                    fontWeight: FontWeight.w700,
+                                                    color: Colors.white,
+                                                  ),
+                                                ),
+                                                SizedBox(height: 2.h),
+                                                Text(
+                                                  vm.isVideoOn
+                                                      ? 'Camera on'
+                                                      : 'Camera off',
+                                                  style: TextStyle(
+                                                    fontSize: 10.sp,
+                                                    color: Colors.white
+                                                        .withValues(
+                                                            alpha: 0.78),
+                                                  ),
+                                                ),
+                                              ],
                                             ),
-                                            alignment: Alignment.center,
-                                            child: Icon(
-                                              vm.isVideoOn
-                                                  ? Icons.person_outline_rounded
-                                                  : Icons.videocam_off_outlined,
-                                              size: 22.sp,
-                                              color: ZemyoraColors.forestGreen,
-                                            ),
-                                          ),
-                                          SizedBox(height: 8.h),
-                                          Text(
-                                            'You',
-                                            style: TextStyle(
-                                              fontSize: 12.sp,
-                                              fontWeight: FontWeight.w700,
-                                              color: Colors.white,
-                                            ),
-                                          ),
-                                          SizedBox(height: 2.h),
-                                          Text(
-                                            vm.isVideoOn
-                                                ? 'Camera on'
-                                                : 'Camera off',
-                                            style: TextStyle(
-                                              fontSize: 10.sp,
-                                              color: Colors.white
-                                                  .withValues(alpha: 0.78),
-                                            ),
-                                          ),
-                                        ],
                                       ),
                                     ),
                                   ),

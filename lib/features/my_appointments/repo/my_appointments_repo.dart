@@ -1,29 +1,28 @@
 import 'package:dio/dio.dart';
+import 'package:zemyora/features/doc/repo/doc_repo.dart';
 import 'package:zemyora/features/my_appointments/model/appointment_item_model.dart';
 import 'package:zemyora/features/my_appointments/model/time_slot_model.dart';
+import 'package:zemyora/features/yoga/model/yoga_video_stream_model.dart';
 import 'package:zemyora/utils/api_helper.dart';
 import 'package:zemyora/utils/urls.dart';
 
 /// Repository handling appointments, consultations, prescriptions, and treatment plans APIs.
 class MyAppointmentsRepo {
   final Dio _dio = ApiHelper.dio;
+  final DocRepo _docRepo = DocRepo();
 
   /// GET /api/v1/doctors/{doctorId}/slots/
-  /// Fetches available time slots for rescheduling or booking an appointment.
+  /// Delegates to [DocRepo.getDoctorSlots] to avoid duplicate slot endpoint logic.
   Future<List<TimeSlotOption>> getDoctorSlots({
     required String doctorId,
     required String date,
     String timezone = 'Asia/Kolkata',
-  }) async {
-    await ApiHelper.ensureAuthHeader();
-    final res = await _dio.get<dynamic>(
-      '$urlDoctors$doctorId/slots/',
-      queryParameters: {'date': date, 'timezone': timezone},
-    );
-    return ApiHelper.extractList(res.data)
-        .map(TimeSlotOption.fromJson)
-        .toList();
-  }
+  }) =>
+      _docRepo.getDoctorSlots(
+        doctorId: doctorId,
+        date: date,
+        timezone: timezone,
+      );
 
   /// GET /api/v1/appointments/?status_group={upcoming|completed|cancelled}
   /// Fetches the user's appointments filtered by status group.
@@ -90,15 +89,15 @@ class MyAppointmentsRepo {
   }
 
   /// POST /api/v1/appointments/{appointmentId}/join/
-  /// Notifies the backend that the patient is joining a video/audio consultation room.
-  Future<void> joinAppointment({
+  /// Joins a video/audio consultation room and returns Agora room credentials.
+  Future<YogaJoinRoomModel> joinAppointment({
     required String appointmentId,
     required bool micReady,
     required bool cameraReady,
     required String consultationType,
   }) async {
     await ApiHelper.ensureAuthHeader();
-    await _dio.post<dynamic>(
+    final res = await _dio.post<dynamic>(
       '$urlAppointments$appointmentId/join/',
       data: {
         'mic_ready': micReady,
@@ -106,6 +105,10 @@ class MyAppointmentsRepo {
         'consultation_type': consultationType,
       },
     );
+    final map = res.data is Map
+        ? Map<String, dynamic>.from(res.data as Map)
+        : <String, dynamic>{};
+    return YogaJoinRoomModel.fromJson(map);
   }
 
   /// GET /api/v1/prescriptions/ (optional ?patient_profile_id={id})

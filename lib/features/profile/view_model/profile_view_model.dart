@@ -1,4 +1,5 @@
 import 'package:flutter/foundation.dart';
+import 'package:zemyora/features/profile/model/membership_model.dart';
 import 'package:zemyora/features/profile/model/user_profile_model.dart';
 import 'package:zemyora/features/profile/repo/profile_repo.dart';
 import 'package:zemyora/helpers/sp_helper.dart';
@@ -14,6 +15,7 @@ class ProfileViewModel extends ViewModel {
   final ProfileRepo _repo = ProfileRepo();
 
   UserProfileModel? _profile;
+  CurrentMembershipModel? _currentMembership;
   String _userName = '';
   String _email = '';
   String _mobile = '';
@@ -30,7 +32,12 @@ class ProfileViewModel extends ViewModel {
   }
 
   UserProfileModel? get profile => _profile;
+  CurrentMembershipModel? get currentMembership => _currentMembership;
+  bool get hasActiveMembership =>
+      _currentMembership?.active == true &&
+      _currentMembership?.subscription != null;
   String get userName => _userName.isEmpty ? 'Zemyora Member' : _userName;
+  String get avatarUrl => _profile?.avatarUrl ?? '';
   String get email => _email;
   String get mobile => _mobile;
   String get countryLanguageLabel => _countryLanguageLabel;
@@ -105,6 +112,22 @@ class ProfileViewModel extends ViewModel {
   void toggleNotifications(bool value) {
     _notificationsEnabled = value;
     notifyListeners();
+  }
+
+  /// Checks GET /api/v1/memberships/current/ before navigating to Membership so
+  /// active members go directly to MyMembershipScreen without flashing MembershipScreen.
+  Future<CurrentMembershipModel?> checkCurrentMembership() async {
+    _isLoading = true;
+    notifyListeners();
+    try {
+      _currentMembership = await _repo.getCurrentMembership();
+      return _currentMembership;
+    } catch (_) {
+      return null;
+    } finally {
+      _isLoading = false;
+      notifyListeners();
+    }
   }
 
   /// Handles logout by calling POST /api/v1/auth/logout/.

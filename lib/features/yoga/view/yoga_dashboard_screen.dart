@@ -376,23 +376,8 @@ class _YogaDashboardScreenState extends State<YogaDashboardScreen> {
 
                   if (upcoming != null) ...[
                     SizedBox(height: 18.h),
-                    ZemyoraSectionTitle(
-                      title: 'Your upcoming session',
-                      trailing: TextButton(
-                        onPressed: () {
-                          Navigator.of(context)
-                              .pushNamed(MyYogaClassesScreen.routeName);
-                        },
-                        child: Text(
-                          'My classes',
-                          style: TextStyle(
-                            fontSize: 12.sp,
-                            fontWeight: FontWeight.w700,
-                            color: ZemyoraColors.forestGreen,
-                          ),
-                        ),
-                      ),
-                    ),
+                    const ZemyoraSectionTitle(title: 'Your upcoming session'),
+                    SizedBox(height: 8.h),
                     ZemyoraCard(
                       padding: EdgeInsets.all(12.w),
                       onTap: () {
@@ -686,69 +671,6 @@ class _YogaDashboardScreenState extends State<YogaDashboardScreen> {
                       ),
                     ),
                   ],
-
-                  SizedBox(height: 18.h),
-                  const ZemyoraSectionTitle(title: 'Make space for yourself'),
-                  SizedBox(height: 8.h),
-                  ZemyoraCard(
-                    onTap: () {
-                      Navigator.of(context)
-                          .pushNamed(BreathingExercisesScreen.routeName);
-                    },
-                    child: Row(
-                      children: [
-                        Container(
-                          width: 46.w,
-                          height: 46.w,
-                          decoration: BoxDecoration(
-                            color: const Color(0xFFE4ECD9),
-                            borderRadius: BorderRadius.circular(12.r),
-                          ),
-                          alignment: Alignment.center,
-                          child: Text(
-                            'M',
-                            style: TextStyle(
-                              fontSize: 18.sp,
-                              fontWeight: FontWeight.w700,
-                              color: ZemyoraColors.forestGreen,
-                            ),
-                          ),
-                        ),
-                        SizedBox(width: 12.w),
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                'A mindful moment',
-                                style: TextStyle(
-                                  fontSize: 14.sp,
-                                  fontWeight: FontWeight.w700,
-                                  color: ZemyoraColors.headingDark,
-                                ),
-                              ),
-                              Text(
-                                'Take 3 minutes to settle your breath',
-                                style: TextStyle(
-                                  fontSize: 11.5.sp,
-                                  color: ZemyoraColors.mutedText,
-                                ),
-                              ),
-                              SizedBox(height: 4.h),
-                              Text(
-                                'Start breathing exercise',
-                                style: TextStyle(
-                                  fontSize: 11.5.sp,
-                                  fontWeight: FontWeight.w700,
-                                  color: ZemyoraColors.forestGreen,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
                 ],
               ),
             ),

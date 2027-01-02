@@ -26,11 +26,45 @@ class ProfileRepo {
 
   /// PATCH /api/v1/accounts/me/
   /// Updates editable profile fields (e.g. full name, email, country, timezone, language, DOB, gender).
-  Future<UserProfileModel> updateProfile(Map<String, dynamic> payload) async {
+  /// When [photoPath] is provided, sends multipart/form-data with key `photo`.
+  Future<UserProfileModel> updateProfile(
+    Map<String, dynamic> payload, {
+    String? photoPath,
+  }) async {
     await ApiHelper.ensureAuthHeader();
+    dynamic data = payload;
+    if (photoPath != null && photoPath.trim().isNotEmpty) {
+      final fileName = photoPath.split(RegExp(r'[/\\]')).last;
+      final fields = <String, dynamic>{
+        ...payload,
+        'photo': await MultipartFile.fromFile(
+          photoPath,
+          filename: fileName.isNotEmpty ? fileName : 'profile.jpg',
+        ),
+      };
+      data = FormData.fromMap(fields);
+    }
     final res = await _dio.patch<dynamic>(
       urlAccountsMe,
-      data: payload,
+      data: data,
+    );
+    return _parseAndCache(res.data);
+  }
+
+  /// PATCH /api/v1/accounts/me/ (multipart/form-data: `photo`)
+  /// Uploads a new profile photo (.jpg / .png / .webp) and returns the updated profile with `avatar_url`.
+  Future<UserProfileModel> uploadProfilePhoto(String filePath) async {
+    await ApiHelper.ensureAuthHeader();
+    final fileName = filePath.split(RegExp(r'[/\\]')).last;
+    final formData = FormData.fromMap({
+      'photo': await MultipartFile.fromFile(
+        filePath,
+        filename: fileName.isNotEmpty ? fileName : 'profile.jpg',
+      ),
+    });
+    final res = await _dio.patch<dynamic>(
+      urlAccountsMe,
+      data: formData,
     );
     return _parseAndCache(res.data);
   }

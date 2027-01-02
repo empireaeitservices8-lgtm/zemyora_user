@@ -46,6 +46,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
 
   final ImagePicker _picker = ImagePicker();
   XFile? _profileImage;
+  String _avatarUrl = '';
 
   @override
   void initState() {
@@ -167,7 +168,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
     final fullName = _nameController.text.trim();
     if (fullName.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Please enter your full name')),
+        const SnackBar(duration: const Duration(seconds: 1), content: Text('Please enter your full name')),
       );
       return;
     }
@@ -198,7 +199,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
         ..showSnackBar(
           SnackBar(
             backgroundColor: const Color(0xFF233B2C),
-            duration: const Duration(seconds: 3),
+            duration: const Duration(seconds: 1),
             content: Row(
               children: [
                 Icon(
@@ -232,7 +233,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
         ..showSnackBar(
           SnackBar(
             backgroundColor: const Color(0xFF9E2A2B),
-            duration: const Duration(seconds: 3),
+            duration: const Duration(seconds: 1),
             content: Row(
               children: [
                 Icon(
@@ -271,6 +272,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
     _gender = _mapGender(pp?.gender);
     _country = _mapCountry(profile.country);
     _timezone = _mapTimezone(profile.timezone);
+    _avatarUrl = profile.avatarUrl;
   }
 
   /// Handles fetchProfile by calling GET /api/v1/accounts/me/.
@@ -323,7 +325,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
     }
   }
 
-  /// Updates user selection (pick photo).
+  /// Picks a photo from camera/gallery and uploads it via PATCH /api/v1/accounts/me/ (form-data `photo`).
   Future<void> _pickPhoto(ImageSource source) async {
     try {
       final file = await _picker.pickImage(
@@ -331,15 +333,67 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
         imageQuality: 85,
         maxWidth: 1024,
       );
-      if (file != null && mounted) {
-        setState(() => _profileImage = file);
-      }
-    } catch (_) {
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Unable to access camera or gallery')),
+      if (file == null || !mounted) return;
+      setState(() {
+        _profileImage = file;
+        _isSaving = true;
+      });
+      final updated = await _repo.uploadProfilePhoto(file.path);
+      if (!mounted) return;
+      setState(() {
+        _avatarUrl = updated.avatarUrl;
+      });
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(
+          SnackBar(
+            backgroundColor: const Color(0xFF233B2C),
+            duration: const Duration(seconds: 1),
+            content: Row(
+              children: [
+                Icon(
+                  Icons.check_circle_rounded,
+                  color: const Color(0xFFB7E4C7),
+                  size: 20.sp,
+                ),
+                SizedBox(width: 10.w),
+                const Expanded(
+                  child: Text(
+                    'Profile photo updated',
+                    style: TextStyle(
+                      color: Colors.white,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
         );
+    } catch (e) {
+      if (mounted) {
+        final msg = ApiHelper.extractError(
+          e,
+          fallback: 'Unable to upload profile photo.',
+        );
+        ScaffoldMessenger.of(context)
+          ..hideCurrentSnackBar()
+          ..showSnackBar(
+            SnackBar(
+              backgroundColor: const Color(0xFF9E2A2B),
+              duration: const Duration(seconds: 1),
+              content: Text(
+                msg,
+                style: const TextStyle(
+                  color: Colors.white,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+            ),
+          );
       }
+    } finally {
+      if (mounted) setState(() => _isSaving = false);
     }
   }
 
@@ -376,7 +430,14 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                   Icons.camera_alt_outlined,
                   color: ZemyoraColors.forestGreen,
                 ),
-                title: const Text('Take photo'),
+                title: Text(
+                  'Take photo',
+                  style: TextStyle(
+                    fontSize: 15.sp,
+                    fontWeight: FontWeight.w600,
+                    color: ZemyoraColors.headingDark,
+                  ),
+                ),
                 onTap: () {
                   Navigator.pop(sheetContext);
                   _pickPhoto(ImageSource.camera);
@@ -387,7 +448,14 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                   Icons.photo_library_outlined,
                   color: ZemyoraColors.forestGreen,
                 ),
-                title: const Text('Choose from gallery'),
+                title: Text(
+                  'Choose from gallery',
+                  style: TextStyle(
+                    fontSize: 15.sp,
+                    fontWeight: FontWeight.w600,
+                    color: ZemyoraColors.headingDark,
+                  ),
+                ),
                 onTap: () {
                   Navigator.pop(sheetContext);
                   _pickPhoto(ImageSource.gallery);
@@ -452,8 +520,12 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                                   backgroundColor: const Color(0xFFE9EEDF),
                                   backgroundImage: _profileImage != null
                                       ? FileImage(File(_profileImage!.path))
-                                      : null,
-                                  child: _profileImage == null
+                                      : (_avatarUrl.isNotEmpty
+                                          ? NetworkImage(_avatarUrl)
+                                              as ImageProvider
+                                          : null),
+                                  child: (_profileImage == null &&
+                                          _avatarUrl.isEmpty)
                                       ? Text(
                                           _initials,
                                           style: TextStyle(

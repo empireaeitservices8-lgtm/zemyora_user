@@ -283,7 +283,7 @@ class _LiveMeditationScreenState extends State<LiveMeditationScreen> {
                         SizedBox(height: 8.h),
                         ZemyoraCard(
                           onTap: () {
-                            Navigator.of(context).pushNamed(
+                            Navigator.of(context).pushReplacementNamed(
                               MyMeditationSessionsScreen.routeName,
                             );
                           },

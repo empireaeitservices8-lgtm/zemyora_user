@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:flutter_svg/flutter_svg.dart';
 
 class ZemyoraColors {
   ZemyoraColors._();
@@ -15,6 +14,8 @@ class ZemyoraColors {
   static const Color creamBadge = Color(0xFFF4F5E5);
 }
 
+const String kZemyoraLogoAsset = 'assets/images/zemyora_app_logo.png';
+
 /// Large circular concentric badge with the Zemyora botanical emblem
 /// used on the Splash and Onboarding screens.
 class ZemyoraLogoBadge extends StatelessWidget {
@@ -28,8 +29,6 @@ class ZemyoraLogoBadge extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final outerSize = size ?? 168.w;
-    final middleSize = outerSize * 0.87;
-    final innerSize = outerSize * 0.75;
 
     return Container(
       width: outerSize,
@@ -39,40 +38,27 @@ class ZemyoraLogoBadge extends StatelessWidget {
         color: ZemyoraColors.outerBadgeRing,
         boxShadow: [
           BoxShadow(
-            color: const Color(0xFF3E5F4A).withValues(alpha: 0.06),
+            color: const Color(0xFF3E5F4A).withValues(alpha: 0.08),
             blurRadius: 24,
             offset: const Offset(0, 8),
           ),
         ],
       ),
-      alignment: Alignment.center,
-      child: Container(
-        width: middleSize,
-        height: middleSize,
-        decoration: const BoxDecoration(
-          shape: BoxShape.circle,
-          color: ZemyoraColors.sageRing,
-        ),
-        alignment: Alignment.center,
-        child: Container(
-          width: innerSize,
-          height: innerSize,
-          decoration: const BoxDecoration(
-            shape: BoxShape.circle,
-            color: ZemyoraColors.creamBadge,
-          ),
-          padding: EdgeInsets.all(outerSize * 0.08),
-          child: SvgPicture.asset(
-            'assets/svgs/zemyora_logo.svg',
-            fit: BoxFit.contain,
-          ),
+      clipBehavior: Clip.antiAlias,
+      child: Transform.scale(
+        scale: 1.30,
+        child: Image.asset(
+          kZemyoraLogoAsset,
+          width: outerSize,
+          height: outerSize,
+          fit: BoxFit.cover,
         ),
       ),
     );
   }
 }
 
-/// Compact Zemyora logo mark used in the Get Started screen header.
+/// Compact circular Zemyora logo mark used in headers across all app screens.
 class ZemyoraLogoMark extends StatelessWidget {
   final double? size;
 
@@ -84,12 +70,22 @@ class ZemyoraLogoMark extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final markSize = size ?? 28.w;
-    return SizedBox(
+    return Container(
       width: markSize,
       height: markSize,
-      child: SvgPicture.asset(
-        'assets/svgs/zemyora_logo.svg',
-        fit: BoxFit.contain,
+      decoration: const BoxDecoration(
+        shape: BoxShape.circle,
+        color: ZemyoraColors.outerBadgeRing,
+      ),
+      clipBehavior: Clip.antiAlias,
+      child: Transform.scale(
+        scale: 1.32,
+        child: Image.asset(
+          kZemyoraLogoAsset,
+          width: markSize,
+          height: markSize,
+          fit: BoxFit.cover,
+        ),
       ),
     );
   }

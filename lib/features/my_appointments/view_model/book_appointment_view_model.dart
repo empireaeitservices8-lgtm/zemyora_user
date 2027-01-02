@@ -158,7 +158,7 @@ class BookAppointmentViewModel extends ViewModel {
       ScaffoldMessenger.of(context)
         ..hideCurrentSnackBar()
         ..showSnackBar(
-          const SnackBar(
+          const SnackBar(duration: const Duration(seconds: 1), 
             content: Text('Please select an available time slot.'),
             backgroundColor: Color(0xFFC62828),
             behavior: SnackBarBehavior.floating,

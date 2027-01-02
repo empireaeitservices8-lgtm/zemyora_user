@@ -23,6 +23,7 @@ class TreatmentPlanViewModel extends ViewModel {
 
   bool _isLoading = false;
   bool _isDownloading = false;
+  bool _hasPlan = false;
   String? _errorMessage;
   String _loadedPlanId = '';
   String _doctorName = '';
@@ -57,6 +58,7 @@ class TreatmentPlanViewModel extends ViewModel {
 
   bool get isLoading => _isLoading;
   bool get isDownloading => _isDownloading;
+  bool get hasPlan => _hasPlan;
   bool get canDownload => _effectivePlanId.isNotEmpty;
   String? get errorMessage => _errorMessage;
   String get doctorName => _doctorName;
@@ -99,69 +101,20 @@ class TreatmentPlanViewModel extends ViewModel {
       }
 
       if (data.isNotEmpty) {
+        _hasPlan = true;
         _applyData(data);
       } else {
-        await _applySampleFallback();
+        _hasPlan = false;
       }
     } catch (e) {
+      _hasPlan = false;
       _errorMessage = ApiHelper.extractError(
         e,
         fallback: 'Unable to load treatment plan.',
       );
-      await _applySampleFallback();
     } finally {
       _isLoading = false;
       notifyListeners();
-    }
-  }
-
-  Future<void> _applySampleFallback() async {
-    final savedName = await SpHelper.getString(sp_keys.keyUserName);
-    if (_doctorName.isEmpty) _doctorName = 'Dr. Meera Nair';
-    if (_doctorSubtitle.isEmpty) _doctorSubtitle = 'BAMS · Ayurveda physician';
-    if (_doctorImageUrl.isEmpty) _doctorImageUrl = 'assets/images/doc_meera.jpg';
-    if (_patientName.isEmpty) {
-      _patientName = (savedName != null && savedName.isNotEmpty)
-          ? savedName
-          : 'Anaya Menon';
-    }
-    if (_issuedDateLabel.isEmpty) {
-      _issuedDateLabel = 'Plan issued · 10 Dec 2026';
-    }
-    if (_badgeLabel.isEmpty) _badgeLabel = 'Sample';
-    if (_planDurationLabel.isEmpty) {
-      _planDurationLabel = '14 days · 10–23 Dec';
-    }
-    if (_followUpDateLabel.isEmpty) _followUpDateLabel = '24 Dec 2026';
-    if (_dietPlan.isEmpty) {
-      _dietPlan = const [
-        DietMealItem(
-          title: 'Breakfast',
-          description: 'Vegetable upma, seasonal fruit',
-          time: '08:00 AM',
-        ),
-        DietMealItem(
-          title: 'Lunch',
-          description: 'Rice, dal and mixed vegetables',
-          time: '01:00 PM',
-        ),
-        DietMealItem(
-          title: 'Evening snack',
-          description: 'Fruit and yoghurt',
-          time: '04:00 PM',
-        ),
-        DietMealItem(
-          title: 'Dinner',
-          description: 'Vegetable soup and chapati',
-          time: '07:30 PM',
-        ),
-      ];
-    }
-    if (_dailyRoutines.isEmpty) {
-      _dailyRoutines = const ['Do yoga'];
-    }
-    if (_footerNote.isEmpty) {
-      _footerNote = 'Example plan; final guidance is doctor-assigned.';
     }
   }
 
@@ -327,7 +280,7 @@ class TreatmentPlanViewModel extends ViewModel {
         SnackBar(
           backgroundColor:
               isError ? const Color(0xFF9E2A2B) : const Color(0xFF233B2C),
-          duration: const Duration(seconds: 3),
+          duration: const Duration(seconds: 1),
           content: Row(
             children: [
               Icon(

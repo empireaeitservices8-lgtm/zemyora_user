@@ -82,7 +82,7 @@ class _DailyRoutineScreenState extends State<DailyRoutineScreen> {
       ScaffoldMessenger.of(context)
         ..hideCurrentSnackBar()
         ..showSnackBar(
-          SnackBar(
+          SnackBar(duration: const Duration(seconds: 1), 
             backgroundColor: const Color(0xFF9E2A2B),
             content: Text(
               msg,

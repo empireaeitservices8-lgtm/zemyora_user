@@ -464,10 +464,10 @@ class _MyYogaClassesScreenState extends State<MyYogaClassesScreen> {
                   padding: EdgeInsets.fromLTRB(20.w, 8.h, 20.w, 20.h),
                   child: ZemyoraPrimaryButton(
                     label: 'Explore live classes',
-                    onPressed: () async {
-                      await Navigator.of(context)
-                          .pushNamed(LiveYogaScreen.routeName);
-                      if (mounted) _loadBookings();
+                    onPressed: () {
+                      Navigator.of(context).pushReplacementNamed(
+                        LiveYogaScreen.routeName,
+                      );
                     },
                   ),
                 ),

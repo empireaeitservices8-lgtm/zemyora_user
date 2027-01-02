@@ -55,7 +55,7 @@ class _PaymentDetailsScreenState extends State<PaymentDetailsScreen> {
       ScaffoldMessenger.of(context)
         ..hideCurrentSnackBar()
         ..showSnackBar(
-          SnackBar(
+          SnackBar(duration: const Duration(seconds: 1), 
             backgroundColor: const Color(0xFF9E2A2B),
             content: Text(
               msg,
@@ -164,7 +164,7 @@ class _PaymentDetailsScreenState extends State<PaymentDetailsScreen> {
                       ScaffoldMessenger.of(context)
                         ..hideCurrentSnackBar()
                         ..showSnackBar(
-                          const SnackBar(
+                          const SnackBar(duration: const Duration(seconds: 1), 
                             backgroundColor: Color(0xFF233B2C),
                             content: Text(
                               'Receipt downloaded',

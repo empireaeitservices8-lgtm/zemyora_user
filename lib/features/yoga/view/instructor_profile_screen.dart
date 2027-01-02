@@ -103,7 +103,7 @@ class InstructorProfileScreen extends StatelessWidget {
                         padding: EdgeInsets.only(bottom: 10.h),
                         child: ZemyoraCard(
                           onTap: () {
-                            Navigator.of(context).pushNamed(
+                            Navigator.of(context).pushReplacementNamed(
                               YogaClassDetailsScreen.routeName,
                               arguments: c,
                             );

@@ -26,12 +26,22 @@ class _MyMembershipScreenState extends State<MyMembershipScreen> {
   final ProfileRepo _repo = ProfileRepo();
   CurrentMembershipModel? _current;
   bool _isLoading = true;
+  bool _didInitArgs = false;
   String? _errorMessage;
 
   @override
-  void initState() {
-    super.initState();
-    _loadCurrent();
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (!_didInitArgs) {
+      _didInitArgs = true;
+      final arg = ModalRoute.of(context)?.settings.arguments;
+      if (arg is CurrentMembershipModel) {
+        _current = arg;
+        _isLoading = false;
+      } else {
+        _loadCurrent();
+      }
+    }
   }
 
   /// Handles loadCurrent by calling GET /api/v1/memberships/current/.
@@ -308,55 +318,56 @@ class _MyMembershipScreenState extends State<MyMembershipScreen> {
                 ),
                 ),
 
-                // View plans CTA
-                Padding(
-                  padding: EdgeInsets.fromLTRB(
-                    20.w,
-                    8.h,
-                    20.w,
-                    bottomInset > 0 ? 12.h : 20.h,
-                  ),
-                  child: SizedBox(
-                    width: double.infinity,
-                    height: 54.h,
-                    child: Material(
-                      color: ZemyoraColors.forestGreen,
-                      borderRadius: BorderRadius.circular(28.r),
-                      child: InkWell(
-                        onTap: () async {
-                          await Navigator.of(context)
-                              .pushNamed(MembershipScreen.routeName);
-                          if (mounted) _loadCurrent();
-                        },
+                // View plans CTA (only shown when the user does not have an active membership)
+                if (!isActive)
+                  Padding(
+                    padding: EdgeInsets.fromLTRB(
+                      20.w,
+                      8.h,
+                      20.w,
+                      bottomInset > 0 ? 12.h : 20.h,
+                    ),
+                    child: SizedBox(
+                      width: double.infinity,
+                      height: 54.h,
+                      child: Material(
+                        color: ZemyoraColors.forestGreen,
                         borderRadius: BorderRadius.circular(28.r),
-                        child: Padding(
-                          padding: EdgeInsets.symmetric(horizontal: 24.w),
-                          child: Stack(
-                            alignment: Alignment.center,
-                            children: [
-                              Text(
-                                'View plans',
-                                style: TextStyle(
-                                  fontSize: 14.5.sp,
-                                  fontWeight: FontWeight.w700,
-                                  color: Colors.white,
+                        child: InkWell(
+                          onTap: () async {
+                            await Navigator.of(context)
+                                .pushNamed(MembershipScreen.routeName);
+                            if (mounted) _loadCurrent();
+                          },
+                          borderRadius: BorderRadius.circular(28.r),
+                          child: Padding(
+                            padding: EdgeInsets.symmetric(horizontal: 24.w),
+                            child: Stack(
+                              alignment: Alignment.center,
+                              children: [
+                                Text(
+                                  'View plans',
+                                  style: TextStyle(
+                                    fontSize: 14.5.sp,
+                                    fontWeight: FontWeight.w700,
+                                    color: Colors.white,
+                                  ),
                                 ),
-                              ),
-                              Align(
-                                alignment: Alignment.centerRight,
-                                child: Icon(
-                                  Icons.arrow_forward_rounded,
-                                  color: Colors.white,
-                                  size: 20.sp,
+                                Align(
+                                  alignment: Alignment.centerRight,
+                                  child: Icon(
+                                    Icons.arrow_forward_rounded,
+                                    color: Colors.white,
+                                    size: 20.sp,
+                                  ),
                                 ),
-                              ),
-                            ],
+                              ],
+                            ),
                           ),
                         ),
                       ),
                     ),
                   ),
-                ),
               ],
             ),
           ),

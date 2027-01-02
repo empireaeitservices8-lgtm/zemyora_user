@@ -33,7 +33,7 @@ class _MembershipScreenState extends State<MembershipScreen> {
     _loadPlans();
   }
 
-  /// Handles loadPlans by calling GET /api/v1/memberships/plans/.
+  /// Loads available membership plans via GET /api/v1/memberships/plans/.
   Future<void> _loadPlans() async {
     setState(() {
       _isLoading = true;

@@ -108,7 +108,7 @@ class RescheduleAppointmentViewModel extends ViewModel {
     final slot = _selectedSlotOption;
     if (slot == null) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
+        const SnackBar(duration: const Duration(seconds: 1), 
           content: Text('Please select an available time slot.'),
           behavior: SnackBarBehavior.floating,
         ),
@@ -142,7 +142,7 @@ class RescheduleAppointmentViewModel extends ViewModel {
     } catch (e) {
       if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
+          SnackBar(duration: const Duration(seconds: 1), 
             content: Text(
               ApiHelper.extractError(
                 e,

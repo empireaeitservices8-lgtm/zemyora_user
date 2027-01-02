@@ -372,8 +372,9 @@ class _MyMeditationSessionsScreenState
                   child: ZemyoraPrimaryButton(
                     label: 'Explore live meditation',
                     onPressed: () {
-                      Navigator.of(context)
-                          .pushNamed(LiveMeditationScreen.routeName);
+                      Navigator.of(context).pushReplacementNamed(
+                        LiveMeditationScreen.routeName,
+                      );
                     },
                   ),
                 ),

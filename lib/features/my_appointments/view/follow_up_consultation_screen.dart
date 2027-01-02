@@ -182,7 +182,7 @@ class _FollowUpConsultationScreenState
                   onPressed: _confirmedTerms
                       ? () {
                           ScaffoldMessenger.of(context).showSnackBar(
-                            const SnackBar(
+                            const SnackBar(duration: const Duration(seconds: 1), 
                               content: Text(
                                 'Follow-up consultation confirmed for 24 Dec 2026.',
                               ),

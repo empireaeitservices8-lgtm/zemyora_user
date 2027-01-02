@@ -227,7 +227,7 @@ class PrescriptionViewModel extends ViewModel {
         SnackBar(
           backgroundColor:
               isError ? const Color(0xFF9E2A2B) : const Color(0xFF233B2C),
-          duration: const Duration(seconds: 3),
+          duration: const Duration(seconds: 1),
           content: Row(
             children: [
               Icon(

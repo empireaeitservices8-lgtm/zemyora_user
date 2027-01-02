@@ -172,7 +172,7 @@ class _EditFamilyMemberScreenState extends State<EditFamilyMemberScreen> {
         ..showSnackBar(
           const SnackBar(
             backgroundColor: Color(0xFF233B2C),
-            duration: Duration(seconds: 3),
+            duration: const Duration(seconds: 1),
             content: Row(
               children: [
                 Icon(
@@ -206,7 +206,7 @@ class _EditFamilyMemberScreenState extends State<EditFamilyMemberScreen> {
         ..showSnackBar(
           SnackBar(
             backgroundColor: const Color(0xFF9E2A2B),
-            duration: const Duration(seconds: 3),
+            duration: const Duration(seconds: 1),
             content: Row(
               children: [
                 const Icon(

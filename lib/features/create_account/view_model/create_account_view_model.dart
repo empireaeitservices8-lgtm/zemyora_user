@@ -188,7 +188,7 @@ class CreateAccountViewModel extends ViewModel {
       ScaffoldMessenger.of(context)
         ..hideCurrentSnackBar()
         ..showSnackBar(
-          SnackBar(
+          SnackBar(duration: const Duration(seconds: 1), 
             content: Text(msg),
             backgroundColor: const Color(0xFFC62828),
             behavior: SnackBarBehavior.floating,

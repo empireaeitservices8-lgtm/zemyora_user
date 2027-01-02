@@ -86,7 +86,7 @@ class _HelpAndSupportScreenState extends State<HelpAndSupportScreen> {
         ..showSnackBar(
           SnackBar(
             backgroundColor: const Color(0xFF9E2A2B),
-            duration: const Duration(seconds: 3),
+            duration: const Duration(seconds: 1),
             content: Row(
               children: [
                 Icon(

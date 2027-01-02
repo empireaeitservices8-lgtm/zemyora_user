@@ -84,7 +84,7 @@ class _ReferAndEarnScreenState extends State<ReferAndEarnScreen> {
       ..showSnackBar(
         SnackBar(
           backgroundColor: const Color(0xFF233B2C),
-          duration: const Duration(seconds: 3),
+          duration: const Duration(seconds: 1),
           content: Row(
             children: [
               Icon(

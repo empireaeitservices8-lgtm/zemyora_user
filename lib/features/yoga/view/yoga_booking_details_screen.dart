@@ -83,7 +83,7 @@ class _YogaBookingDetailsScreenState extends State<YogaBookingDetailsScreen> {
         ..showSnackBar(
           SnackBar(
             backgroundColor: const Color(0xFF9E2A2B),
-            duration: const Duration(seconds: 3),
+            duration: const Duration(seconds: 1),
             content: Row(
               children: [
                 const Icon(

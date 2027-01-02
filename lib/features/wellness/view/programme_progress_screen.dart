@@ -344,8 +344,9 @@ class _ProgrammeProgressScreenState extends State<ProgrammeProgressScreen> {
                   child: ZemyoraPrimaryButton(
                     label: 'Continue programme',
                     onPressed: () {
-                      Navigator.of(context)
-                          .pushNamed(DailyPracticeScreen.routeName);
+                      Navigator.of(context).pushReplacementNamed(
+                        DailyPracticeScreen.routeName,
+                      );
                     },
                   ),
                 ),

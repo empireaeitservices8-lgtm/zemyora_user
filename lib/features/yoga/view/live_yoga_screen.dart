@@ -185,8 +185,9 @@ class _LiveYogaScreenState extends State<LiveYogaScreen> {
                           title: 'Upcoming live classes',
                           trailing: TextButton(
                             onPressed: () {
-                              Navigator.of(context)
-                                  .pushNamed(MyYogaClassesScreen.routeName);
+                              Navigator.of(context).pushReplacementNamed(
+                                MyYogaClassesScreen.routeName,
+                              );
                             },
                             child: Text(
                               'My classes',
@@ -345,7 +346,8 @@ class _LiveYogaScreenState extends State<LiveYogaScreen> {
                                         ElevatedButton(
                                           onPressed: () {
                                             if (item.isBooked) {
-                                              Navigator.of(context).pushNamed(
+                                              Navigator.of(context)
+                                                  .pushReplacementNamed(
                                                 MyYogaClassesScreen.routeName,
                                               );
                                             } else {

@@ -11,6 +11,7 @@ import 'package:zemyora/features/profile/view/help_and_support_screen.dart';
 import 'package:zemyora/features/profile/view/language_screen.dart';
 import 'package:zemyora/features/profile/view/medical_history_screen.dart';
 import 'package:zemyora/features/profile/view/membership_screen.dart';
+import 'package:zemyora/features/profile/view/my_membership_screen.dart';
 import 'package:zemyora/features/profile/view/notifications_screen.dart';
 import 'package:zemyora/features/profile/view/payment_history_screen.dart';
 import 'package:zemyora/features/profile/view/refer_and_earn_screen.dart';
@@ -198,15 +199,31 @@ class _ProfileScreenState extends State<ProfileScreen> {
                               shape: BoxShape.circle,
                               color: Color(0xFFDCE6D4),
                             ),
+                            clipBehavior: Clip.antiAlias,
                             alignment: Alignment.center,
-                            child: Text(
-                              vm.userInitials,
-                              style: TextStyle(
-                                fontSize: 15.5.sp,
-                                fontWeight: FontWeight.w800,
-                                color: ZemyoraColors.forestGreen,
-                              ),
-                            ),
+                            child: vm.avatarUrl.isNotEmpty
+                                ? Image.network(
+                                    vm.avatarUrl,
+                                    width: 58.w,
+                                    height: 58.w,
+                                    fit: BoxFit.cover,
+                                    errorBuilder: (_, __, ___) => Text(
+                                      vm.userInitials,
+                                      style: TextStyle(
+                                        fontSize: 15.5.sp,
+                                        fontWeight: FontWeight.w800,
+                                        color: ZemyoraColors.forestGreen,
+                                      ),
+                                    ),
+                                  )
+                                : Text(
+                                    vm.userInitials,
+                                    style: TextStyle(
+                                      fontSize: 15.5.sp,
+                                      fontWeight: FontWeight.w800,
+                                      color: ZemyoraColors.forestGreen,
+                                    ),
+                                  ),
                           ),
                           SizedBox(width: 14.w),
                           Expanded(
@@ -340,8 +357,21 @@ class _ProfileScreenState extends State<ProfileScreen> {
                         _ProfileMenuRow(
                           icon: Icons.auto_awesome_outlined,
                           title: 'Membership',
-                          onTap: () => Navigator.of(context)
-                              .pushNamed(MembershipScreen.routeName),
+                          onTap: () async {
+                            final current = await vm.checkCurrentMembership();
+                            if (!context.mounted) return;
+                            if (current != null &&
+                                current.active &&
+                                current.subscription != null) {
+                              Navigator.of(context).pushNamed(
+                                MyMembershipScreen.routeName,
+                                arguments: current,
+                              );
+                            } else {
+                              Navigator.of(context)
+                                  .pushNamed(MembershipScreen.routeName);
+                            }
+                          },
                         ),
                         _ProfileMenuRow(
                           icon: Icons.account_balance_wallet_outlined,

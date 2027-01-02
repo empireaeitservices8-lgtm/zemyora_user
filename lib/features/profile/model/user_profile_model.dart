@@ -41,6 +41,7 @@ class UserProfileModel {
   final String email;
   final String phoneE164;
   final String fullName;
+  final String avatarUrl;
   final bool isEmailVerified;
   final bool isPhoneVerified;
   final String country;
@@ -58,6 +59,7 @@ class UserProfileModel {
     required this.email,
     required this.phoneE164,
     required this.fullName,
+    this.avatarUrl = '',
     required this.isEmailVerified,
     required this.isPhoneVerified,
     required this.country,
@@ -118,6 +120,7 @@ class UserProfileModel {
       email: (json['email'] ?? '').toString(),
       phoneE164: (json['phone_number'] ?? json['phone_e164'] ?? json['phone'] ?? '').toString(),
       fullName: (json['full_name'] ?? json['name'] ?? '').toString(),
+      avatarUrl: (json['avatar_url'] ?? '').toString().trim(),
       isEmailVerified: json['is_email_verified'] == true,
       isPhoneVerified: json['is_phone_verified'] == true,
       country: (json['country'] ?? 'IN').toString(),

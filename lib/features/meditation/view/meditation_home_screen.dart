@@ -327,37 +327,13 @@ class _MeditationHomeScreenState extends State<MeditationHomeScreen> {
 
                       if (nextSession != null) ...[
                         SizedBox(height: 22.h),
-                        Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                          children: [
-                            Text(
-                              'Your next session',
-                              style: TextStyle(
-                                fontSize: 16.sp,
-                                fontWeight: FontWeight.w800,
-                                color: ZemyoraColors.headingDark,
-                              ),
-                            ),
-                            GestureDetector(
-                              onTap: () {
-                                Navigator.of(context).pushNamed(
-                                  MyMeditationSessionsScreen.routeName,
-                                );
-                              },
-                              behavior: HitTestBehavior.opaque,
-                              child: Padding(
-                                padding: EdgeInsets.symmetric(vertical: 4.h),
-                                child: Text(
-                                  'My sessions',
-                                  style: TextStyle(
-                                    fontSize: 12.sp,
-                                    fontWeight: FontWeight.w700,
-                                    color: ZemyoraColors.forestGreen,
-                                  ),
-                                ),
-                              ),
-                            ),
-                          ],
+                        Text(
+                          'Your next session',
+                          style: TextStyle(
+                            fontSize: 16.sp,
+                            fontWeight: FontWeight.w800,
+                            color: ZemyoraColors.headingDark,
+                          ),
                         ),
                         SizedBox(height: 12.h),
                         _FrostedMeditationCard(

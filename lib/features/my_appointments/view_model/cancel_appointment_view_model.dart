@@ -57,7 +57,7 @@ class CancelAppointmentViewModel extends ViewModel {
     } catch (e) {
       if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
+          SnackBar(duration: const Duration(seconds: 1), 
             content: Text(
               ApiHelper.extractError(
                 e,

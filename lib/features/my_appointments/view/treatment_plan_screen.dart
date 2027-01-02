@@ -116,6 +116,65 @@ class _TreatmentPlanScreenState extends State<TreatmentPlanScreen> {
                               ),
                             ),
                           )
+                        else if (!vm.hasPlan)
+                          Padding(
+                            padding: EdgeInsets.symmetric(vertical: 40.h),
+                            child: _FrostedBox(
+                              padding: EdgeInsets.all(24.w),
+                              child: Column(
+                                children: [
+                                  Container(
+                                    width: 60.w,
+                                    height: 60.w,
+                                    decoration: const BoxDecoration(
+                                      shape: BoxShape.circle,
+                                      color: Color(0xFFE4ECD9),
+                                    ),
+                                    alignment: Alignment.center,
+                                    child: Icon(
+                                      Icons.spa_outlined,
+                                      size: 28.sp,
+                                      color: ZemyoraColors.forestGreen,
+                                    ),
+                                  ),
+                                  SizedBox(height: 14.h),
+                                  Text(
+                                    'No treatment plan yet',
+                                    textAlign: TextAlign.center,
+                                    style: TextStyle(
+                                      fontSize: 16.5.sp,
+                                      fontWeight: FontWeight.w800,
+                                      color: ZemyoraColors.headingDark,
+                                    ),
+                                  ),
+                                  SizedBox(height: 6.h),
+                                  Text(
+                                    vm.errorMessage ??
+                                        'Your personalised Ayurvedic treatment plan will appear here once issued by your doctor.',
+                                    textAlign: TextAlign.center,
+                                    style: TextStyle(
+                                      fontSize: 12.5.sp,
+                                      height: 1.45,
+                                      color: ZemyoraColors.mutedText,
+                                    ),
+                                  ),
+                                  if (vm.errorMessage != null) ...[
+                                    SizedBox(height: 14.h),
+                                    TextButton(
+                                      onPressed: vm.loadTreatmentPlan,
+                                      child: const Text(
+                                        'Retry',
+                                        style: TextStyle(
+                                          color: ZemyoraColors.forestGreen,
+                                          fontWeight: FontWeight.w700,
+                                        ),
+                                      ),
+                                    ),
+                                  ],
+                                ],
+                              ),
+                            ),
+                          )
                         else ...[
                         // Doctor card
                         _FrostedBox(
